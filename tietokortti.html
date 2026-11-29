@@ -1647,6 +1647,33 @@
             };
         }
 
+        function toGenitiveFi(name) {
+            const raw = String(name || '').trim();
+            if (!raw) return 'alueen';
+            const lower = raw.toLowerCase();
+            const map = {
+                'lievestuore': 'Lievestuoreen',
+                'leppävesi': 'Leppäveden',
+                'leppavesi': 'Leppäveden',
+                'vihtavuori': 'Vihtavuoren',
+                'laukaa': 'Laukaan',
+                'laukaan kirkonkylä': 'Laukaan kirkonkylän',
+                'tarvaala': 'Tarvaalan',
+                'äijälä': 'Äijälän',
+                'aijala': 'Äijälän',
+                'vehniä': 'Vehniän',
+                'kuusa': 'Kuusan',
+                'valkola': 'Valkolan',
+                'savio': 'Savion'
+            };
+            if (map[lower]) return map[lower];
+            if (lower.endsWith('n')) return raw;
+            if (lower.endsWith('e')) return `${raw}en`;
+            if (lower.endsWith('si')) return `${raw.slice(0, -2)}den`;
+            if (lower.endsWith('ri') || lower.endsWith('li') || lower.endsWith('ni')) return `${raw.slice(0, -1)}en`;
+            return `${raw}n`;
+        }
+
         function buildKnowledgeCardUrl(postId, placeSlug, tagId) {
             return `tietokortti.html?id=${encodeURIComponent(postId)}&place=${encodeURIComponent(placeSlug)}&theme=${encodeURIComponent(tagId)}`;
         }
@@ -1658,6 +1685,7 @@
 
             const placeId = place?.place_id || place?.id || place?.canonical_name || '';
             const placeName = place?.name || 'Lievestuore';
+            const placeGenitive = toGenitiveFi(placeName);
             const placeSlug = place?.canonical_name || place?.name || 'laukaa';
             const tagId = tag?.tag_id || tag?.name || 'retkeily';
 
@@ -1666,7 +1694,7 @@
             const spotlightTitle = document.getElementById('place-spotlight-title');
             if (spotlightEl && spotlightTitle && placeId) {
                 spotlightEl.href = `tietoa-paikasta.html?id=${encodeURIComponent(placeId)}`;
-                spotlightTitle.textContent = `${placeName}n kohteet, kartta ja muut julkaisut`;
+                spotlightTitle.textContent = `${placeGenitive} kohteet, kartta ja muut julkaisut`;
                 spotlightEl.style.display = 'flex';
             }
 
@@ -1715,7 +1743,7 @@
                     const prevItem = currentIdx > 0 ? seriesPosts[currentIdx - 1] : null;
                     const nextItem = currentIdx < seriesPosts.length - 1 ? seriesPosts[currentIdx + 1] : null;
 
-                    const seriesTitle = SERIES_TITLES[activeMeta.series] || `Jatka ${placeName}n tarinaa`;
+                    const seriesTitle = SERIES_TITLES[activeMeta.series] || `Jatka ${placeGenitive} tarinaa`;
                     seriesHeading.textContent = `📖 ${seriesTitle}`;
                     seriesPill.textContent = `Osa ${currentIdx + 1} / ${seriesPosts.length}`;
 
