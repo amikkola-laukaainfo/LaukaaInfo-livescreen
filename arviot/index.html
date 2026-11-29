@@ -429,9 +429,10 @@
       const rawCompletionId = (params.get('cid') || '').trim();
       const fallbackName = (params.get('name') || '').trim();
 
-      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      const routeId = uuidRegex.test(rawRoute) ? rawRoute : null;
-      const completionId = uuidRegex.test(rawCompletionId) ? rawCompletionId : null;
+      const uuidExtract = rawRoute.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+      const routeId = uuidExtract ? uuidExtract[0].toLowerCase() : null;
+      const cidExtract = rawCompletionId.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+      const completionId = cidExtract ? cidExtract[0].toLowerCase() : null;
 
       const state = {
         routeName: fallbackName || 'Wonderin-reitti',
@@ -444,7 +445,9 @@
       };
 
       const routeNameEl = document.getElementById('routeNameLabel');
-      routeNameEl.textContent = state.routeName;
+      routeNameEl.textContent = routeId
+        ? state.routeName
+        : '⚠️ Reittitunniste puuttuu – avaa palautelomake reitin suorituksen kautta';
 
       // Hae reitin nimi Supabasesta jos UUID on tiedossa
       const sb = window.LaukaaSupabase || window.supabaseClient;
