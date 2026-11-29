@@ -1677,10 +1677,10 @@
                     const { data: dbPosts, error: dbErr } = await db
                         .from('posts')
                         .select('id, title, description, content, image_url, place_id, target_id, target_type, type, tags, visibility, published_at, created_at')
-                        .in('type', ['info', 'knowledge', 'article', 'guide', 'story', 'notice'])
+                        .in('type', ['INFO', 'info', 'knowledge', 'article', 'guide', 'story', 'notice'])
                         .or('status.eq.published,status.eq.APPROVED,status.is.null')
                         .order('created_at', { ascending: true })
-                        .limit(60);
+                        .limit(200);
 
                     if (!dbErr && Array.isArray(dbPosts)) {
                         allKnowledgePosts = dbPosts.filter(p => p.visibility !== 'code_protected');
