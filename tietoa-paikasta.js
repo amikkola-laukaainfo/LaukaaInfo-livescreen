@@ -5136,7 +5136,10 @@ async function loadWallPostsForPlace(placeData) {
         const typeFi   = { announcement: 'Ilmoitus', news: 'Uutinen', event: 'Tapahtuma', offer: 'Tarjous', notice: 'Ilmoitus', article: 'Tietokortti', story: 'Tarina', video: 'Video', INFO: 'Tietokortti', knowledge: 'Tietokortti' };
         const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-        list.innerHTML = posts.slice(0, 10).map(p => {
+        const isKnowledgeCardPost = (p) =>
+            p.type === 'INFO' || p.type === 'knowledge' || p.type === 'article' || Boolean(p.template_type);
+
+        const renderWallPostCard = (p) => {
             const isPinned = p.is_pinned && p.pinned_until && new Date(p.pinned_until) > new Date();
             const postDate = (p.published_at || p.created_at) ? new Date(p.published_at || p.created_at) : null;
             const dateStr = postDate ? postDate.toLocaleDateString('fi-FI') : '';
@@ -5171,7 +5174,7 @@ async function loadWallPostsForPlace(placeData) {
 
             let cardTargetUrl = '';
             let cardTargetText = '';
-            if (p.type === 'INFO' || p.type === 'knowledge' || p.type === 'article' || p.template_type) {
+            if (isKnowledgeCardPost(p)) {
                 const _tPlace = placeData?.canonical_name || placeData?.name || '';
                 const _tTheme = p.tag_id || (Array.isArray(p.tags) ? p.tags[0] : p.tags) || '';
                 cardTargetUrl = `tietokortti.html?id=${encodeURIComponent(p.id)}&place=${encodeURIComponent(_tPlace)}&theme=${encodeURIComponent(_tTheme)}`;
@@ -5236,7 +5239,39 @@ async function loadWallPostsForPlace(placeData) {
                     ${pdfHtml}
                     ${linkActionHtml}
                 </div>`;
-        }).join('');
+        };
+
+        // Oletuksena näytetään enintään 2 uusinta tietokorttia (+ mahdolliset muut julkaisut, max 10);
+        // vanhemmat tietokortit kootaan avattavaan haitariin.
+        const visiblePosts = [];
+        const accordionKnowledgePosts = [];
+        let knowledgeShown = 0;
+
+        for (const p of posts) {
+            if (isKnowledgeCardPost(p)) {
+                if (knowledgeShown < 2) {
+                    visiblePosts.push(p);
+                    knowledgeShown++;
+                } else if (accordionKnowledgePosts.length < 20) {
+                    accordionKnowledgePosts.push(p);
+                }
+            } else if (visiblePosts.length < 10) {
+                visiblePosts.push(p);
+            }
+        }
+
+        const accordionHtml = accordionKnowledgePosts.length > 0 ? `
+            <details style="margin-top:0.25rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:0.75rem 1rem;">
+                <summary style="cursor:pointer;font-weight:700;font-size:0.9rem;color:#5b21b6;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none;">
+                    <span>📖 Näytä muut tietokortit (${accordionKnowledgePosts.length} kpl)</span>
+                    <span style="font-size:0.8rem;color:#7c3aed;">Avaa / sulje ▾</span>
+                </summary>
+                <div style="display:flex;flex-direction:column;gap:1rem;margin-top:0.9rem;">
+                    ${accordionKnowledgePosts.map(renderWallPostCard).join('')}
+                </div>
+            </details>` : '';
+
+        list.innerHTML = visiblePosts.map(renderWallPostCard).join('') + accordionHtml;
 
         section.style.display = 'block';
 
