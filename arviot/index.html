@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wonderin – Reittipalaute</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase-config.js"></script>
+  <style>
+    :root {
+      --bg: #0b1320;
+      --card: #131f33;
+      --card-border: #22324d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .route-title {
+      color: #cbd5e1;
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+    }
+
+    .question-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .question-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Emoji scale (1-5) */
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .emoji-btn {
+      appearance: none;
+      background: #0e1828;
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .emoji-btn .emoji {
+      font-size: 26px;
+      line-height: 1.1;
+    }
+
+    .emoji-btn .num {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .emoji-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* Numeric row (1-5 or 0-10) */
+    .num-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .nps-grid {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      background: #0e1828;
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .nps-grid .pill-btn {
+      padding: 9px 2px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+
+    /* Choice buttons */
+    .choice-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .choice-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .choice-btn {
+      appearance: none;
+      background: #0e1828;
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      border-radius: 14px;
+      border: 1.5px solid var(--card-border);
+      background: #0e1828;
+      color: var(--text);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .submit-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      background: var(--accent);
+      color: #052e16;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      margin-top: 6px;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 32px 20px;
+    }
+
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: var(--accent-soft);
+      color: #34d399;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      margin-top: 18px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: #0e1828;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Honeypot piilotettu kenttä */
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      opacity: 0;
+      height: 0;
+      width: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">Wonderin – reittipalaute</div>
+      <h1>Miltä reitti tuntui?</h1>
+      <p id="routeNameLabel" class="route-title">Ladataan reitin tietoja...</p>
+    </div>
+
+    <form id="reviewForm" novalidate>
+      <!-- Honeypot bottisuojaksi -->
+      <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off" class="hp-field" />
+
+      <!-- 1. Kokonaiskokemus -->
+      <div class="card">
+        <div class="question-title">1. Millainen kokemus reitti oli kokonaisuutena? *</div>
+        <div class="emoji-grid" id="overallGroup">
+          <button type="button" class="emoji-btn" data-val="1"><span class="emoji">😕</span><span class="num">1</span></button>
+          <button type="button" class="emoji-btn" data-val="2"><span class="emoji">😐</span><span class="num">2</span></button>
+          <button type="button" class="emoji-btn" data-val="3"><span class="emoji">🙂</span><span class="num">3</span></button>
+          <button type="button" class="emoji-btn" data-val="4"><span class="emoji">😄</span><span class="num">4</span></button>
+          <button type="button" class="emoji-btn" data-val="5"><span class="emoji">🤩</span><span class="num">5</span></button>
+        </div>
+        <div class="question-hint"><span>Huono</span><span>Erinomainen</span></div>
+      </div>
+
+      <!-- 2. Tarinoiden kiinnostavuus -->
+      <div class="card">
+        <div class="question-title">2. Miten reitin tarinat ja kohteet kiinnostivat?</div>
+        <div class="num-grid-5" id="contentGroup">
+          <button type="button" class="pill-btn" data-val="1">1</button>
+          <button type="button" class="pill-btn" data-val="2">2</button>
+          <button type="button" class="pill-btn" data-val="3">3</button>
+          <button type="button" class="pill-btn" data-val="4">4</button>
+          <button type="button" class="pill-btn" data-val="5">5</button>
+        </div>
+        <div class="question-hint"><span>Ei kiinnostanut</span><span>Erittäin kiinnostava</span></div>
+      </div>
+
+      <!-- 3. Reitin seuraaminen -->
+      <div class="card">
+        <div class="question-title">3. Miten reitin seuraaminen onnistui?</div>
+        <div class="choice-list" id="navigationGroup">
+          <button type="button" class="choice-btn" data-val="1">Helposti</button>
+          <button type="button" class="choice-btn" data-val="2">Pääosin hyvin</button>
+          <button type="button" class="choice-btn" data-val="3">Välillä epäselvää</button>
+          <button type="button" class="choice-btn" data-val="4">Minulla oli vaikeuksia</button>
+        </div>
+      </div>
+
+      <!-- 4. Fyysinen vaativuus -->
+      <div class="card">
+        <div class="question-title">4. Millaiseksi arvioit reitin fyysisen vaativuuden?</div>
+        <div class="choice-grid-2" id="difficultyGroup">
+          <button type="button" class="choice-btn" data-val="EASY">Kevyt</button>
+          <button type="button" class="choice-btn" data-val="SUITABLE">Sopiva</button>
+          <button type="button" class="choice-btn" data-val="MODERATE">Melko vaativa</button>
+          <button type="button" class="choice-btn" data-val="HARD">Vaativa</button>
+        </div>
+      </div>
+
+      <!-- 5. Parasta reitillä -->
+      <div class="card">
+        <div class="question-title">5. Mikä oli reitin parasta antia? (voit valita useita)</div>
+        <div class="choice-list" id="highlightsGroup">
+          <button type="button" class="choice-btn" data-val="Maisemat ja luonto">🌿 Maisemat ja luonto</button>
+          <button type="button" class="choice-btn" data-val="Paikalliset tarinat ja historia">📖 Paikalliset tarinat ja historia</button>
+          <button type="button" class="choice-btn" data-val="Liikunta">🏃 Liikunta</button>
+          <button type="button" class="choice-btn" data-val="Uusien paikkojen löytäminen">🧭 Uusien paikkojen löytäminen</button>
+          <button type="button" class="choice-btn" data-val="Äänisisältö">🎧 Äänisisältö</button>
+          <button type="button" class="choice-btn" data-val="Jokin muu">✨ Jokin muu</button>
+        </div>
+      </div>
+
+      <!-- 6. Vapaa palaute -->
+      <div class="card">
+        <div class="question-title">6. Mitä kehittäisit tai haluaisit kertoa?</div>
+        <textarea id="feedbackText" maxlength="2000" placeholder="Vapaa palaute (vapaaehtoinen)..."></textarea>
+      </div>
+
+      <!-- 7. Suositteluhalukkuus -->
+      <div class="card">
+        <div class="question-title">7. Suosittelisitko tätä reittiä muille?</div>
+        <div class="nps-grid" id="npsGroup">
+          <button type="button" class="pill-btn" data-val="0">0</button>
+          <button type="button" class="pill-btn" data-val="1">1</button>
+          <button type="button" class="pill-btn" data-val="2">2</button>
+          <button type="button" class="pill-btn" data-val="3">3</button>
+          <button type="button" class="pill-btn" data-val="4">4</button>
+          <button type="button" class="pill-btn" data-val="5">5</button>
+          <button type="button" class="pill-btn" data-val="6">6</button>
+          <button type="button" class="pill-btn" data-val="7">7</button>
+          <button type="button" class="pill-btn" data-val="8">8</button>
+          <button type="button" class="pill-btn" data-val="9">9</button>
+          <button type="button" class="pill-btn" data-val="10">10</button>
+        </div>
+        <div class="question-hint"><span>En lainkaan</span><span>Ehdottomasti</span></div>
+      </div>
+
+      <div id="errorBox" class="error-msg"></div>
+
+      <button type="submit" id="submitBtn" class="submit-btn">Lähetä palaute</button>
+    </form>
+
+    <!-- Kiitosnäkymä -->
+    <div id="successBox" class="card success-box">
+      <div class="success-icon">✓</div>
+      <h1>Kiitos palautteestasi!</h1>
+      <p style="color: #94a3b8; font-size: 14px; margin: 8px 0 0;">
+        Palautteesi auttaa tekemään Wonderin-reiteistä entistä kiinnostavampia ja toimivampia.
+      </p>
+      <button type="button" class="close-btn" onclick="window.close()">Sulje ikkuna</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawRoute = (params.get('route') || '').trim();
+      const rawSource = (params.get('source') || 'web').trim().toUpperCase();
+      const platform = rawSource === 'ANDROID' ? 'ANDROID' : 'WEB';
+      const workoutMode = (params.get('mode') || '').trim() || null;
+      const routeLang = (params.get('lang') || 'fi').trim();
+      const appVersion = (params.get('v') || '').trim() || null;
+      const rawCompletionId = (params.get('cid') || '').trim();
+      const fallbackName = (params.get('name') || '').trim();
+
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const routeId = uuidRegex.test(rawRoute) ? rawRoute : null;
+      const completionId = uuidRegex.test(rawCompletionId) ? rawCompletionId : null;
+
+      const state = {
+        routeName: fallbackName || 'Wonderin-reitti',
+        overall: null,
+        content: null,
+        navigation: null,
+        difficulty: null,
+        highlights: [],
+        nps: null,
+      };
+
+      const routeNameEl = document.getElementById('routeNameLabel');
+      routeNameEl.textContent = state.routeName;
+
+      // Hae reitin nimi Supabasesta jos UUID on tiedossa
+      const sb = window.LaukaaSupabase || window.supabaseClient;
+      if (sb && routeId) {
+        sb.from('routes')
+          .select('title')
+          .eq('id', routeId)
+          .maybeSingle()
+          .then(function (res) {
+            if (res && res.data && res.data.title) {
+              state.routeName = res.data.title;
+              routeNameEl.textContent = res.data.title;
+            }
+          })
+          .catch(function () {});
+      }
+
+      // Yhden valinnan ryhmät
+      function bindSingleGroup(containerId, key, parseIntVal) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const buttons = container.querySelectorAll('button');
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            buttons.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            const v = btn.getAttribute('data-val');
+            state[key] = parseIntVal ? parseInt(v, 10) : v;
+          });
+        });
+      }
+
+      bindSingleGroup('overallGroup', 'overall', true);
+      bindSingleGroup('contentGroup', 'content', true);
+      bindSingleGroup('navigationGroup', 'navigation', true);
+      bindSingleGroup('difficultyGroup', 'difficulty', false);
+      bindSingleGroup('npsGroup', 'nps', true);
+
+      // Monivalintaryhmä (highlights)
+      const hlButtons = document.querySelectorAll('#highlightsGroup button');
+      hlButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const val = btn.getAttribute('data-val');
+          const idx = state.highlights.indexOf(val);
+          if (idx >= 0) {
+            state.highlights.splice(idx, 1);
+            btn.classList.remove('active');
+          } else {
+            state.highlights.push(val);
+            btn.classList.add('active');
+          }
+        });
+      });
+
+      const form = document.getElementById('reviewForm');
+      const errorBox = document.getElementById('errorBox');
+      const submitBtn = document.getElementById('submitBtn');
+      const successBox = document.getElementById('successBox');
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = 'block';
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        errorBox.style.display = 'none';
+
+        // Honeypot-tarkistus
+        if (document.getElementById('hpWebsite').value.trim() !== '') {
+          form.style.display = 'none';
+          successBox.style.display = 'block';
+          return;
+        }
+
+        if (!state.overall) {
+          showError('Valitse ensin kokonaiskokemus (1–5) kohdasta 1.');
+          return;
+        }
+
+        // Kevyt lähetysrajoitus (60 s per reitti)
+        const rateKey = 'wonderin_review_' + (routeId || 'global');
+        const lastSent = Number(localStorage.getItem(rateKey) || '0');
+        if (Date.now() - lastSent < 60000) {
+          showError('Palaute on jo lähetetty hetki sitten. Kiitos!');
+          return;
+        }
+
+        if (!sb) {
+          showError('Yhteys palautepalveluun puuttuu. Yritä hetken kuluttua uudelleen.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Lähetetään...';
+
+        const payload = {
+          route_id: routeId,
+          route_name: state.routeName,
+          overall_rating: state.overall,
+          content_rating: state.content,
+          navigation_rating: state.navigation,
+          difficulty: state.difficulty,
+          highlights: state.highlights,
+          recommendation_score: state.nps,
+          feedback_text: document.getElementById('feedbackText').value.trim() || null,
+          platform: platform,
+          workout_mode: workoutMode,
+          route_language: routeLang,
+          app_version: appVersion,
+          completion_id: completionId,
+        };
+
+        try {
+          const { error } = await sb.from('routes_review').insert([payload]);
+          if (error) throw error;
+
+          localStorage.setItem(rateKey, String(Date.now()));
+          form.style.display = 'none';
+          successBox.style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          console.error('Review submit error:', err);
+          showError('Palautteen tallennus epäonnistui. Yritä uudelleen.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Lähetä palaute';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+
