@@ -269,6 +269,7 @@ html, body {
 .badge-place { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
 .badge-story { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; }
 .badge-company { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+.badge-route   { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
 
 .mini-card-title {
     font-family: 'Outfit', sans-serif;

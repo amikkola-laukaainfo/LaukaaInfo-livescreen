@@ -29,7 +29,7 @@
         area: localStorage.getItem(STORAGE_KEYS.AREA) || 'all',
         search: '',
         eventFilter: 'all', // all | today | week
-        nearbyCat: 'all',   // all | place | company | story | event
+        nearbyCat: 'all',   // all | place | company | story | event | route
         mapCat: 'all',
         gps: null,          // { lat, lon }
         favorites: loadFavorites(),
@@ -37,6 +37,7 @@
         events: [],
         stories: [],
         companies: [],
+        routes: [],
         leafletMap: null,
         deferredPrompt: null
     };
@@ -134,7 +135,8 @@
             ...state.events,
             ...state.places,
             ...state.stories,
-            ...state.companies
+            ...state.companies,
+            ...state.routes
         ];
         return combined.map(it => {
             const d = (it.lat != null && it.lon != null)
@@ -156,6 +158,7 @@
             if (Array.isArray(c.events)) state.events = c.events;
             if (Array.isArray(c.stories)) state.stories = c.stories;
             if (Array.isArray(c.companies)) state.companies = c.companies;
+            if (Array.isArray(c.routes)) state.routes = c.routes;
             return true;
         } catch (_) {
             return false;
@@ -169,7 +172,8 @@
                 places: state.places.slice(0, 150),
                 events: state.events.slice(0, 80),
                 stories: state.stories.slice(0, 40),
-                companies: state.companies.slice(0, 120)
+                companies: state.companies.slice(0, 120),
+                routes: state.routes.slice(0, 60)
             }));
         } catch (_) {}
     }
@@ -190,13 +194,14 @@
         const statusEl = document.getElementById('mini-status-text');
         if (statusEl) statusEl.textContent = 'Päivitetään tietoja...';
 
-        const [placesRaw, postsRaw, kohdeEvRaw, kseRaw, visitRaw, compRaw] = await Promise.allSettled([
+        const [placesRaw, postsRaw, kohdeEvRaw, kseRaw, visitRaw, compRaw, routesRaw] = await Promise.allSettled([
             sbFetch('/rest/v1/places?select=*&limit=200'),
             sbFetch('/rest/v1/posts?select=id,type,title,description,place_id,municipality,status,visibility,created_at&type=in.(INFO,knowledge,article)&order=created_at.desc&limit=40'),
             sbFetch('/rest/v1/posts?type=in.(event,offer)&status=in.(published,APPROVED)&visibility=eq.public&select=id,type,title,description,place_id,target_id,event_start_at,offer_end_at,municipality,created_at&order=created_at.desc&limit=50'),
             fetch(KSE_URL).then(r => r.ok ? r.json() : null).catch(() => null),
             fetch('../tapahtumat_geo.json').then(r => r.ok ? r.json() : []).catch(() => []),
-            fetch('../companies_data.json').then(r => r.ok ? r.json() : []).catch(() => [])
+            fetch('../companies_data.json').then(r => r.ok ? r.json() : []).catch(() => []),
+            sbFetch('/rest/v1/routes?select=id,title,description,distance_meters,category,route_geojson&visibility=eq.public&limit=100')
         ]);
 
         const storyByPlaceId = {};
@@ -380,6 +385,41 @@
                 }));
         }
 
+        // Reitit Supabasesta
+        const routeList = (routesRaw.status === 'fulfilled' && Array.isArray(routesRaw.value)) ? routesRaw.value : [];
+        if (routeList.length) {
+            state.routes = routeList
+                .filter(r => r && r.title && r.route_geojson)
+                .map(r => {
+                    let startLat = null, startLon = null;
+                    try {
+                        const gj = typeof r.route_geojson === 'string' ? JSON.parse(r.route_geojson) : r.route_geojson;
+                        const coords = gj.features?.[0]?.geometry?.coordinates;
+                        if (Array.isArray(coords) && coords.length > 0) {
+                            const first = coords[0];
+                            if (Array.isArray(first) && first.length >= 2) {
+                                startLon = Number(first[0]);
+                                startLat = Number(first[1]);
+                            }
+                        }
+                    } catch (_) {}
+                    const distKmText = r.distance_meters ? `${(r.distance_meters / 1000).toFixed(1)} km` : '';
+                    return {
+                        id: 'route:' + r.id,
+                        type: 'route',
+                        badge: '🗺️ Reitti',
+                        badgeClass: 'badge-route',
+                        title: r.title,
+                        area: 'Laukaa',
+                        category: r.category || '',
+                        desc: r.description || distKmText || 'Laukaainfo-reitti',
+                        lat: startLat,
+                        lon: startLon,
+                        url: `../reitti.html?id=${encodeURIComponent(r.id)}`
+                    };
+                });
+        }
+
         saveCache();
         if (statusEl) statusEl.textContent = state.gps ? 'GPS-etäisyydet päällä' : 'Laukaa lähelläsi';
         render();
@@ -451,7 +491,8 @@
             { id: 'place', label: '📍 Paikat' },
             { id: 'company', label: '🏢 Yritykset' },
             { id: 'event', label: '📅 Tapahtumat' },
-            { id: 'story', label: '📖 Tietokortit' }
+            { id: 'story', label: '📖 Tietokortit' },
+            { id: 'route', label: '🗺️ Reitit' }
         ];
         const list = items
             .filter(it => (state.nearbyCat === 'all' || it.type === state.nearbyCat))
@@ -524,7 +565,8 @@
             { id: 'all', label: 'Kaikki' },
             { id: 'place', label: '📍 Paikat' },
             { id: 'company', label: '🏢 Palvelut' },
-            { id: 'event', label: '📅 Tapahtumat' }
+            { id: 'event', label: '📅 Tapahtumat' },
+            { id: 'route', label: '🗺️ Reitit' }
         ];
         return `
             <div class="chips-row">
@@ -552,7 +594,7 @@
             it.lat != null && it.lon != null &&
             (state.mapCat === 'all' || it.type === state.mapCat) &&
             matchesSearch(it)
-        ).slice(0, 150);
+        ).slice(0, 400);
 
         geoItems.forEach(it => {
             const m = L.marker([it.lat, it.lon]).addTo(map);
