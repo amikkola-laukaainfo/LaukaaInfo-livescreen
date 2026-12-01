@@ -23,6 +23,31 @@
     const SB_URL = 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
     const SB_KEY = 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
 
+    function toGoToLocalSlug(text) {
+        return String(text || '')
+            .toLowerCase()
+            .trim()
+            .replace(/[äå]/g, 'a')
+            .replace(/ö/g, 'o')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+
+    function isLaukaaPlace(p) {
+        if (!p || !p.municipality) return true;
+        return String(p.municipality).trim().toLowerCase() === 'laukaa';
+    }
+
+    const KESKI_SUOMI_FALLBACK_PLACES = [
+        { name: 'Jyväskylä', municipality: 'Jyväskylä', slug: 'jyvaskyla', keywords: ['jyvaskyla', 'jyväskylä', 'jkl'] },
+        { name: 'Hankasalmi', municipality: 'Hankasalmi', slug: 'hankasalmi', keywords: ['hankasalmi', 'revontuli', 'häkärinteet', 'hakarinteet'] },
+        { name: 'Äänekoski', municipality: 'Äänekoski', slug: 'aanekoski', keywords: ['aanekoski', 'äänekoski'] },
+        { name: 'Muurame', municipality: 'Muurame', slug: 'muurame', keywords: ['muurame', 'riihivuori'] },
+        { name: 'Saarijärvi', municipality: 'Saarijärvi', slug: 'saarijarvi', keywords: ['saarijarvi', 'saarijärvi'] },
+        { name: 'Keuruu', municipality: 'Keuruu', slug: 'keuruu', keywords: ['keuruu'] },
+        { name: 'Jämsä', municipality: 'Jämsä', slug: 'jamsa', keywords: ['jamsa', 'jämsä', 'himos'] }
+    ];
+
     function getSupabase() {
         if (window.LaukaaSupabase) return window.LaukaaSupabase;
         if (window.supabaseClient) return window.supabaseClient;
@@ -313,13 +338,45 @@
             ? window.executeContextSearch(activeSearchContext, companiesData, placesData, eventsData)
             : { companies: [], places: [], events: [] };
 
-        // Yhdistetään teemapaikat tuloksiin
+        // Yhdistetään teemapaikat tuloksiin ja jaotellaan: Laukaa ensin, muu Keski-Suomi GoToLocaliin
         const combinedPlaces = [...themePlaces];
         (results.places || []).forEach(p => {
             if (!combinedPlaces.some(cp => cp.name === p.name || (cp.place_id && cp.place_id === p.place_id))) {
                 combinedPlaces.push(p);
             }
         });
+
+        const laukaaPlaces = combinedPlaces.filter(isLaukaaPlace);
+
+        const outsidePlaces = [];
+        const seenOutsideSlugs = new Set();
+        const addOutsidePlace = (name, municipality, slug) => {
+            if (!name || !slug || seenOutsideSlugs.has(slug)) return;
+            seenOutsideSlugs.add(slug);
+            outsidePlaces.push({ name, municipality, slug });
+        };
+
+        combinedPlaces.filter(p => !isLaukaaPlace(p)).forEach(p => {
+            const slug = toGoToLocalSlug(p.canonical_name || p.name || p.place_id || p.id);
+            addOutsidePlace(p.name, p.municipality, slug);
+        });
+
+        if (qLower && qLower.length >= 2) {
+            (placesData || []).forEach(p => {
+                if (isLaukaaPlace(p)) return;
+                const hay = `${p.name || ''} ${p.canonical_name || ''} ${p.municipality || ''}`.toLowerCase();
+                if (hay.includes(qLower)) {
+                    const slug = toGoToLocalSlug(p.canonical_name || p.name || p.place_id || p.id);
+                    addOutsidePlace(p.name, p.municipality, slug);
+                }
+            });
+
+            KESKI_SUOMI_FALLBACK_PLACES.forEach(fp => {
+                if (fp.name.toLowerCase().includes(qLower) || fp.keywords.some(kw => kw.includes(qLower) || qLower.includes(kw))) {
+                    addOutsidePlace(fp.name, fp.municipality, fp.slug);
+                }
+            });
+        }
 
         // Yhdistetään teematoimijat tuloksiin
         // HUOM: yrityksillä on kenttä "nimi" eikä "name" -> vertailu pitää tehdä oikein
@@ -375,13 +432,13 @@
             html += `</div>`;
         }
 
-        // ── SECTION 2: PAIKAT & KOHTEET (sis. teemaan liitetyt kohteet) ────
-        if (combinedPlaces.length > 0) {
+        // ── SECTION 2: PAIKAT & KOHTEET (Laukaa ensin) ──────────────────────
+        if (laukaaPlaces.length > 0) {
             html += `<div style="margin-bottom: 0.85rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.6rem;">`;
-            const headerTitle = activeThemeObj ? `PAIKAT & KOHTEET (${activeThemeObj.name || activeThemeObj.tag_id}: ${combinedPlaces.length})` : `PAIKAT & KOHTEET (${combinedPlaces.length})`;
+            const headerTitle = activeThemeObj ? `PAIKAT & KOHTEET (${activeThemeObj.name || activeThemeObj.tag_id}: ${laukaaPlaces.length})` : `PAIKAT & KOHTEET (${laukaaPlaces.length})`;
             html += `<div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #0284c7; letter-spacing: 0.05em; margin-bottom: 0.4rem;">📍 ${escapeHtml(headerTitle)}</div>`;
             
-            combinedPlaces.slice(0, 8).forEach(p => {
+            laukaaPlaces.slice(0, 8).forEach(p => {
                 const placeTargetId = p.place_id || p.id;
                 const targetUrl = placeTargetId ? `tietoa-paikasta.html?id=${encodeURIComponent(placeTargetId)}` : `kohdekartta.html?id=${encodeURIComponent(p.name)}`;
                 const typeText = p.type || p.municipality || 'Kohde';
@@ -423,6 +480,24 @@
                     </div>
                 `;
             }
+            html += `</div>`;
+        }
+
+        // ── SECTION 4: MUUALTA KESKI-SUOMESTA (GoToLocal.net) ───────────────
+        if (outsidePlaces.length > 0) {
+            html += `<div style="margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid #e2e8f0;">`;
+            html += `<div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #0f766e; letter-spacing: 0.05em; margin-bottom: 0.4rem;">🌍 Löysimme myös muualta Keski-Suomesta</div>`;
+            outsidePlaces.slice(0, 5).forEach(op => {
+                const label = op.municipality && op.municipality.toLowerCase() !== op.name.toLowerCase()
+                    ? `${op.name} (${op.municipality})`
+                    : op.name;
+                html += `
+                    <a href="https://gotolocal.net/place/${encodeURIComponent(op.slug)}" target="_blank" rel="noopener noreferrer" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.45rem 0.7rem; border-radius: 8px; text-decoration: none; color: #0f172a; background: #f0fdfa; margin-bottom: 4px;" onmouseover="this.style.background='#ccfbf1';" onmouseout="this.style.background='#f0fdfa';">
+                        <span style="font-weight: 600; font-size: 0.9rem;">${escapeHtml(label)}</span>
+                        <span style="font-size: 0.75rem; color: #0f766e; font-weight: 700; white-space: nowrap;">tutustu paikkaan GoToLocal.net ↗</span>
+                    </a>
+                `;
+            });
             html += `</div>`;
         }
 

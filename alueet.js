@@ -11,6 +11,16 @@
     let markersLayer = null;
     let currentFilter = 'all';
 
+    function toGoToLocalSlug(text) {
+        return String(text || '')
+            .toLowerCase()
+            .trim()
+            .replace(/[äå]/g, 'a')
+            .replace(/ö/g, 'o')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initAlueetPage();
     });
@@ -110,6 +120,13 @@
 
             const marker = L.marker([lat, lng], { icon: customIcon });
 
+            const isOutsideLaukaa = (spot.municipality || '').toLowerCase() !== 'laukaa';
+            const spotUrl = isOutsideLaukaa
+                ? `https://gotolocal.net/place/${encodeURIComponent(toGoToLocalSlug(spot.name))}`
+                : spot.url;
+            const spotLinkAttrs = isOutsideLaukaa ? 'target="_blank" rel="noopener noreferrer"' : '';
+            const spotLinkLabel = isOutsideLaukaa ? 'Tutustu kohteeseen GoToLocal.net ↗' : 'Tutustu kohteeseen &rarr;';
+
             const popupContent = `
                 <div style="font-family: 'Inter', sans-serif; min-width: 180px; padding: 2px;">
                     <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 3px;">
@@ -120,8 +137,8 @@
                     </div>
                     ${spot.badge ? `<span style="display:inline-block; font-size:10px; font-weight:bold; padding:2px 8px; border-radius:12px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; margin-bottom:8px;">${spot.badge}</span>` : ''}
                     <div>
-                        <a href="${spot.url}" style="display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; color:#0284c7; text-decoration:none;">
-                            Tutustu kohteeseen &rarr;
+                        <a href="${spotUrl}" ${spotLinkAttrs} style="display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; color:#0284c7; text-decoration:none;">
+                            ${spotLinkLabel}
                         </a>
                     </div>
                 </div>
@@ -235,13 +252,20 @@
 
         container.innerHTML = items.map(m => {
             const isComingSoon = m.level === 'coming_soon';
+            const isOutsideLaukaa = (m.slug || '').toLowerCase() !== 'laukaa';
 
-            const villagesHtml = (!isComingSoon && m.villages && m.villages.length > 0) ? (m.villages || []).map(v => `
-                <a href="${v.url}" class="village-tag" title="Näytä paikan tiedot">
+            const villagesHtml = (!isComingSoon && m.villages && m.villages.length > 0) ? (m.villages || []).map(v => {
+                const villageUrl = isOutsideLaukaa
+                    ? `https://gotolocal.net/place/${encodeURIComponent(toGoToLocalSlug(v.name))}`
+                    : v.url;
+                const villageAttrs = isOutsideLaukaa ? 'target="_blank" rel="noopener noreferrer"' : '';
+                return `
+                <a href="${villageUrl}" ${villageAttrs} class="village-tag" title="${isOutsideLaukaa ? 'Avaa paikka GoToLocal.netissä' : 'Näytä paikan tiedot'}">
                     <span class="iconify" data-icon="material-symbols:pin-drop"></span>
                     <span>${v.name}</span>
                 </a>
-            `).join('') : '';
+            `;
+            }).join('') : '';
 
             const highlightsHtml = (!isComingSoon && m.highlights && m.highlights.length > 0) ? (m.highlights || []).slice(0, 3).map(h => `
                 <li style="display:flex; align-items:flex-start; gap:0.5rem; font-size:0.875rem; color:#334155; margin-bottom:0.35rem;">
@@ -261,10 +285,14 @@
                     </div>
                 `;
             } else {
+                const resolvedPortalUrl = isOutsideLaukaa
+                    ? `https://gotolocal.net/place/${encodeURIComponent(m.slug)}`
+                    : m.portal_url;
+                const openExternal = isOutsideLaukaa || (resolvedPortalUrl && (resolvedPortalUrl.startsWith('http') || resolvedPortalUrl.includes('wonderin')));
                 footerHtml = `
-                    ${m.portal_url ? `
-                        <a href="${m.portal_url}" class="btn btn-primary" ${m.portal_url.startsWith('http') || m.portal_url.includes('wonderin') ? 'target="_blank"' : ''}>
-                            <span>Avaa ${m.name}</span>
+                    ${resolvedPortalUrl ? `
+                        <a href="${resolvedPortalUrl}" class="btn btn-primary" ${openExternal ? 'target="_blank" rel="noopener noreferrer"' : ''}>
+                            <span>Avaa ${m.name}${isOutsideLaukaa ? ' (GoToLocal)' : ''}</span>
                             <span class="iconify" data-icon="material-symbols:arrow-forward"></span>
                         </a>
                     ` : ''}
@@ -416,7 +444,7 @@
                     tagline: "Perinnekulttuuria ja järviluontoa 9-tien varrella",
                     description: "Kirkonkylä, Asemanseudun puukoulut, Revontuli Resort ja Häkärinteet.",
                     image: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80",
-                    portal_url: "/tapahtumakartta.html?kunta=hankasalmi",
+                    portal_url: "https://gotolocal.net/place/hankasalmi",
                     center: [62.392, 26.439],
                     zoom: 11
                 },
@@ -428,7 +456,7 @@
                     tagline: "Kankaan tarinareitit ja kaupunkikulttuuri",
                     description: "Tourujoen kuohut, Kankaan vanha paperitehdas ja Alvar Aallon arkkitehtuuri.",
                     image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80",
-                    portal_url: "/reitti.html?id=c4f8662a-bf2e-4f06-839c-03e639f0f349",
+                    portal_url: "https://gotolocal.net/place/jyvaskyla",
                     center: [62.242, 25.747],
                     zoom: 12
                 }
