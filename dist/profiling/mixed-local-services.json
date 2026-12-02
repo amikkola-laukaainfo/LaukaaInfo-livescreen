@@ -1,6 +1,7 @@
 {
     "company-37": {
         "name": "Arskan Autopalvelu",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -305,13 +306,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:26:56.492Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-41": {
         "name": "Autokorjaamo Kari-Huolto Leppävesi",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -368,12 +370,12 @@
                 "maalari / tapetoija",
                 "suunnittelija / arkkitehti",
                 "laituritarvikkeet / huolto",
-                "kertaluonteinen remontti"
+                "kertaluonteinen remontti",
+                "ilmastointihuolto"
             ],
             "sub_contexts": [
                 "autohuolto",
                 "vag-huolto",
-                "ilmastointihuolto",
                 "vikadiagnostiikka",
                 "määräaikaishuolto",
                 "sijaisauto",
@@ -619,13 +621,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T15:52:39.824Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-63": {
         "name": "Sepän Automaalaus",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -903,13 +906,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T17:09:22.099Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-79": {
         "name": "TH-Pesu Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -1191,13 +1195,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:06:51.494Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-252": {
         "name": "Koskikahvio Ky Juhani Hänninen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -1479,7 +1484,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:54:18.351Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }

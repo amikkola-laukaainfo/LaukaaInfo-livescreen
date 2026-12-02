@@ -1,6 +1,7 @@
 {
     "company-273": {
         "name": "Onnellinen Studio",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -49,7 +50,10 @@
                 "mainonta",
                 "sisällöntuotanto",
                 "startup-brandays",
-                "startup-services"
+                "startup-services",
+                "biz_marketing",
+                "biz_it",
+                "graafinen-suunnittelu"
             ],
             "node_links": [
                 "BRÄNDÄYS",
@@ -303,13 +307,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:32:06.133Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-2": {
         "name": "Mediazoo",
+        "visibility_status": "ON",
         "tags": "it-palvelut",
         "core": {
             "fits_for": {
@@ -437,7 +442,11 @@
                 "juhlat-ja-merkkipaivat",
                 "brandi-ilme",
                 "business-events",
-                "haakooste"
+                "haakooste",
+                "av_rental",
+                "evt_wedding",
+                "evt_memorial",
+                "Yrityskuvaus"
             ],
             "node_links": [
                 "VALOKUVAUS",
@@ -771,9 +780,9 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:54:20.647Z",
+            "last_updated": "2026-12-02T09:32:06.338Z",
             "verified_by": "AI-analysis-v2",
-            "status": "verified"
+            "status": "enriched"
         },
         "ai_and_seo": {
             "ai_summary": "Mediazoo on Lievestuoreella toimiva digimedia- ja markkinointialan yritys, joka tuottaa videotuotantoa, valokuvausta, drone-kuvausta sekä digimarkkinoinnin ja verkkosivujen ratkaisuja yrityksille ja tapahtumille Keski-Suomessa ja koko Suomessa.",
@@ -822,6 +831,7 @@
     },
     "company-91": {
         "name": "Laukaan yrityspalvelut",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -1091,13 +1101,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T15:55:00.381Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-116": {
         "name": "Ohjelmatoimisto Ja - He Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -1140,7 +1151,8 @@
                 "ravintolakonsultointi",
                 "tapahtumat",
                 "yritystapahtumat",
-                "huvit"
+                "huvit",
+                "aanentoisto"
             ],
             "node_links": [
                 "HUVIT",
@@ -1382,13 +1394,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:47:09.239Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-309": {
         "name": "Johtakee Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -1456,7 +1469,8 @@
                 "pk-yritykset",
                 "yrityksen-kehittaminen",
                 "business-growth",
-                "biz_advisory"
+                "biz_advisory",
+                "startup-services"
             ],
             "node_links": [
                 "BRÄNDÄYS",
@@ -1707,7 +1721,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:47:01.487Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "web-research-ai",
             "status": "draft"
         }

@@ -1151,12 +1151,13 @@
 
         async function loadTietokorttiData() {
             try {
-                // 1. Jos meillä on postId, haetaan se
+                // 1. Jos meillä on postId, haetaan se (UUID -> id, muuten target_id)
                 if (postId && sb) {
+                    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(postId);
                     const { data: post, error } = await sb
                         .from('posts')
                         .select('*, post_attachments(*), post_media(*)')
-                        .eq('id', postId)
+                        .eq(isUuid ? 'id' : 'target_id', postId)
                         .maybeSingle();
 
                     if (!error && post) {

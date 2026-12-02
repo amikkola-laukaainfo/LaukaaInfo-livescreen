@@ -1,6 +1,7 @@
 {
     "company-278": {
         "name": "Laukaan Satamakahvila (Laukaan satama)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -62,7 +63,8 @@
                 "rec_outdoor",
                 "evt_corporate",
                 "kesailta",
-                "evt_birthday_family"
+                "evt_birthday_family",
+                "ravintola"
             ],
             "node_links": [
                 "LAUKAA",
@@ -405,7 +407,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:43:58.353Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-generated",
             "status": "draft"
         },
@@ -420,6 +422,7 @@
     },
     "company-274": {
         "name": "Kotihoito A-M Huttunen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -664,13 +667,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-272": {
         "name": "Rengaskanava Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -919,13 +923,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.047Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
-            "status": "draft"
+            "status": "verified"
         }
     },
     "company-271": {
         "name": "Fenno optiikka",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -1170,13 +1175,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-270": {
         "name": "Tertan kahvila- ja puoti",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -1248,7 +1254,8 @@
             "not_suitable_for": [
                 "kartano",
                 "omilla tarjoiluilla",
-                "saunatilat"
+                "saunatilat",
+                "surukahvit"
             ],
             "sub_contexts": [
                 "juhlatila",
@@ -1266,7 +1273,6 @@
                 "luentotila",
                 "kurssitila",
                 "muistotilaisuus",
-                "surukahvit",
                 "muistotilaisuuden tarjoilut",
                 "lasten leikkihuone",
                 "hoitopöytä",
@@ -1291,7 +1297,9 @@
                 "events-and-celebrations",
                 "poytaliinojen-vuokraus",
                 "evt_wedding",
-                "venue_party"
+                "venue_party",
+                "pyoreat-vuodet",
+                "lasten-leikkihuone"
             ],
             "node_links": [
                 "JUHLATILA",
@@ -1613,13 +1621,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:49:07.449Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-3": {
         "name": "Eevan fysioterapia",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -1867,13 +1876,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-6": {
         "name": "Fysioterapia Ehyt",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -2121,13 +2131,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-7": {
         "name": "Fysioterapia Oiva Ky",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -2375,13 +2386,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-05T10:42:19.286Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-8": {
         "name": "Fysioterapiapalvelu Hannele Kerkelä",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -2629,13 +2641,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-05T10:42:50.915Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-9": {
         "name": "Hermoratahieroja Hilkka Jokitalo",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -2880,13 +2893,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-10": {
         "name": "Hieroja Antero Kumpu",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -3131,13 +3145,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-11": {
         "name": "Hierontapalvelu Soul&Body",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -3382,13 +3397,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-12": {
         "name": "Hierontapalvelut Anni Lappalainen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -3633,13 +3649,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-13": {
         "name": "Iloinen Noita Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -3884,13 +3901,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-15": {
         "name": "Katja Säpsä",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -4135,13 +4153,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-16": {
         "name": "Hieroja Anni Piilonen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -4386,13 +4405,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-17": {
         "name": "Laukaan Apteekki",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -4639,13 +4659,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-19": {
         "name": "Lievestuoreen Apteekki",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -4892,13 +4913,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-20": {
         "name": "Liikkeen Viisaus",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -5147,13 +5169,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-28": {
         "name": "Sanna Niinikoski",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -5398,13 +5421,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-30": {
         "name": "Suomen Terveystalo Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -5652,13 +5676,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-32": {
         "name": "Laukaan hieronta ja kauneussalonki",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -5905,13 +5930,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-33": {
         "name": "Hyvinvointipalvelu Vire",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -6158,13 +6184,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-35": {
         "name": "Tmi Tuula Laiho",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -6409,13 +6436,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-36": {
         "name": "Tmi Heini Riekkinen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -6660,13 +6688,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-38": {
         "name": "Asennuspalvelu J.Karvinen Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -6915,13 +6944,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.047Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-39": {
         "name": "Autokorjaamo Heikki Valkonen (AD Autokorjaamo)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -7170,13 +7200,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.047Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-40": {
         "name": "Autokorjaamo J Ala-Könni Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -7425,13 +7456,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.047Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-42": {
         "name": "Automaalaamo Autokori Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -7680,13 +7712,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.047Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-47": {
         "name": "Gyvers Garage",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -7935,13 +7968,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.047Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-48": {
         "name": "Hytösen korjaamo",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -8190,13 +8224,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-49": {
         "name": "Jannen Autokorjaus",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -8445,13 +8480,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-50": {
         "name": "Jeltek",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -8700,13 +8736,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-51": {
         "name": "JKL Asennus Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -8955,13 +8992,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-54": {
         "name": "Konehuolto Myyryläinen Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -9210,13 +9248,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-55": {
         "name": "LeiskarT",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -9467,13 +9506,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-56": {
         "name": "LRA-Raskashuolto Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -9722,13 +9762,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-57": {
         "name": "Möykky Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -9977,13 +10018,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-59": {
         "name": "Parkos Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -10232,13 +10274,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-18T19:57:44.262Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-60": {
         "name": "Printsport Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -10487,13 +10530,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-61": {
         "name": "RJJ - Huolto & Pesu Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -10742,13 +10786,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-62": {
         "name": "Scania Suomi Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -10997,13 +11042,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-64": {
         "name": "Service Palonen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -11252,13 +11298,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T07:25:11.128Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-66": {
         "name": "SK Raskashuolto",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -11507,13 +11554,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-67": {
         "name": "T:mi Ari Hokkanen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -11762,13 +11810,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-68": {
         "name": "T:mi Autopalvelu Timo Lehtonen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -12017,13 +12066,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-69": {
         "name": "T:mi Autopesu Hietex",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -12272,13 +12322,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-70": {
         "name": "T:mi Huolto-Kaksikko S. Roiha",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -12527,13 +12578,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-71": {
         "name": "T:mi Jarkon korjaus ja apu",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -12782,13 +12834,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-72": {
         "name": "T:mi Jarno Räty",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -13037,13 +13090,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-74": {
         "name": "T:mi Monitoimi Kiiski",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -13352,13 +13406,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:03:10.564Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-76": {
         "name": "T:mi Tero Hytönen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -13607,13 +13662,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-77": {
         "name": "T:mi Tommi Kauppinen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -13862,13 +13918,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-78": {
         "name": "Tecvest Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -14117,13 +14174,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T07:25:38.205Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-80": {
         "name": "Wakpal Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -14373,13 +14431,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-81": {
         "name": "Vuonteen Kolaripaja",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -14628,13 +14687,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-28T06:43:54.048Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-82": {
         "name": "R-kioski - Kirsi Sinijärvi Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -14881,13 +14941,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-83": {
         "name": "Alko Oy (Alko)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -15132,13 +15193,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-86": {
         "name": "J. Kaurola Avoin yhtiö (K-MARKET TIITUS)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -15383,13 +15445,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-87": {
         "name": "Kalaliike Pentti Rossi",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -15634,13 +15697,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-88": {
         "name": "Keliapakari",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -15885,13 +15949,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-89": {
         "name": "Keski-Suomen Lihavarras Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -16136,13 +16201,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-90": {
         "name": "Laukaan Säästö-Market Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -16387,13 +16453,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-92": {
         "name": "Lidi Suomi Ky",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -16646,13 +16713,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-93": {
         "name": "Lähipalvelu ja Grilli Jokis",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -16897,13 +16965,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.284Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-94": {
         "name": "Osuuskauppa Keskimaa (S-Market)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -17159,13 +17228,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-95": {
         "name": "P. Helppi Ky (K-MARKET VIHTORI)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -17410,13 +17480,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-97": {
         "name": "T:mi Juhani P.E. Lampinen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -17661,13 +17732,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-98": {
         "name": "T:mi Tökös",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -17912,13 +17984,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-99": {
         "name": "Tmi Riihipellon Leipäpuu Kotileipomo",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -18183,13 +18256,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-29T08:25:59.581Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-101": {
         "name": "AtSound Matti Laurila",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -18257,12 +18331,12 @@
                 "hyvinvointipalvelut",
                 "eräopas",
                 "luontoelämykset",
-                "juhlatila"
+                "juhlatila",
+                "karaoke"
             ],
             "sub_contexts": [
                 "äänentoisto",
                 "dj-palvelut",
-                "karaoke",
                 "live-musiikki",
                 "häät",
                 "juhlatekniikka",
@@ -18273,7 +18347,8 @@
                 "events-and-celebrations",
                 "aanentoisto",
                 "evt_corporate",
-                "kokoustekniikka"
+                "kokoustekniikka",
+                "lava"
             ],
             "node_links": [
                 "JUHLATILA"
@@ -18543,13 +18618,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:55:05.314Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-profile-builder",
             "status": "updated"
         }
     },
     "company-103": {
         "name": "Cafe Anne-Maria Oy (Ravintola Rosanne)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -18628,7 +18704,8 @@
                 "ravintola",
                 "kokoukset",
                 "catering",
-                "evt_memorial"
+                "evt_memorial",
+                "muistotila"
             ],
             "node_links": [
                 "CATERING",
@@ -18894,13 +18971,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:49:42.335Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-104": {
         "name": "Catering KatinCa",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -19211,13 +19289,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:05:09.501Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-105": {
         "name": "Ext Ventures Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -19226,7 +19305,8 @@
                 "yritystapahtumat": 88,
                 "muistotilaisuudet-ja-hautajaiset": 70,
                 "häät": 40,
-                "yritysjuhlat": 40
+                "yritysjuhlat": 40,
+                "funerals-and-memorials": 100
             },
             "priority_score": 82,
             "service_area": {
@@ -19277,7 +19357,8 @@
                 "juhlat-ja-merkkipaivat",
                 "sauna_facility",
                 "haat",
-                "catering"
+                "catering",
+                "yritystapahtumat"
             ],
             "node_links": [
                 "HUVIT",
@@ -19290,8 +19371,12 @@
                 "JUHLATILA",
                 "CATERING"
             ],
-            "intent_codes": [],
-            "intent_scores": {}
+            "intent_codes": [
+                "EVT_MEMORIAL"
+            ],
+            "intent_scores": {
+                "EVT_MEMORIAL": 100
+            }
         },
         "capabilities": {
             "SAUNA_FACILITY": {
@@ -19551,13 +19636,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:54:11.573Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-107": {
         "name": "Hieroja Veijo Karvonen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -19802,13 +19888,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-108": {
         "name": "Hierontahelmi",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -20053,13 +20140,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-109": {
         "name": "Hierontapalvelu Virpi Myyryläinen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -20304,13 +20392,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-110": {
         "name": "In Essence",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -20555,13 +20644,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-111": {
         "name": "Keski-Suomen Hieronta- ja lymfaterapiakeskus",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -20806,13 +20896,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-112": {
         "name": "Koulutettu hieroja Antti-Pekka Ahonen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -21057,13 +21148,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-113": {
         "name": "Koulutettu hieroja Veera Vihtari",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -21308,13 +21400,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-115": {
         "name": "Marjo Niininen koulutettu hieroja",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -21559,13 +21652,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-117": {
         "name": "Perttulan tila Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -21649,14 +21743,16 @@
                 "vapaa-aika",
                 "kokoukset",
                 "heinalato",
-                "events-and-celebrations"
+                "events-and-celebrations",
+                "majoitus"
             ],
             "node_links": [
                 "JUHLATILA",
                 "SAUNA",
                 "HYVINVOINTI",
                 "LIIKUNTA",
-                "ELÄIMET"
+                "ELÄIMET",
+                "MAJOITUS"
             ],
             "intent_codes": [
                 "EVT_WEDDING",
@@ -21938,13 +22034,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:43:13.849Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-119": {
         "name": "Pitopalvelu J.Sojakka",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -22012,7 +22109,9 @@
                 "funerals-and-memorials",
                 "business-events",
                 "hautajaiset",
-                "pitopalvelu-hautajaisiin"
+                "pitopalvelu-hautajaisiin",
+                "muistotilaisuuden-tarjoilu",
+                "kokoukset"
             ],
             "node_links": [
                 "CATERING",
@@ -22253,13 +22352,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:53:51.165Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-120": {
         "name": "Proxta Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -22322,7 +22422,9 @@
                 "dj-palvelut",
                 "tapahtumat",
                 "juhlatila",
-                "events-and-celebrations"
+                "events-and-celebrations",
+                "yrityksen-kehittaminen",
+                "av-tekniikka"
             ],
             "node_links": [
                 "HUVIT",
@@ -22595,13 +22697,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:36:31.321Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-122": {
         "name": "Tmi Maarit Roth HR-Hieronta",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -22846,13 +22949,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-123": {
         "name": "Tmi Petri Puuhis Lähdemäki",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -22888,7 +22992,9 @@
                 "majoitus vieraille",
                 "pitopalvelu"
             ],
-            "sub_contexts": [],
+            "sub_contexts": [
+                "business-events"
+            ],
             "node_links": [
                 "LAUKAA"
             ],
@@ -23128,13 +23234,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-125": {
         "name": "Kauneuspuoti Amelie",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -23381,13 +23488,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-27T05:55:47.768Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-126": {
         "name": "Astellen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -23632,13 +23740,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-127": {
         "name": "Evellina's Beauty",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -23886,13 +23995,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-128": {
         "name": "Eve Nails",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -24137,13 +24247,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-130": {
         "name": "Parturi-Kampaamo Carpe Diem",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -24388,13 +24499,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-131": {
         "name": "Huonekaluliike Vehviläinen Oy (Kukka ja Hautauspalvelu Vehviläinen)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -24697,13 +24809,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:53:18.466Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-132": {
         "name": "Hiushuone Sonja",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -24948,13 +25061,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-133": {
         "name": "Jenora Design",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -25044,7 +25158,9 @@
                 "muotokuvakooste",
                 "evt_memorial",
                 "media_photo",
-                "henkilostokuvat"
+                "henkilostokuvat",
+                "juhlakuvaukset",
+                "brandikuvat"
             ],
             "node_links": [
                 "LAUKAA",
@@ -25335,13 +25451,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:53:13.597Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-136": {
         "name": "Kauneushoitola Tunne",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -25589,13 +25706,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-137": {
         "name": "Kauneuspörssi",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -25840,13 +25958,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-138": {
         "name": "Keski-Suomen Parvekelasitus OY",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -26095,13 +26214,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-27T06:00:30.081Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-140": {
         "name": "Kosmetologi Helena Manninen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -26346,13 +26466,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-141": {
         "name": "Laukaan Kultakello Avoin yhtiö",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -26597,13 +26718,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-142": {
         "name": "Merjan Risu&Ruusut",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -26687,7 +26809,8 @@
                 "biz_florist",
                 "kukat",
                 "haakoristelu",
-                "business-events"
+                "business-events",
+                "evt_memorial"
             ],
             "node_links": [
                 "KUKAT"
@@ -26974,13 +27097,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:53:01.324Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-analysis-v2",
             "status": "draft"
         }
     },
     "company-143": {
         "name": "Miruma",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -27225,13 +27349,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-145": {
         "name": "Monipalvelu Suomivirta",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -27476,13 +27601,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-146": {
         "name": "Parturi-Kampaamo Anita Kuniala",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -27729,13 +27855,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-147": {
         "name": "Parturi-Kampaamo Anne-Maria Arvola",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -27980,13 +28107,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-148": {
         "name": "Parturi-Kampaamo Doris",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -28231,13 +28359,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-149": {
         "name": "Parturi-kampaamo Minna Näreaho",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -28482,13 +28611,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-150": {
         "name": "Parturi-Kampaamo Paulan Kampa",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -28733,13 +28863,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-151": {
         "name": "Parturi-Kampaamo Raija Viinikainen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -28984,13 +29115,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-152": {
         "name": "Parturi-Kampaamo Sandy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -29235,13 +29367,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-153": {
         "name": "Parturi-Kampaamo Tuula Häkkinen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -29486,13 +29619,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-154": {
         "name": "Photo Malmström",
+        "visibility_status": "OFF",
         "tags": "valokuvaus",
         "core": {
             "fits_for": {
@@ -29564,7 +29698,9 @@
                 "business-events",
                 "events-and-celebrations",
                 "media_photo",
-                "henkilostokuvaus"
+                "henkilostokuvaus",
+                "evt_wedding",
+                "haakuvaus"
             ],
             "node_links": [
                 "LAUKAA",
@@ -29833,13 +29969,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:45:28.036Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-155": {
         "name": "Pieneläintuhkaamo Usva OY",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -30129,13 +30266,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T15:55:30.037Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-profiling-v1",
             "status": "draft"
         }
     },
     "company-157": {
         "name": "Rakentajainpalvelu Järvinen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -30380,13 +30518,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-158": {
         "name": "Kynsiteknikko Kristi Ruul-Saari​",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -30635,13 +30774,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T05:42:02.000Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-159": {
         "name": "Hiushuone Soma",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -30886,13 +31026,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-160": {
         "name": "Spirello",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -31140,13 +31281,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-162": {
         "name": "T.mi Jaana Jämbäck",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -31391,13 +31533,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-163": {
         "name": "Tia's hair and beauty",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -31642,13 +31785,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-164": {
         "name": "Tmi Anni Nurminen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -31893,13 +32037,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-165": {
         "name": "Tmi Helppasi",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -32144,13 +32289,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-166": {
         "name": "Tmi Jussi Pöysä",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -32406,13 +32552,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-167": {
         "name": "Tmi Katja Vehviläinen (Parturi-kampaamo",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -32659,13 +32806,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-168": {
         "name": "Tmi Kia Janhonen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -32910,13 +33058,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-169": {
         "name": "Tmi Mari Virtanen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -33219,13 +33368,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:09:50.246Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-170": {
         "name": "Tmi Saana Oksanen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -33470,13 +33620,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-171": {
         "name": "Tmi Saija Kärki",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -33721,13 +33872,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-172": {
         "name": "Tmi SaraBella/Salon Belleza Gloriosa Sara Aho",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -33972,13 +34124,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-173": {
         "name": "Tmi Seija Puttonen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -34235,13 +34388,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-174": {
         "name": "Topiron Ky",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -34486,13 +34640,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-177": {
         "name": "Adven Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -34737,13 +34892,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-178": {
         "name": "Almek",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -34988,13 +35144,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-179": {
         "name": "Apponen Pekka Juhani",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -35239,13 +35396,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-180": {
         "name": "Arkkitiimi Osuuskunta",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -35490,13 +35648,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-181": {
         "name": "Atte Isokangas Tmi",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -35741,13 +35900,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-183": {
         "name": "Duuni-Simppa Ky",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -35992,13 +36152,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-184": {
         "name": "EXS Finland Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -36243,13 +36404,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-185": {
         "name": "Hento Works",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -36494,13 +36656,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-186": {
         "name": "Ilmalämpöpumput Tmi Forsström",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -36745,13 +36908,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-191": {
         "name": "IV-urakointi Lehtonen Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -36996,13 +37160,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-192": {
         "name": "Kiinteistöjen korjaus ja huolto Lehtiö Jarmo",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -37247,13 +37412,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-193": {
         "name": "JL-Maanrakennus Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -37498,13 +37664,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-194": {
         "name": "Jyvä-IV Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -37749,13 +37916,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-196": {
         "name": "Kaken turva Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -38009,13 +38177,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T14:12:26.889Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-197": {
         "name": "Kiinteistönvälitys HuippuMesta LKV",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -38260,13 +38429,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-198": {
         "name": "Kiinteistöpalvelu Farox Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -38511,13 +38681,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-200": {
         "name": "Koskienergia Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -38762,13 +38933,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-201": {
         "name": "Laatutyö Helama Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -39013,13 +39185,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-205": {
         "name": "Laukaan Pitkäniemen kiinteistöhuolto Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -39264,13 +39437,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-209": {
         "name": "Lehtomäen traktoripalvelu",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -39515,13 +39689,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-210": {
         "name": "Lievestuoreen Lämpö Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -39766,13 +39941,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-211": {
         "name": "LVI-Hanaman",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -40017,13 +40193,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-213": {
         "name": "LVI-Sekuri Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -40268,13 +40445,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-215": {
         "name": "LVI-Vestec Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -40519,13 +40697,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-216": {
         "name": "Mittakupari Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -40770,13 +40949,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-218": {
         "name": "Osk. JS Keski-Suomi",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -41021,13 +41201,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-220": {
         "name": "Pinta-Putki Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -41272,13 +41453,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-221": {
         "name": "Putki Pee Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -41523,13 +41705,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-222": {
         "name": "Suur-Savon Sähkö Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -41777,13 +41960,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-225": {
         "name": "t:mi Ilkka Kanerva",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -42028,13 +42212,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-226": {
         "name": "T:mi Jukka-Pekka Olkkonen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -42279,13 +42464,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-227": {
         "name": "T:mi Maria Fägerholt",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -42530,13 +42716,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-229": {
         "name": "T:mi Porrastyö",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -42781,13 +42968,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-230": {
         "name": "T.mi Susanna Niiniranta",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -43032,13 +43220,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-232": {
         "name": "TeePee kiinteistöpalvelut Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -43292,13 +43481,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-27T06:11:12.490Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-233": {
         "name": "Tmi Aki Tuppurainen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -43543,13 +43733,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-234": {
         "name": "VaskiTeam",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -43794,13 +43985,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-236": {
         "name": "Tmi Marika Kurkipuro",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -44045,13 +44237,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-237": {
         "name": "Tmi Tuula Rutanen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -44296,13 +44489,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-238": {
         "name": "Toiminimi Veikko Nieminen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -44547,13 +44741,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-239": {
         "name": "WoodIT",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -44798,13 +44993,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-240": {
         "name": "Väentupa R.Y. (SER-TOIMINTA)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -45049,13 +45245,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-244": {
         "name": "Maatila Kovanen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -45372,13 +45569,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-02T17:57:23.798Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-246": {
         "name": "Bitoxo Oy (RAVINTOLA VIHTAHOUSU)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -45628,13 +45826,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.284Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-249": {
         "name": "Jabo -afrin",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -45879,13 +46078,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-26",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-250": {
         "name": "Karlvik Ravintola",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -45943,7 +46143,8 @@
                 "JUHLAT",
                 "KARTANO",
                 "PITOPALVELU",
-                "CATERING"
+                "CATERING",
+                "JUHLATILA"
             ],
             "intent_codes": [
                 "EVT_WEDDING"
@@ -46174,13 +46375,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:44:04.309Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-253": {
         "name": "Laukaan Autohuoltamo Oy (ST1 KAHVILA)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -46431,13 +46633,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-254": {
         "name": "Laukaan Korppi Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -46697,13 +46900,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T13:36:45.983Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-255": {
         "name": "Laukaan Matkailukeskus Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -46731,7 +46935,9 @@
             "sub_contexts": [
                 "majoitus"
             ],
-            "node_links": [],
+            "node_links": [
+                "MAJOITUS"
+            ],
             "intent_codes": [],
             "intent_scores": {}
         },
@@ -46957,13 +47163,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T15:42:40.941Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-256": {
         "name": "Rastas Ravintola Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -47208,13 +47415,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.284Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-257": {
         "name": "Restella Oy (Caffitella)",
+        "visibility_status": "OFF",
         "tags": "leipomo, elintarvike, kakut, leivonnaiset, pitopalvelu",
         "core": {
             "fits_for": {
@@ -47483,13 +47691,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T17:09:09.778Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-258": {
         "name": "Restel Liikenneasemat Oy (ST1 Lievestuore)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -47743,13 +47952,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-27T12:28:54.478Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-259": {
         "name": "Ruokalandia Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -47994,13 +48204,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.284Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-260": {
         "name": "T:mi Lounaskahvio Huumo (Ysitien grilli)",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -48248,13 +48459,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-04-27T06:03:26.577Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-261": {
         "name": "T. Lamio",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -48499,13 +48711,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.284Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-262": {
         "name": "Tmi Medya",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -48750,13 +48963,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.284Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-263": {
         "name": "Varjolan Tilan Matkailu Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -49114,13 +49328,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:49:44.421Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-264": {
         "name": "VL-Marketing",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -49365,13 +49580,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.284Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-266": {
         "name": "Lempileivos",
+        "visibility_status": "OFF",
         "tags": "pitopalvelu, leipomo, elintarvike, kakut, leivonnaiset",
         "core": {
             "fits_for": {
@@ -49450,7 +49666,8 @@
                 "evt_memorial",
                 "evt_corporate",
                 "family-and-children",
-                "kokoustila"
+                "kokoustila",
+                "events-and-celebrations"
             ],
             "node_links": [
                 "JUHLATILA",
@@ -49765,13 +49982,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:31:00.760Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-analysis-v3",
             "status": "enriched"
         }
     },
     "company-293": {
         "name": "Terviksen tilat",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -50087,13 +50305,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T17:09:15.297Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-analysis-v2",
             "status": "draft"
         }
     },
     "company-292": {
         "name": "Mika Nuorva Valokuvaaja",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -50438,13 +50657,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:50:04.174Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-291": {
         "name": "Keijo Penttinen PS Studio",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -50774,13 +50994,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:47:22.745Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-290": {
         "name": "Revontuli Resort",
+        "visibility_status": "OFF",
         "tags": "seminaaritilat, kokoustilat, majoitus",
         "core": {
             "fits_for": {
@@ -50863,7 +51084,8 @@
                 "majoitus",
                 "talvihaat",
                 "funerals-and-memorials",
-                "family-and-children"
+                "family-and-children",
+                "jarvimaisema"
             ],
             "node_links": [
                 "JUHLATILA",
@@ -51173,13 +51395,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:55:03.912Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-289": {
         "name": "Taulun Kartano",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -51576,13 +51799,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T17:09:20.154Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-280": {
         "name": "Juhlatalo Humina Lievestuore",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -51623,7 +51847,8 @@
                 "pitopalvelu",
                 "luonnonläheinen tila",
                 "videokuvaus / esitykset",
-                "sauna"
+                "sauna",
+                "catering"
             ],
             "sub_contexts": [
                 "häät",
@@ -51639,7 +51864,6 @@
                 "tyky-päivä",
                 "muistotilaisuus",
                 "kahvitarjoilu",
-                "catering",
                 "palju",
                 "perhejuhlat",
                 "sukujuhlat",
@@ -51941,13 +52165,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:38:02.109Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-277": {
         "name": "Sarahovin kokoustilat",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -52031,7 +52256,8 @@
                 "venue_party",
                 "evt_memorial",
                 "av_rental",
-                "syntymapaivat"
+                "syntymapaivat",
+                "esteeton-juhlatila"
             ],
             "node_links": [
                 "JUHLATILA",
@@ -52323,13 +52549,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:43:36.932Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "web-research",
             "status": "updated"
         }
     },
     "company-276": {
         "name": "Vuonteen Helmi",
+        "visibility_status": "ON",
         "tags": "pitopalvelu",
         "core": {
             "fits_for": {
@@ -52407,7 +52634,10 @@
                 "catering",
                 "funerals-and-memorials",
                 "biz_meeting",
-                "evt_party"
+                "evt_party",
+                "biz_seminar",
+                "av_rental",
+                "pitopalvelu"
             ],
             "node_links": [
                 "JUHLATILA",
@@ -52743,7 +52973,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:53:48.126Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "web-enriched-ai",
             "status": "verified"
         },
@@ -52793,6 +53023,7 @@
     },
     "company-282": {
         "name": "Laukaan Tuulenväre",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -53143,13 +53374,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:52:29.299Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-281": {
         "name": "Juhla- ja kylätalo Himma",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -53531,13 +53763,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:51:37.563Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-279": {
         "name": "Työväentalo Toivola Lievestuore",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -53600,7 +53833,8 @@
                 "evt_wedding",
                 "business-events",
                 "tyky-paiva",
-                "syntymapaivat"
+                "syntymapaivat",
+                "funerals-and-memorials"
             ],
             "node_links": [
                 "JUHLATILA",
@@ -53910,13 +54144,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:03:04.406Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-enriched",
             "status": "enriched"
         }
     },
     "company-296": {
         "name": "Bistro Puulaaki",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -54264,13 +54499,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:45:31.886Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-enriched",
             "status": "enriched"
         }
     },
     "company-294": {
         "name": "Koivulan savukala",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -54563,13 +54799,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T15:43:51.350Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-enriched",
             "status": "enriched"
         }
     },
     "company-295": {
         "name": "Naissaaren Upee kahvila",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -54883,13 +55120,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:48:36.121Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-enriched",
             "status": "enriched"
         }
     },
     "company-301": {
         "name": "SS Notariaatti Oy – Lievestuoreen toimipiste",
+        "visibility_status": "OFF",
         "tags": "lakiasiaintoimisto, tilitoimisto, asiantuntijapalvelut, lakipalvelut",
         "core": {
             "fits_for": {
@@ -55208,13 +55446,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:04:43.609Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-enhanced",
             "status": "completed"
         }
     },
     "company-306": {
         "name": "Villi-Sessio",
+        "visibility_status": "OFF",
         "tags": "ohjelmapalvelut, eräopas, leipomo, elintarvike, kakut, leivonnaiset",
         "core": {
             "fits_for": {
@@ -55283,7 +55522,8 @@
                 "fatbike",
                 "kanootti",
                 "ent_nature",
-                "business-events"
+                "business-events",
+                "kajakki"
             ],
             "node_links": [
                 "LIIKUNTA"
@@ -55652,13 +55892,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:26:35.532Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-profile-builder",
             "status": "updated"
         }
     },
     "company-307": {
         "name": "Kauppapuutarha Tervo Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -55992,13 +56233,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:26:38.119Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "web-research",
             "status": "enriched"
         }
     },
     "company-308": {
         "name": "Lakiasiaintoimisto Esa Jäntti",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -56040,7 +56282,8 @@
             ],
             "sub_contexts": [
                 "startup-services",
-                "funerals-and-memorials"
+                "funerals-and-memorials",
+                "law_legal"
             ],
             "node_links": [],
             "intent_codes": [
@@ -56293,13 +56536,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T15:52:37.341Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-generated",
             "status": "completed"
         }
     },
     "company-312": {
         "name": "Päivin pieni kukkapuoti",
+        "visibility_status": "OFF",
         "tags": "kukkakauppa, floristipalvelut, tilauskukat, surukukat, juhlakukat, hääkukat, kukkasidonta, kukkalähetys, muistotilaisuudet, hautajaiskukat, Lievestuore, Kelkkamäen kappeli",
         "core": {
             "fits_for": {
@@ -56645,13 +56889,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:47:19.432Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-profile-enrichment",
             "status": "enriched"
         }
     },
     "company-316": {
         "name": "Laukaan Pitopalvelu",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -56911,13 +57156,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-06-14T14:59:18.132Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-315": {
         "name": "Äijäparkki",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -57181,13 +57427,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-06-14T14:59:18.131Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-314": {
         "name": "Valkolan kyläyhdistys ry",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -57214,7 +57461,8 @@
             "sub_contexts": [
                 "events-and-celebrations",
                 "business-events",
-                "juhlatila"
+                "juhlatila",
+                "evt_corporate"
             ],
             "node_links": [
                 "JUHLATILA"
@@ -57450,13 +57698,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:28:24.543Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-243": {
         "name": "Laukaan Tupaswilla Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {},
@@ -57703,7 +57952,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-06-14T14:56:06.576Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }

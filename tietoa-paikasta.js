@@ -1747,6 +1747,25 @@ async function renderPlace(place, relatedItems, aiProfileData, aiFaqData, allSou
             });
         }
 
+        // Yhdistetään myös place_sources-taulun lisätietolinkit (allSources)
+        if (Array.isArray(allSources) && allSources.length > 0) {
+            allSources
+                .slice()
+                .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))
+                .forEach(src => {
+                    const srcUrl = (src && src.url ? String(src.url).trim() : '');
+                    if (!srcUrl || !/^https?:\/\//i.test(srcUrl)) return;
+                    if (!externalLinks.some(l => ((typeof l === 'string' ? l : (l.url || l.href || l.link)) || '').toLowerCase() === srcUrl.toLowerCase())) {
+                        externalLinks.push({
+                            type: (src.source_type || 'OTHER').toUpperCase(),
+                            title: src.title || 'Lisätietoja',
+                            url: srcUrl,
+                            verified: true
+                        });
+                    }
+                });
+        }
+
         // Normalisoidaan linkit (tukee sekä merkkijonoja että olioita)
         externalLinks = externalLinks.map(l => {
             if (!l) return null;

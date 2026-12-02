@@ -1,6 +1,7 @@
 {
     "company-275": {
         "name": "Tyyni Hoiva Suomi Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -12,7 +13,8 @@
                 "events-and-celebrations": 0,
                 "construction-and-maintenance": 100,
                 "cottage-services": 100,
-                "housing-company-and-contracts": 100
+                "housing-company-and-contracts": 100,
+                "service-partner": 100
             },
             "priority_score": 78,
             "service_area": {
@@ -80,7 +82,9 @@
                 "omaishoitajan-sijaistus",
                 "omaishoitajien-tuki",
                 "ikaihmisten-palvelut",
-                "asumisyksikot"
+                "asumisyksikot",
+                "arjen-apu",
+                "henkilokohtainen-apu"
             ],
             "node_links": [
                 "LAUKAA",
@@ -91,10 +95,12 @@
                 "KIINTEISTÖHUOLTO"
             ],
             "intent_codes": [
-                "HOME_MAINTENANCE"
+                "HOME_MAINTENANCE",
+                "HOME_CLEANING"
             ],
             "intent_scores": {
-                "HOME_MAINTENANCE": 100
+                "HOME_MAINTENANCE": 100,
+                "HOME_CLEANING": 100
             }
         },
         "capabilities": {},
@@ -334,13 +340,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:55:02.329Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-45": {
         "name": "GTI Car Center Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -395,7 +402,8 @@
                 "öljynvaihto",
                 "diagnostiikka",
                 "auto_repair",
-                "oljynvaihto"
+                "oljynvaihto",
+                "rengastyot"
             ],
             "node_links": [
                 "KIINTEISTÖHUOLTO"
@@ -635,13 +643,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:51:47.482Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-53": {
         "name": "K&K Peni Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -930,13 +939,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:54:24.855Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-58": {
         "name": "Pajakulma Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -1187,13 +1197,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.282Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-73": {
         "name": "T:mi Jukka Häkkinen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -1239,19 +1250,20 @@
                 "maalari / tapetoija",
                 "suunnittelija / arkkitehti",
                 "kahvitus / pitopalvelu",
-                "pitopalvelu"
+                "pitopalvelu",
+                "pienrakentaminen"
             ],
             "sub_contexts": [
                 "remontti",
                 "kiinteistönhuolto",
-                "pienrakentaminen",
                 "mökkihuolto",
                 "korjaustyöt",
                 "pihatyöt",
                 "cottage-services",
                 "korjaustyot",
                 "pihatyot",
-                "mokkihuolto"
+                "mokkihuolto",
+                "construction-and-maintenance"
             ],
             "node_links": [
                 "MAJOITUS",
@@ -1493,13 +1505,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:48:23.886Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-96": {
         "name": "Raudaskala",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -1772,13 +1785,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T15:54:14.862Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "updated"
         }
     },
     "company-106": {
         "name": "Hermoratahieronta KIPaway",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -2128,13 +2142,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:37:10.771Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-analysis-v3",
             "status": "enriched"
         }
     },
     "company-121": {
         "name": "Rock Tekniikka Ky",
+        "visibility_status": "OFF",
         "tags": "it-palvelut",
         "core": {
             "fits_for": {
@@ -2395,13 +2410,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T14:13:49.372Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-129": {
         "name": "Fieldhill Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -2762,13 +2778,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:54:22.485Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "web-research",
             "status": "enriched"
         }
     },
     "company-134": {
         "name": "Joudukas",
+        "visibility_status": "OFF",
         "tags": "erikoisliikkeet",
         "core": {
             "fits_for": {
@@ -2854,7 +2871,8 @@
             ],
             "node_links": [
                 "HYVINVOINTI",
-                "KUKAT"
+                "KUKAT",
+                "JUHLATILA"
             ],
             "intent_codes": [
                 "BIZ_FLORIST",
@@ -3115,13 +3133,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:54:32.790Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-analysis-v2",
             "status": "draft"
         }
     },
     "company-144": {
         "name": "Module Keittiö ja Rakennuspalvelu",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -3177,7 +3196,8 @@
                 "kiinteiston-korjaus",
                 "construction-and-maintenance",
                 "mokkiremontti",
-                "moving-and-housing"
+                "moving-and-housing",
+                "asennustyot"
             ],
             "node_links": [
                 "MAJOITUS"
@@ -3421,13 +3441,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:28:36.905Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-175": {
         "name": "Veisto- ja Kalustetyö M. Ojala",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -3723,13 +3744,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T15:44:53.590Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-182": {
         "name": "Colliers Finland Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -3977,13 +3999,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-24T12:16:12.179Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-187": {
         "name": "IR-Kiinteistöt Irja Hokkeri",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -4020,7 +4043,8 @@
                 "asuntojen-vuokraus",
                 "kiinteiston-valitys",
                 "kiinteistokonsultointi",
-                "asuminen"
+                "asuminen",
+                "asuntojen-myynti"
             ],
             "node_links": [
                 "KIINTEISTOT",
@@ -4251,13 +4275,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:04:28.224Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-188": {
         "name": "Isännöinti Asuville Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -4325,7 +4350,9 @@
                 "home_maintenance",
                 "moving-and-housing",
                 "isannointi",
-                "housing-company-and-contracts"
+                "housing-company-and-contracts",
+                "taloyhtiot",
+                "kiinteistohuolto"
             ],
             "node_links": [
                 "ISÄNNÖINTI",
@@ -4570,13 +4597,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:53:15.725Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "updated"
         }
     },
     "company-189": {
         "name": "Isännöintitoimisto Sujuvaa Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -4650,7 +4678,8 @@
                 "construction-and-maintenance",
                 "home_maintenance",
                 "taloyhtiopalvelut",
-                "asumisen-palvelut"
+                "asumisen-palvelut",
+                "taloyhtiot"
             ],
             "node_links": [
                 "ISÄNNÖINTI",
@@ -4893,13 +4922,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:10:06.743Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "updated"
         }
     },
     "company-190": {
         "name": "Isännöitsijätoimisto Heikki Valkonen Ky",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -5208,13 +5238,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:54:59.004Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-195": {
         "name": "Jyväsesudun LVI Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -5493,13 +5524,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:06:19.851Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-199": {
         "name": "Kiinteistöpalvelu Petäjämäki ky",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -5520,7 +5552,9 @@
             "home_service": false,
             "weekend_service": false,
             "not_suitable_for": [],
-            "sub_contexts": [],
+            "sub_contexts": [
+                "muutto"
+            ],
             "node_links": [],
             "intent_codes": [],
             "intent_scores": {}
@@ -5747,13 +5781,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-202": {
         "name": "Laukaan Aave Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -5829,7 +5864,8 @@
                 "muutto",
                 "moving-and-housing",
                 "home_renovation",
-                "ulkotyot"
+                "ulkotyot",
+                "housing-company-and-contracts"
             ],
             "node_links": [
                 "KIINTEISTÖHUOLTO",
@@ -6085,13 +6121,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:44:07.831Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "updated"
         }
     },
     "company-204": {
         "name": "Laukaan Kotipalvelu",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -6147,7 +6184,8 @@
                 "taloyhtiopalvelut",
                 "moving-and-housing",
                 "construction-and-maintenance",
-                "kiinteistohuolto"
+                "kiinteistohuolto",
+                "housing-company-and-contracts"
             ],
             "node_links": [
                 "KIINTEISTÖHUOLTO",
@@ -6389,13 +6427,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T15:53:36.604Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-206": {
         "name": "Laukaan Puhtaanapito Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -6697,13 +6736,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:46:58.561Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v3",
             "status": "draft"
         }
     },
     "company-207": {
         "name": "Laukaan Renki-Palvelut",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -7011,13 +7051,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T17:09:18.651Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-208": {
         "name": "Laukaan Talopalvelu Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -7331,13 +7372,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:53:31.357Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-212": {
         "name": "LVI Jukka Pirttinen Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -7397,7 +7439,8 @@
                 "biz_transport",
                 "home_maintenance",
                 "lammitysjarjestelmat",
-                "putkityot"
+                "putkityot",
+                "emergency-services"
             ],
             "node_links": [
                 "KIINTEISTÖHUOLTO",
@@ -7639,13 +7682,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T17:08:58.909Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-214": {
         "name": "LVI-Taitajat Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -7943,13 +7987,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:49:05.913Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
     },
     "company-217": {
         "name": "Monitac",
+        "visibility_status": "OFF",
         "tags": "siivous",
         "core": {
             "fits_for": {
@@ -8196,13 +8241,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-05-08T15:32:40.283Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
     },
     "company-224": {
         "name": "T:mi Harri Lekander",
+        "visibility_status": "OFF",
         "tags": "lvi",
         "core": {
             "fits_for": {
@@ -8473,13 +8519,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:25:25.319Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-assumption-v1",
             "status": "draft"
         }
     },
     "company-231": {
         "name": "Talotekniikka Väyrynen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -8785,13 +8832,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:53:11.769Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-235": {
         "name": "Tmi Eero Ylönen",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -9093,13 +9141,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:28:41.215Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-242": {
         "name": "Kuhajärven Suviranta Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -9365,13 +9414,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:54:30.869Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-245": {
         "name": "Pietilän Lomamökit",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -9403,7 +9453,9 @@
             "sub_contexts": [
                 "mökkimajoitus",
                 "luonnonrauha",
-                "venue_accommodation"
+                "venue_accommodation",
+                "majoitus",
+                "rec_outdoor"
             ],
             "node_links": [
                 "MAJOITUS"
@@ -9647,13 +9699,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T15:56:11.925Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
     },
     "company-287": {
         "name": "Tarvaalan Kalamaja",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -9701,7 +9754,8 @@
                 "marjastus",
                 "sienestys",
                 "cottage-services",
-                "sauna_facility"
+                "sauna_facility",
+                "eraily"
             ],
             "node_links": [
                 "LAUKAA",
@@ -9984,13 +10038,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:54:53.296Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-285": {
         "name": "Country Häkkinen Lomamökit",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -10032,7 +10087,8 @@
                 "perhejuhla",
                 "sauna_facility",
                 "business-events",
-                "rec_outdoor"
+                "rec_outdoor",
+                "watercraft_rental"
             ],
             "node_links": [
                 "MAJOITUS",
@@ -10325,13 +10381,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:04:38.180Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-284": {
         "name": "Ylä-Saarikon lomamökit",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -10694,13 +10751,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:45:33.358Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-283": {
         "name": "Pitkäniemen lomahuoneistot",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -10776,7 +10834,9 @@
                 "sauna",
                 "saunamokki",
                 "ymparivuotinen-majoitus",
-                "jarvimaisema"
+                "jarvimaisema",
+                "jarvenranta",
+                "lemmikkiystavallinen"
             ],
             "node_links": [
                 "MAJOITUS",
@@ -11074,13 +11134,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:53:06.846Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
     },
     "company-300": {
         "name": "Nuohous Lapin Mies Oy",
+        "visibility_status": "OFF",
         "tags": "nuohouspalvelut",
         "core": {
             "fits_for": {
@@ -11410,13 +11471,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:46:39.637Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-profiling",
             "status": "updated"
         }
     },
     "company-305": {
         "name": "Sähköpalvelu Valoisat Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -11479,7 +11541,9 @@
                 "sahkoasennus",
                 "moving-and-housing",
                 "sahkoliike",
-                "kiinteistohuolto"
+                "kiinteistohuolto",
+                "sahkohuolto",
+                "sahkoasennukset"
             ],
             "node_links": [
                 "KIINTEISTÖHUOLTO"
@@ -11730,13 +11794,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:50:02.602Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-enriched",
             "status": "completed"
         }
     },
     "company-304": {
         "name": "Sähkötyöt Rissanen Oy",
+        "visibility_status": "OFF",
         "tags": "sähköasennukset",
         "core": {
             "fits_for": {
@@ -12029,13 +12094,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:48:05.639Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-enriched",
             "status": "completed"
         }
     },
     "company-303": {
         "name": "Puusepänliike Tourunen Oy",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -12097,7 +12163,8 @@
                 "cottage-services",
                 "puuseppa",
                 "keittiokalusteet",
-                "moving-and-housing"
+                "moving-and-housing",
+                "huonekalujen-valmistus"
             ],
             "node_links": [
                 "JUHLATILA"
@@ -12335,13 +12402,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:51:02.155Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-enriched",
             "status": "completed"
         }
     },
     "company-302": {
         "name": "Laukaan Rakennustyö",
+        "visibility_status": "OFF",
         "tags": "",
         "core": {
             "fits_for": {
@@ -12379,7 +12447,8 @@
                 "lvi-asentaja (putkimies)",
                 "maalari / tapetoija",
                 "suunnittelija / arkkitehti",
-                "laituritarvikkeet / huolto"
+                "laituritarvikkeet / huolto",
+                "keski-suomi"
             ],
             "sub_contexts": [
                 "rakennus",
@@ -12395,7 +12464,6 @@
                 "rakennusurakointi",
                 "saneeraustyöt",
                 "rakennusalan palvelut",
-                "keski-suomi",
                 "laukaa",
                 "cottage-services",
                 "saneeraustyot",
@@ -12639,13 +12707,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:48:48.405Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-enriched",
             "status": "completed"
         }
     },
     "company-310": {
         "name": "Suomen säkkikauppa",
+        "visibility_status": "OFF",
         "tags": "polttopuut",
         "core": {
             "fits_for": {
@@ -12994,13 +13063,14 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:52:19.483Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "web-research-ai",
             "status": "draft"
         }
     },
     "company-311": {
         "name": "Suunnittelu- ja rakennuttamispalvelu Marko Viik",
+        "visibility_status": "OFF",
         "tags": "rakennuttamispalvelu, rakennussuunnittelu, projektinjohto, pientalosuunnittelu, rakennusvalvonta, rakennuslupa, saneeraus, uudisrakentaminen, vastaava työnjohtaja, rakennesuunnittelu, arkkitehtisuunnittelu, Laukaa, Jyväskylä",
         "core": {
             "fits_for": {
@@ -13011,10 +13081,10 @@
                 "business-growth": 5,
                 "moving-and-housing": 42,
                 "construction-and-maintenance": 100,
-                "cottage-services": 46,
+                "cottage-services": 100,
                 "accommodation": 0,
                 "wellbeing-and-beauty": 0,
-                "housing-company-and-contracts": 58,
+                "housing-company-and-contracts": 100,
                 "animals": 0,
                 "family-and-children": 6,
                 "auto-services": 0,
@@ -13079,7 +13149,9 @@
                 "reno_builder",
                 "moving-and-housing",
                 "vastaava-tyonjohtaja",
-                "cottage_reno"
+                "cottage_reno",
+                "prop_reno",
+                "kiinteistohuolto"
             ],
             "node_links": [
                 "KIINTEISTÖHUOLTO"
@@ -13091,7 +13163,8 @@
                 "RENO_BUILDER",
                 "PROP_RENO",
                 "HOME_COTTAGE",
-                "COTTAGE_RENO"
+                "COTTAGE_RENO",
+                "HOME_MAINTENANCE"
             ],
             "intent_scores": {
                 "HOME_RENOVATION": 88,
@@ -13100,7 +13173,8 @@
                 "RENO_BUILDER": 82,
                 "PROP_RENO": 58,
                 "HOME_COTTAGE": 34,
-                "COTTAGE_RENO": 40
+                "COTTAGE_RENO": 40,
+                "HOME_MAINTENANCE": 100
             }
         },
         "capabilities": {},
@@ -13343,7 +13417,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-10-30T16:33:35.129Z",
+            "last_updated": "2026-11-23T10:32:29.080Z",
             "verified_by": "ai-profile-enrichment",
             "status": "enriched"
         }

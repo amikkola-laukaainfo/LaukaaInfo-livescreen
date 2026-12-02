@@ -1,6 +1,6 @@
 {
     "SCHEMA_VERSION": "7.0",
-    "DESCRIPTION": "LaukaaInfo Ratkaisulähtöinen profilointi v7.0. Uutta: ai_and_seo.atmosphere_tags, values_tags, local_context.local_story, nearby_recommendations.",
+    "DESCRIPTION": "LaukaaInfo Ratkaisulähtöinen profilointi v7.0. Uutta: ai_and_seo.atmosphere_tags, values_tags, local_context.local_story, nearby_recommendations, visibility_status ON/OFF.",
     "nodes": {
         "group-events-and-celebrations": {
             "type": "group",
@@ -4145,6 +4145,12 @@
         },
         {
             "from": "company-275",
+            "to": "intent-HOME_CLEANING",
+            "relation": "offers",
+            "weight": 100
+        },
+        {
+            "from": "company-275",
             "to": "group-hyvinvointi-ja-kauneus",
             "relation": "fits_for",
             "weight": 92
@@ -4188,6 +4194,12 @@
         {
             "from": "company-275",
             "to": "group-housing-company-and-contracts",
+            "relation": "fits_for",
+            "weight": 100
+        },
+        {
+            "from": "company-275",
+            "to": "group-service-partner",
             "relation": "fits_for",
             "weight": 100
         },
@@ -7181,6 +7193,12 @@
         },
         {
             "from": "company-105",
+            "to": "intent-EVT_MEMORIAL",
+            "relation": "offers",
+            "weight": 100
+        },
+        {
+            "from": "company-105",
             "to": "group-vapaa-aika",
             "relation": "fits_for",
             "weight": 85
@@ -7214,6 +7232,12 @@
             "to": "group-yritysjuhlat",
             "relation": "fits_for",
             "weight": 40
+        },
+        {
+            "from": "company-105",
+            "to": "group-funerals-and-memorials",
+            "relation": "fits_for",
+            "weight": 100
         },
         {
             "from": "company-105",
@@ -7767,6 +7791,11 @@
         {
             "from": "company-117",
             "to": "nodelink-ELÄIMET",
+            "relation": "links_to"
+        },
+        {
+            "from": "company-117",
+            "to": "nodelink-MAJOITUS",
             "relation": "links_to"
         },
         {
@@ -9229,6 +9258,11 @@
         {
             "from": "company-134",
             "to": "nodelink-KUKAT",
+            "relation": "links_to"
+        },
+        {
+            "from": "company-134",
+            "to": "nodelink-JUHLATILA",
             "relation": "links_to"
         },
         {
@@ -12336,6 +12370,11 @@
             "relation": "links_to"
         },
         {
+            "from": "company-250",
+            "to": "nodelink-JUHLATILA",
+            "relation": "links_to"
+        },
+        {
             "from": "company-252",
             "to": "group-kahvila-ravintola",
             "relation": "fits_for",
@@ -12462,6 +12501,11 @@
             "to": "group-kokoukset",
             "relation": "fits_for",
             "weight": 70
+        },
+        {
+            "from": "company-255",
+            "to": "nodelink-MAJOITUS",
+            "relation": "links_to"
         },
         {
             "from": "company-255",
@@ -16309,6 +16353,12 @@
         },
         {
             "from": "company-311",
+            "to": "intent-HOME_MAINTENANCE",
+            "relation": "offers",
+            "weight": 100
+        },
+        {
+            "from": "company-311",
             "to": "group-business-events",
             "relation": "fits_for",
             "weight": 12
@@ -16341,13 +16391,13 @@
             "from": "company-311",
             "to": "group-cottage-services",
             "relation": "fits_for",
-            "weight": 46
+            "weight": 100
         },
         {
             "from": "company-311",
             "to": "group-housing-company-and-contracts",
             "relation": "fits_for",
-            "weight": 58
+            "weight": 100
         },
         {
             "from": "company-311",
