@@ -1476,14 +1476,69 @@
                 bodyElem.appendChild(attBox);
             }
 
-            // Poimitaan tietokortin linkit
+            // Poimitaan tietokortin linkit ja erotellaan YouTube-videot embed-soittimiksi
             const links = extractPostLinks(post);
 
-            // Esitetään linkit artikkelin alapuolella toimivina hyperlinkkeinä
+            function extractYouTubeId(rawUrl) {
+                if (!rawUrl || typeof rawUrl !== 'string') return null;
+                const m = rawUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/|live\/))([^&?/\s#]+)/i);
+                return m ? m[1] : null;
+            }
+
+            const ytVideos = [];
+            const seenYtIds = new Set();
+            const regularLinks = [];
+
+            if (post.youtube_url) {
+                const ytId = extractYouTubeId(post.youtube_url);
+                if (ytId && !seenYtIds.has(ytId)) {
+                    seenYtIds.add(ytId);
+                    ytVideos.push({ id: ytId, url: post.youtube_url });
+                }
+            }
+
+            links.forEach(url => {
+                const ytId = extractYouTubeId(url);
+                if (ytId) {
+                    if (!seenYtIds.has(ytId)) {
+                        seenYtIds.add(ytId);
+                        ytVideos.push({ id: ytId, url });
+                    }
+                } else {
+                    regularLinks.push(url);
+                }
+            });
+
+            const existingVideosBox = document.getElementById('article-videos-box');
+            if (existingVideosBox) existingVideosBox.remove();
+
+            if (ytVideos.length > 0) {
+                const videosBox = document.createElement('div');
+                videosBox.id = 'article-videos-box';
+                videosBox.style.cssText = 'margin-top: 2rem; display: flex; flex-direction: column; gap: 1.25rem;';
+
+                videosBox.innerHTML = ytVideos.map(v => `
+                    <div style="background: #0f172a; border-radius: 1rem; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.15);">
+                        <div style="position: relative; width: 100%; padding-top: 56.25%;">
+                            <iframe
+                                src="https://www.youtube.com/embed/${encodeURIComponent(v.id)}?rel=0"
+                                title="YouTube-video"
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen
+                                loading="lazy">
+                            </iframe>
+                        </div>
+                    </div>
+                `).join('');
+                bodyElem.appendChild(videosBox);
+            }
+
+            // Esitetään muut linkit artikkelin alapuolella toimivina hyperlinkkeinä
             const existingLinksBox = document.getElementById('article-links-box');
             if (existingLinksBox) existingLinksBox.remove();
 
-            if (links.length > 0) {
+            if (regularLinks.length > 0) {
                 const linksBox = document.createElement('div');
                 linksBox.id = 'article-links-box';
                 linksBox.style.cssText = 'margin-top: 2.5rem; padding: 1.5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem;';
@@ -1496,7 +1551,7 @@
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                 `;
 
-                links.forEach(url => {
+                regularLinks.forEach(url => {
                     linksHtml += `
                         <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.6rem; color: var(--primary); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: all 0.15s ease;" onmouseover="this.style.borderColor='var(--primary)'; this.style.transform='translateY(-1px)';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.transform='none';">
                             <span style="display: flex; align-items: center; gap: 0.5rem; word-break: break-all;">
