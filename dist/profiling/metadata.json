@@ -4763,25 +4763,25 @@
             "from": "company-2",
             "to": "intent-EVT_WEDDING",
             "relation": "offers",
-            "weight": 100
+            "weight": 85
         },
         {
             "from": "company-2",
             "to": "intent-EVT_MEMORIAL",
             "relation": "offers",
-            "weight": 100
+            "weight": 75
         },
         {
             "from": "company-2",
             "to": "intent-MEDIA_PHOTO",
             "relation": "offers",
-            "weight": 96
+            "weight": 95
         },
         {
             "from": "company-2",
             "to": "intent-BIZ_IT",
             "relation": "offers",
-            "weight": 90
+            "weight": 95
         },
         {
             "from": "company-2",
@@ -4793,7 +4793,73 @@
             "from": "company-2",
             "to": "intent-STARTUP_WEB",
             "relation": "offers",
-            "weight": 92
+            "weight": 95
+        },
+        {
+            "from": "company-2",
+            "to": "intent-MEDIA_DRONE",
+            "relation": "offers",
+            "weight": 95
+        },
+        {
+            "from": "company-2",
+            "to": "intent-MEDIA_DIGITIZATION",
+            "relation": "offers",
+            "weight": 100
+        },
+        {
+            "from": "company-2",
+            "to": "intent-BIZ_BRANDING",
+            "relation": "offers",
+            "weight": 90
+        },
+        {
+            "from": "company-2",
+            "to": "intent-BIZ_MARKETING",
+            "relation": "offers",
+            "weight": 95
+        },
+        {
+            "from": "company-2",
+            "to": "intent-STARTUP_BRAND",
+            "relation": "offers",
+            "weight": 90
+        },
+        {
+            "from": "company-2",
+            "to": "intent-STARTUP_MARKETING",
+            "relation": "offers",
+            "weight": 85
+        },
+        {
+            "from": "company-2",
+            "to": "intent-GROWTH_MARKETING",
+            "relation": "offers",
+            "weight": 100
+        },
+        {
+            "from": "company-2",
+            "to": "intent-GROWTH_SEO",
+            "relation": "offers",
+            "weight": 90
+        },
+        {
+            "from": "company-2",
+            "to": "intent-GROWTH_SOCIAL",
+            "relation": "offers",
+            "weight": 90
+        },
+        {
+            "from": "company-2",
+            "to": "intent-GROWTH_ECOMMERCE",
+            "relation": "offers",
+            "weight": 75
+        },
+        {
+            "from": "company-2",
+            "to": "intent-EVT_CORPORATE",
+            "relation": "offers",
+            "weight": 90
         },
         {
             "from": "company-2",
@@ -4853,7 +4919,7 @@
             "from": "company-2",
             "to": "group-events-and-celebrations",
             "relation": "fits_for",
-            "weight": 100
+            "weight": 95
         },
         {
             "from": "company-2",
@@ -4877,7 +4943,7 @@
             "from": "company-2",
             "to": "group-construction-and-maintenance",
             "relation": "fits_for",
-            "weight": 18
+            "weight": 95
         },
         {
             "from": "company-2",
@@ -4889,13 +4955,13 @@
             "from": "company-2",
             "to": "group-housing-company-and-contracts",
             "relation": "fits_for",
-            "weight": 90
+            "weight": 95
         },
         {
             "from": "company-2",
             "to": "group-startup-services",
             "relation": "fits_for",
-            "weight": 95
+            "weight": 100
         },
         {
             "from": "company-2",
@@ -4907,7 +4973,7 @@
             "from": "company-2",
             "to": "group-service-partner",
             "relation": "fits_for",
-            "weight": 96
+            "weight": 100
         },
         {
             "from": "company-2",
@@ -4964,6 +5030,16 @@
         {
             "from": "company-2",
             "to": "nodelink-BRÄNDÄYS",
+            "relation": "links_to"
+        },
+        {
+            "from": "company-2",
+            "to": "nodelink-JUHLATILA",
+            "relation": "links_to"
+        },
+        {
+            "from": "company-2",
+            "to": "nodelink-LAPSET",
             "relation": "links_to"
         },
         {

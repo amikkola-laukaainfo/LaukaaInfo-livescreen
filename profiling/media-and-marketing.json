@@ -327,16 +327,16 @@
                 "hautajaiset": 68,
                 "muutto": 52,
                 "yrityksen-perustaminen": 76,
-                "events-and-celebrations": 100,
+                "events-and-celebrations": 95,
                 "business-events": 100,
                 "funerals-and-memorials": 100,
                 "moving-and-housing": 35,
-                "construction-and-maintenance": 18,
+                "construction-and-maintenance": 95,
                 "cottage-services": 5,
-                "housing-company-and-contracts": 90,
-                "startup-services": 95,
+                "housing-company-and-contracts": 95,
+                "startup-services": 100,
                 "wellbeing-and-beauty": 8,
-                "service-partner": 96,
+                "service-partner": 100,
                 "emergency-services": 0,
                 "liikunta-ja-vapaaaika": 10,
                 "accommodation": 0,
@@ -409,40 +409,126 @@
                 "pitopalvelu"
             ],
             "sub_contexts": [
-                "valokuvaaja",
-                "videokuvaaja",
-                "yrityskuvaus"
+                "Videotuotanto",
+                "Yritysvideot",
+                "Mainosvideot",
+                "Dokumenttituotanto",
+                "Häävideot",
+                "Juhlakuvaus",
+                "Yrityskuvaus",
+                "Tapahtumakuvaus",
+                "Drone-kuvaus",
+                "Ilmakuvaus",
+                "Videomarkkinointi",
+                "Suoratoisto",
+                "Live-striimaus",
+                "Videon editointi",
+                "Muistovideot",
+                "Kuvakoosteet",
+                "Valokuvaus",
+                "Kaitafilmien digitointi",
+                "VHS-digitointi",
+                "Videokasettien digitointi",
+                "Valokuvien digitointi",
+                "Diojen digitointi",
+                "Negatiivien digitointi",
+                "Ääninauhojen digitointi",
+                "Perhearkistojen digitointi",
+                "Digitaalinen arkistointi",
+                "Verkkosivujen suunnittelu",
+                "Verkkosivujen toteutus",
+                "WordPress",
+                "Verkkokaupat",
+                "Ohjelmistokehitys",
+                "Android-sovellukset",
+                "Web-sovellukset",
+                "Digitaaliset palvelut",
+                "Yrityksen brändäys",
+                "Logo ja yritysilme",
+                "Graafinen suunnittelu",
+                "Digimarkkinointi",
+                "Google-mainonta",
+                "Hakukoneoptimointi",
+                "Somemarkkinointi",
+                "Sisällöntuotanto",
+                "Myynnin kehittäminen",
+                "Yritysviestintä",
+                "Suurtulosteet",
+                "Mainosmateriaalit",
+                "Esitteet",
+                "Kyltit",
+                "Tarratuotanto",
+                "Autoteippaukset",
+                "Toimitilateippaukset",
+                "Viestintäkoulutus",
+                "Digitaaliset elämykset",
+                "Paikalliset digitaaliset palvelut",
+                "Reittisovellukset",
+                "Tapahtumien digitaalinen näkyvyys"
             ],
             "node_links": [
                 "VALOKUVAUS",
                 "VIDEOTUOTANTO",
                 "DIGITOINTI",
                 "VERKKOSIVUT",
-                "BRÄNDÄYS"
+                "BRÄNDÄYS",
+                "JUHLATILA",
+                "LAPSET"
             ],
             "intent_codes": [
                 "MEDIA_VIDEO",
                 "MEDIA_PHOTO",
+                "MEDIA_DRONE",
+                "MEDIA_DIGITIZATION",
+                "BIZ_BRANDING",
+                "BIZ_MARKETING",
+                "BIZ_IT",
                 "STARTUP_WEB",
+                "STARTUP_BRAND",
+                "STARTUP_MARKETING",
+                "GROWTH_MARKETING",
+                "GROWTH_SEO",
+                "GROWTH_SOCIAL",
+                "GROWTH_ECOMMERCE",
                 "EVT_WEDDING",
-                "EVT_MEMORIAL"
+                "EVT_MEMORIAL",
+                "EVT_CORPORATE"
             ],
             "intent_scores": {
-                "EVT_WEDDING": 100,
-                "EVT_MEMORIAL": 100,
-                "MEDIA_PHOTO": 96,
-                "BIZ_IT": 90,
+                "EVT_WEDDING": 85,
+                "EVT_MEMORIAL": 75,
+                "MEDIA_PHOTO": 95,
+                "BIZ_IT": 95,
                 "MEDIA_VIDEO": 100,
-                "STARTUP_WEB": 92
+                "STARTUP_WEB": 95,
+                "MEDIA_DRONE": 95,
+                "MEDIA_DIGITIZATION": 100,
+                "BIZ_BRANDING": 90,
+                "BIZ_MARKETING": 95,
+                "STARTUP_BRAND": 90,
+                "STARTUP_MARKETING": 85,
+                "GROWTH_MARKETING": 100,
+                "GROWTH_SEO": 90,
+                "GROWTH_SOCIAL": 90,
+                "GROWTH_ECOMMERCE": 75,
+                "EVT_CORPORATE": 90
             }
         },
         "capabilities": {
             "DRONE_FILMING": {
                 "available": true,
-                "priority_score": 0.85,
-                "confidence": "inferred",
-                "source": "migration",
-                "specs": {}
+                "priority_score": 0.95,
+                "confidence": "verified",
+                "source": "Mediazoon verkkosivut",
+                "specs": {
+                    "service_type": "Ammattimainen drone-kuvaus",
+                    "applications": [
+                        "Yrityskuvaus",
+                        "Tapahtumakuvaus",
+                        "Ilmakuvaus",
+                        "Videotuotanto"
+                    ]
+                }
             },
             "AV_RENTAL": {
                 "available": true,
@@ -450,14 +536,27 @@
                 "confidence": "inferred",
                 "source": "migration",
                 "specs": {}
+            },
+            "LIVE_STREAMING": {
+                "available": true,
+                "priority_score": 0.85,
+                "confidence": "verified",
+                "source": "Yrityspalvelujen nykyinen profiilidata",
+                "specs": {
+                    "applications": [
+                        "Yritystapahtumat",
+                        "Seminaarit",
+                        "Tapahtumien suoratoisto"
+                    ]
+                }
             }
         },
         "categories": {
             "core": {
-                "description": "Lievestuoreella toimiva digimedia- ja markkinointialan yritys, joka tarjoaa videotuotantoa, valokuvausta, drone-kuvausta, digitointipalveluja sekä verkkosivujen ja digitaalisen markkinoinnin ratkaisuja yrityksille ja yksityisasiakkaille.",
+                "description": "Mediazoo on vuonna 2007 perustettu Lievestuoreella, Laukaassa toimiva monialainen digimedian, ohjelmistokehityksen ja digitaalisten palveluiden yritys. Mediazoo yhdistää ammattimaisen videotuotannon, valokuvauksen, drone-kuvauksen, analogisten tallenteiden digitoinnin ja graafisen tuotannon verkkosivustoihin, Android- ja web-sovelluksiin sekä digitaalisen markkinoinnin ratkaisuihin. Palveluihin kuuluvat muun muassa yritys- ja mainosvideot, tapahtuma- ja hääkuvaukset, muistovideot, VHS- ja kaitafilmien digitointi, valokuvien ja diojen skannaus, verkkosivujen toteutus, brändäys, Google- ja somemainonta sekä suurtulosteet ja mainosmateriaalit. Yritys kehittää myös omia digitaalisia palveluja ja paikallisia sovellusratkaisuja, kuten LaukaaInfo-ekosysteemiä ja Wonderin-reittipalveluja. Mediazoo palvelee yrityksiä, yhteisöjä, tapahtumajärjestäjiä ja yksityisasiakkaita. Toiminta-alueena ovat Laukaa, Lievestuore, Jyväskylä ja Keski-Suomi sekä sopimuksen mukaan koko Suomi. Digitointipalveluja tarjotaan myös valtakunnallisesti postitse ja kuljetuspalvelujen välityksellä.",
                 "website": "https://www.mediazoo.fi",
                 "email": "info@mediazoo.fi",
-                "phone": "0414655290"
+                "phone": "+358414655290"
             },
             "events_and_celebrations": {
                 "capacity_max": 0,
@@ -745,7 +844,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-12-02T10:25:50.569Z",
+            "last_updated": "2026-12-02T10:37:37.023Z",
             "verified_by": "AI-analysis-v2",
             "status": "enriched"
         },
