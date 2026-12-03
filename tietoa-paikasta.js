@@ -678,23 +678,25 @@ document.addEventListener('DOMContentLoaded', async () => {
         loadWallPostsForPlace(placeData).catch(e => console.warn('[WallPosts] error:', e));
         loadKseEventsForPlace(placeData, otherRelatedItems).catch(e => console.warn('[KseEvents] error:', e));
 
+        // Asetetaan paikan kansikuva (places.primary_image_url) heti jos se on määritelty
+        let heroSet = false;
+        const primaryCoverUrl = (placeData.primary_image_url || '').trim();
+        if (primaryCoverUrl) {
+            const heroSection = document.getElementById('place-hero');
+            if (heroSection) {
+                heroSection.style.backgroundImage = `url('${primaryCoverUrl}')`;
+                heroSection.style.backgroundSize = 'cover';
+                heroSection.style.backgroundPosition = 'center';
+                heroSet = true;
+            }
+        }
+
         // V2.8 Ladataan Paikan Media (Hero + Kuvat/Videot)
         // place_media on AI Supabase -kannassa (aiSb)
         const mediaDb = window.aiSb;
         if (mediaDb) {
             try {
                 const { data: dashboardData } = await mediaDb.rpc('get_place_dashboard', { p_place_id_text: placeIdStr });
-                let heroSet = false;
-                const primaryCoverUrl = (placeData.primary_image_url || '').trim();
-                if (primaryCoverUrl) {
-                    const heroSection = document.getElementById('place-hero');
-                    if (heroSection) {
-                        heroSection.style.backgroundImage = `url('${primaryCoverUrl}')`;
-                        heroSection.style.backgroundSize = 'cover';
-                        heroSection.style.backgroundPosition = 'center';
-                        heroSet = true;
-                    }
-                }
                 if (dashboardData && dashboardData.media && dashboardData.media.length > 0) {
                     const heroMedia = dashboardData.media.find(m => m.usage === 'HERO' && m.media_type === 'IMAGE');
                     if (!heroSet && heroMedia && heroMedia.imagekit_path) {
@@ -786,8 +788,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             } catch (err) {
                 console.error('Virhe paikkamedian latauksessa', err);
-                // Fallback virhetilanteessa
-                if (window.heroFallbackImages && window.heroFallbackImages.length > 0) {
+                // Fallback virhetilanteessa vain jos kansikuvaa ei ole jo asetettu
+                if (!heroSet && window.heroFallbackImages && window.heroFallbackImages.length > 0) {
                     const heroSection = document.getElementById('place-hero');
                     if (heroSection) {
                         const idx = Math.floor(Math.random() * window.heroFallbackImages.length);
@@ -795,7 +797,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 }
             }
-        } else {
+        } else if (!heroSet) {
             // Ei Supabase-yhteyttä – aseta fallback heti
             if (window.heroFallbackImages && window.heroFallbackImages.length > 0) {
                 const heroSection = document.getElementById('place-hero');
