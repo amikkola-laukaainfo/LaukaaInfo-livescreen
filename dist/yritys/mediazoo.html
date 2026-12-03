@@ -16,9 +16,9 @@
     <!-- Leaflet Map -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-    <link rel="stylesheet" href="../style.e69f55b2.css?v=20260420-2">
-    <link rel="stylesheet" href="../modal.e69f55b2.css">
-    <script src="../translations.e69f55b2.js?v=20260505"></script>
+    <link rel="stylesheet" href="../style.6e20386f.css?v=20260420-2">
+    <link rel="stylesheet" href="../modal.6e20386f.css">
+    <script src="../translations.6e20386f.js?v=20260505"></script>
     <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
         <style>
         :root {
@@ -2435,8 +2435,8 @@
 
     <!-- Scripts -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="../script.e69f55b2.js?v=20260301"></script>
-    <script src="../yrityskortti.e69f55b2.js?v=20260304-DEBUG-2"></script>
+    <script src="../script.6e20386f.js?v=20260301"></script>
+    <script src="../yrityskortti.6e20386f.js?v=20260304-DEBUG-2"></script>
     <script>
         function toggleMarketingDropdown(e) {
             if (e) e.stopPropagation();
@@ -2501,8 +2501,54 @@
         };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../supabase-config.e69f55b2.js"></script>
-    <script src="../kohtaamiset.e69f55b2.js?v=20260708"></script>
+    <script src="../supabase-config.6e20386f.js"></script>
+    <script src="../kohtaamiset.6e20386f.js?v=20260708"></script>
+    <script>
+        (async function checkCompanyPublicationChannel() {
+            try {
+                const rawId = new URLSearchParams(window.location.search).get('id') || '';
+                const sb = window.LaukaaSupabase || window.supabaseClient;
+                if (!rawId || !sb) return;
+                const cleanNum = rawId.replace(/^company-/i, '').trim();
+                const prefId = 'company-' + cleanNum;
+                const { data: cpRows } = await sb
+                    .from('content_publications')
+                    .select('site_id, status, is_primary')
+                    .eq('content_kind', 'COMPANY')
+                    .in('content_id', [rawId, prefId])
+                    .eq('status', 'PUBLISHED');
+                if (!cpRows || cpRows.length === 0) return;
+
+                const activeSites = cpRows.map(r => r.site_id);
+                const primaryRow = cpRows.find(r => r.is_primary);
+                const compName = document.getElementById('display-name')?.textContent?.trim() || '';
+                const titleSlug = compName.toLowerCase().trim()
+                    .replace(/[äå]/g, 'a').replace(/ö/g, 'o')
+                    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                const compSlug = titleSlug ? `${titleSlug}--${prefId}` : prefId;
+                const gotoUrl = `https://gotolocal.net/yritys/${encodeURIComponent(compSlug)}`;
+
+                if ((primaryRow && primaryRow.site_id === 'GOTOLOCAL') || (!activeSites.includes('LAUKAAINFO') && activeSites.includes('GOTOLOCAL'))) {
+                    let canLink = document.querySelector('link[rel="canonical"]');
+                    if (!canLink) { canLink = document.createElement('link'); canLink.rel = 'canonical'; document.head.appendChild(canLink); }
+                    canLink.href = gotoUrl;
+                }
+                if (!activeSites.includes('LAUKAAINFO') && activeSites.includes('GOTOLOCAL')) {
+                    let rob = document.querySelector('meta[name="robots"]');
+                    if (!rob) { rob = document.createElement('meta'); rob.name = 'robots'; document.head.appendChild(rob); }
+                    rob.content = 'noindex, follow';
+                    const mainEl = document.querySelector('.business-card-container');
+                    if (mainEl) mainEl.style.display = 'none';
+                    const banner = document.createElement('div');
+                    banner.style.cssText = 'background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:16px 20px;margin:24px auto;max-width:680px;border-radius:14px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;';
+                    banner.innerHTML = `<span>Tämä yrityskortti on julkaistu ensisijaisesti <strong>GoToLocal.net</strong>-palvelussa.</span><a href="${gotoUrl}" style="background:#0f766e;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:700;">Avaa GoToLocalissa →</a>`;
+                    document.body.insertBefore(banner, document.body.firstChild);
+                }
+            } catch (e) {
+                console.warn('yrityskortti content_publications check skipped:', e);
+            }
+        })();
+    </script>
 </body>
 
 </html>

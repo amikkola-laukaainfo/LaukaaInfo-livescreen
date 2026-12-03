@@ -1075,6 +1075,44 @@
     let currentRoute = route;
     let groupVariants = [];
 
+    // Tarkistetaan reitin julkaisukanava (content_publications)
+    try {
+        const { data: cpRows } = await sb
+            .from('content_publications')
+            .select('site_id, status, is_primary')
+            .eq('content_kind', 'ROUTE')
+            .eq('content_id', String(route.id))
+            .eq('status', 'PUBLISHED');
+        if (cpRows && cpRows.length > 0) {
+            const activeSites = cpRows.map(r => r.site_id);
+            const primaryRow = cpRows.find(r => r.is_primary);
+            const titleSlug = String(route.title || '').toLowerCase().trim()
+                .replace(/[äå]/g, 'a').replace(/ö/g, 'o')
+                .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            const rtSlug = titleSlug ? `${titleSlug}--${route.id}` : route.id;
+            const gotoUrl = `https://gotolocal.net/reitti/${encodeURIComponent(rtSlug)}`;
+            if ((primaryRow && primaryRow.site_id === 'GOTOLOCAL') || (!activeSites.includes('LAUKAAINFO') && activeSites.includes('GOTOLOCAL'))) {
+                let canLink = document.querySelector('link[rel="canonical"]');
+                if (!canLink) { canLink = document.createElement('link'); canLink.rel = 'canonical'; document.head.appendChild(canLink); }
+                canLink.href = gotoUrl;
+            }
+            if (!activeSites.includes('LAUKAAINFO') && activeSites.includes('GOTOLOCAL')) {
+                let rob = document.querySelector('meta[name="robots"]');
+                if (!rob) { rob = document.createElement('meta'); rob.name = 'robots'; document.head.appendChild(rob); }
+                rob.content = 'noindex, follow';
+                const mainEl = document.querySelector('main') || document.querySelector('.container');
+                if (mainEl) mainEl.style.display = 'none';
+                const banner = document.createElement('div');
+                banner.style.cssText = 'background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:16px 20px;margin:24px auto;max-width:680px;border-radius:14px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;';
+                banner.innerHTML = `<span>Tämä reitti on julkaistu ensisijaisesti <strong>GoToLocal.net</strong>-palvelussa.</span><a href="${gotoUrl}" style="background:#0f766e;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:700;">Avaa GoToLocalissa →</a>`;
+                document.body.insertBefore(banner, document.body.firstChild);
+                return;
+            }
+        }
+    } catch (cpErr) {
+        console.warn('route content_publications check skipped:', cpErr);
+    }
+
     // Haetaan saman ryhmän rinnakkaisversiot, jos variant_group_id on olemassa
     if (route.variant_group_id) {
         try {

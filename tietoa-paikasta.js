@@ -685,9 +685,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             try {
                 const { data: dashboardData } = await mediaDb.rpc('get_place_dashboard', { p_place_id_text: placeIdStr });
                 let heroSet = false;
+                const primaryCoverUrl = (placeData.primary_image_url || '').trim();
+                if (primaryCoverUrl) {
+                    const heroSection = document.getElementById('place-hero');
+                    if (heroSection) {
+                        heroSection.style.backgroundImage = `url('${primaryCoverUrl}')`;
+                        heroSection.style.backgroundSize = 'cover';
+                        heroSection.style.backgroundPosition = 'center';
+                        heroSet = true;
+                    }
+                }
                 if (dashboardData && dashboardData.media && dashboardData.media.length > 0) {
                     const heroMedia = dashboardData.media.find(m => m.usage === 'HERO' && m.media_type === 'IMAGE');
-                    if (heroMedia && heroMedia.imagekit_path) {
+                    if (!heroSet && heroMedia && heroMedia.imagekit_path) {
                         // Ylikirjoittaa HTML:n paikallisen satunnaisen fallback-kuvan
                         const heroSection = document.getElementById('place-hero');
                         if (heroSection) {
@@ -1435,21 +1445,23 @@ async function renderPlace(place, relatedItems, aiProfileData, aiFaqData, allSou
     const muniEl = document.getElementById('place-municipality');
     if (muniEl) muniEl.textContent = place.municipality || 'Laukaa';
     
-    // Kuvaus (V2 + AI)
-    let descHtml = '';
-    
-    if (aiProfileData && aiProfileData.summary) {
-        // Jos AI-profilointidata löytyi
-        descHtml = `<p class="ai-summary" style="font-size: 1.15rem; color: var(--text-main); line-height: 1.7; margin-bottom: 1rem;">
-            ${aiProfileData.summary}
-        </p>`;
-    } else if (place.description) {
-        descHtml = `<p>${place.description}</p>`;
-    } else {
-        descHtml = `Tämä on <strong>${place.name || place.canonical_name}</strong>, joka on tyypiltään ${getTypeLabel(place.type).toLowerCase()}. ` +
-            `Sijaintina on ${place.municipality}. <br><br>` + 
-            `<em>Tekoälyn generoima kuvaus tälle paikalle lisätään myöhemmässä vaiheessa.</em>`;
+    // Kuvaus (short_description + description / AI)
+    const parts = [];
+    const shortDesc = (place.short_description || '').trim();
+    const fullDesc = (place.description || '').trim();
+    const aiSummary = (aiProfileData && aiProfileData.summary ? aiProfileData.summary : '').trim();
+
+    if (shortDesc) {
+        parts.push(`<p class="place-short-description" style="font-size: 1.15rem; font-weight: 500; color: var(--text-main); line-height: 1.65; margin-bottom: 0.9rem;">${shortDesc}</p>`);
     }
+
+    if (aiSummary && aiSummary !== shortDesc) {
+        parts.push(`<p class="ai-summary" style="font-size: 1.02rem; color: var(--text-main); line-height: 1.7; margin-bottom: 1rem;">${aiSummary}</p>`);
+    } else if (fullDesc && fullDesc !== shortDesc) {
+        parts.push(`<p>${fullDesc}</p>`);
+    }
+
+    let descHtml = parts.join('');
     
     // Ylimääräinen "place_content" -kenttä
     if (place.place_content) {

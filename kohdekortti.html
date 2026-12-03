@@ -1910,12 +1910,57 @@
                         return false;
                     }
 
+                    async function enforcePublicationChannelForPost(post) {
+                        if (!post || !post.id || !window.LaukaaSupabase) return false;
+                        try {
+                            const { data: cpRows } = await window.LaukaaSupabase
+                                .from('content_publications')
+                                .select('site_id, status, is_primary')
+                                .eq('content_kind', 'POST')
+                                .eq('content_id', String(post.id))
+                                .eq('status', 'PUBLISHED');
+                            const rawTargets = Array.isArray(post?.studio_meta?.publication_targets)
+                                ? post.studio_meta.publication_targets
+                                    .filter(x => x && x.enabled !== false)
+                                    .map(x => String(typeof x === 'string' ? x : (x.target_id || '')).toUpperCase())
+                                : [];
+                            const activeSites = (cpRows && cpRows.length > 0) ? cpRows.map(r => r.site_id) : rawTargets;
+                            const primaryRow = (cpRows || []).find(r => r.is_primary);
+                            const titleSlug = String(post.title || '').toLowerCase().trim()
+                                .replace(/[äå]/g, 'a').replace(/ö/g, 'o')
+                                .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                            const cardSlug = titleSlug ? `${titleSlug}--${post.id}` : post.id;
+                            const gotoUrl = `https://gotolocal.net/kohde/${encodeURIComponent(cardSlug)}`;
+                            if ((primaryRow && primaryRow.site_id === 'GOTOLOCAL') || (activeSites.length > 0 && !activeSites.includes('LAUKAAINFO') && activeSites.includes('GOTOLOCAL'))) {
+                                let canLink = document.querySelector('link[rel="canonical"]');
+                                if (!canLink) { canLink = document.createElement('link'); canLink.rel = 'canonical'; document.head.appendChild(canLink); }
+                                canLink.href = gotoUrl;
+                            }
+                            if (activeSites.length > 0 && !activeSites.includes('LAUKAAINFO') && activeSites.includes('GOTOLOCAL')) {
+                                let rob = document.querySelector('meta[name="robots"]');
+                                if (!rob) { rob = document.createElement('meta'); rob.name = 'robots'; document.head.appendChild(rob); }
+                                rob.content = 'noindex, follow';
+                                const cardEl = document.getElementById('card-container');
+                                if (cardEl) cardEl.style.display = 'none';
+                                const banner = document.createElement('div');
+                                banner.style.cssText = 'background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:16px 20px;margin:24px auto;max-width:680px;border-radius:14px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;';
+                                banner.innerHTML = `<span>Tämä kohde on julkaistu ensisijaisesti <strong>GoToLocal.net</strong>-palvelussa.</span><a href="${gotoUrl}" style="background:#0f766e;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:700;">Avaa GoToLocalissa →</a>`;
+                                document.body.insertBefore(banner, document.body.firstChild);
+                                return true;
+                            }
+                        } catch (cpErr) {
+                            console.warn('kohdekortti content_publications check skipped:', cpErr);
+                        }
+                        return false;
+                    }
+
                     // 1. Ensisijainen haku posts.id (UUID)
                     if (isUuid(targetId)) {
                         try {
                             const post = await fetchPostByUuid(targetId);
                             if (post) {
                                 if (handleNonEntityRedirect(post)) return;
+                                if (await enforcePublicationChannelForPost(post)) return;
                                 const place = post.place_id ? await fetchPlace(post.place_id) : null;
                                 targetEntity = mapPostToEntity(post, place);
                             }
@@ -1930,6 +1975,7 @@
                             const post = await fetchPostByTargetId(targetId);
                             if (post) {
                                 if (handleNonEntityRedirect(post)) return;
+                                if (await enforcePublicationChannelForPost(post)) return;
                                 const place = post.place_id ? await fetchPlace(post.place_id) : null;
                                 targetEntity = mapPostToEntity(post, place);
                             }
