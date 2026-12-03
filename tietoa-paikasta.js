@@ -88,6 +88,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 
                 // 1. Kokeillaan ensin tarkkaa nimen / täsmäytystä (esim. name = "Lievestuore")
                 const exactRes = await aiSb.from('places').select('*')
+                    .neq('status', 'deleted')
+                    .neq('status', 'DELETED')
                     .or(`name.ilike.${rawName},canonical_name.ilike.${rawName},name.ilike.${spaceName},canonical_name.ilike.${spaceName},place_id.ilike.${rawName}`)
                     .limit(1);
                 
@@ -96,6 +98,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 } else {
                     // 2. Jos tarkkaa ei löydy, kokeillaan osittaishakua
                     const wildcardRes = await aiSb.from('places').select('*')
+                        .neq('status', 'deleted')
+                        .neq('status', 'DELETED')
                         .or(`name.ilike.%${rawName}%,canonical_name.ilike.%${rawName}%,name.ilike.%${spaceName}%,canonical_name.ilike.%${spaceName}%`)
                         .limit(1);
                     placesData = wildcardRes.data;
@@ -109,6 +113,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             // 1. Kokeillaan ensin tarkkaa nimen / canonical-nimen hakua (sekä alaviivoilla että välilyönneillä)
             const exactRes = await aiSb.from('places').select('*')
+                .neq('status', 'deleted')
+                .neq('status', 'DELETED')
                 .or(`canonical_name.ilike.${rawParam},name.ilike.${rawParam},canonical_name.ilike.${spaceParam},name.ilike.${spaceParam},name.ilike.${strippedName}`)
                 .limit(1);
             
@@ -117,6 +123,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             } else {
                 // 2. Jos tarkkaa ei löydy, kokeillaan osittaishakua
                 const wildcardRes = await aiSb.from('places').select('*')
+                    .neq('status', 'deleted')
+                    .neq('status', 'DELETED')
                     .or(`canonical_name.ilike.%${rawParam}%,name.ilike.%${rawParam}%,canonical_name.ilike.%${spaceParam}%,name.ilike.%${spaceParam}%,name.ilike.%${strippedName}%`)
                     .limit(1);
                 placesData = wildcardRes.data;
@@ -128,6 +136,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.error('Virhe haettaessa paikkaa:', placeError);
             showError();
             return;
+        }
+
+        // Jos linkki osoitti vanhaan 'deleted'-riviin, etsitään samanniminen aktiivinen rivi
+        if (placesData[0] && (placesData[0].status === 'deleted' || placesData[0].status === 'DELETED') && placesData[0].name) {
+            const { data: activeReplacement } = await aiSb.from('places').select('*')
+                .eq('name', placesData[0].name)
+                .neq('status', 'deleted')
+                .neq('status', 'DELETED')
+                .limit(1);
+            if (activeReplacement && activeReplacement.length > 0) {
+                placesData = activeReplacement;
+            }
         }
         
         const placeData = placesData[0];
@@ -1683,17 +1703,32 @@ async function renderPlace(place, relatedItems, aiProfileData, aiFaqData, allSou
     renderRelations(relatedItems, allSources, allContents); // Vanha renderointi jäljelle jääville (muut kuin yritykset)
 
     // Paikan omat lisäsisällöt (place_content ilman entity_id:tä)
-    const servicesContainer = document.getElementById('place-sources-list');
-    if (servicesContainer && allContents) {
+    let servicesContainer = document.getElementById('place-sources-list');
+    if (allContents) {
         const placeContents = allContents.filter(c => !c.entity_id || String(c.entity_id) === String(place.place_id));
-        if (placeContents.length > 0) {
+        if (!servicesContainer && placeContents.length > 0) {
+            const introSec = document.getElementById('intro-section');
+            if (introSec && introSec.parentNode) {
+                let extraSec = document.getElementById('place-extra-content-section');
+                if (!extraSec) {
+                    extraSec = document.createElement('section');
+                    extraSec.id = 'place-extra-content-section';
+                    extraSec.className = 'content-block';
+                    extraSec.innerHTML = '<h2>Videot ja lisäsisällöt</h2><div id="place-sources-list" style="display:grid; gap:1rem;"></div>';
+                    introSec.parentNode.insertBefore(extraSec, introSec.nextSibling);
+                }
+                servicesContainer = document.getElementById('place-sources-list');
+            }
+        }
+        if (servicesContainer && placeContents.length > 0) {
             servicesContainer.innerHTML = placeContents.map(c => {
                 let mediaHtml = '';
                 if (c.media_url) {
-                    if (c.content_type === 'VIDEO' || c.storage_provider === 'YOUTUBE') {
+                    if (c.content_type === 'VIDEO' || c.storage_provider === 'YOUTUBE' || /youtu\.be\/|youtube\.com/i.test(c.media_url)) {
                         let yid = '';
                         if (c.media_url.includes('v=')) yid = c.media_url.split('v=')[1].split('&')[0];
                         else if (c.media_url.includes('youtu.be/')) yid = c.media_url.split('youtu.be/')[1].split('?')[0];
+                        else if (c.media_url.includes('/shorts/')) yid = c.media_url.split('/shorts/')[1].split('?')[0];
                         mediaHtml = yid ? `<div style="margin-top:10px;"><iframe style="width:100%; aspect-ratio: 16/9; border-radius:8px;" src="https://www.youtube.com/embed/${yid}" frameborder="0" allowfullscreen></iframe></div>` : '';
                     } else if (c.content_type === 'PHOTO') {
                         mediaHtml = `<div style="margin-top:8px;"><img src="${c.media_url}" alt="${c.title}" style="max-width:100%; border-radius:8px;"></div>`;
@@ -1705,7 +1740,7 @@ async function renderPlace(place, relatedItems, aiProfileData, aiFaqData, allSou
                     ${mediaHtml}
                 </div>`;
             }).join('');
-        } else {
+        } else if (servicesContainer) {
             servicesContainer.innerHTML = '';
         }
     }
