@@ -1860,6 +1860,79 @@ async function renderKnowledgeCardsForContext(tagId, placeId, tagName, placeName
 
         const catSlug = String(tagId || tagName || '').toLowerCase().trim();
 
+        async function resolveGoToLocalTargetsForPosts(client, postList, fallbackPlaceId) {
+            const goToLocalIds = new Set();
+            if (!client || !Array.isArray(postList) || postList.length === 0) return goToLocalIds;
+
+            const postIds = Array.from(new Set(postList.map(p => p && p.id).filter(Boolean)));
+            const pubByPost = new Map();
+            try {
+                if (postIds.length > 0) {
+                    const { data: pubRows } = await client
+                        .from('content_publications')
+                        .select('content_id, site_id, is_primary')
+                        .eq('content_kind', 'POST')
+                        .eq('status', 'PUBLISHED')
+                        .in('content_id', postIds);
+                    (pubRows || []).forEach(r => {
+                        const list = pubByPost.get(r.content_id) || [];
+                        list.push(r);
+                        pubByPost.set(r.content_id, list);
+                    });
+                }
+            } catch (e) { console.debug('content_publications check:', e); }
+
+            const placeById = new Map();
+            try {
+                const { data: allPlaces } = await client
+                    .from('places')
+                    .select('id, place_id, municipality, parent_place_id')
+                    .limit(2000);
+                (allPlaces || []).forEach(pl => {
+                    if (pl.id) placeById.set(String(pl.id).toLowerCase(), pl);
+                    if (pl.place_id) placeById.set(String(pl.place_id).toLowerCase(), pl);
+                });
+            } catch (e) { console.debug('places municipality check:', e); }
+
+            const resolveMuni = (pRef) => {
+                let curKey = String(pRef || '').trim().toLowerCase();
+                const visited = new Set();
+                for (let i = 0; i < 6 && curKey; i++) {
+                    if (visited.has(curKey)) break;
+                    visited.add(curKey);
+                    const pl = placeById.get(curKey);
+                    if (!pl) break;
+                    if (pl.municipality && String(pl.municipality).trim()) {
+                        return String(pl.municipality).trim().toLowerCase();
+                    }
+                    curKey = pl.parent_place_id ? String(pl.parent_place_id).trim().toLowerCase() : '';
+                }
+                return '';
+            };
+
+            postList.forEach(p => {
+                if (!p || !p.id) return;
+                const pubs = pubByPost.get(p.id) || [];
+                if (pubs.length > 0) {
+                    const primary = pubs.find(x => x.is_primary);
+                    if (primary) {
+                        if (primary.site_id === 'GOTOLOCAL') goToLocalIds.add(p.id);
+                        return;
+                    }
+                    if (pubs.some(x => x.site_id === 'GOTOLOCAL') && !pubs.some(x => x.site_id === 'LAUKAAINFO')) {
+                        goToLocalIds.add(p.id);
+                        return;
+                    }
+                }
+                const muni = resolveMuni(p.place_id || fallbackPlaceId);
+                if (muni && muni !== 'laukaa') {
+                    goToLocalIds.add(p.id);
+                }
+            });
+
+            return goToLocalIds;
+        }
+
         // Selvitetään validi paikka-UUID
         let validPlaceUuid = null;
         const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -1968,6 +2041,7 @@ async function renderKnowledgeCardsForContext(tagId, placeId, tagName, placeName
 
         // 4. Renderöidään kortit
         if (posts && posts.length > 0) {
+            const goToLocalPostIds = await resolveGoToLocalTargetsForPosts(db, posts, validPlaceUuid || placeId);
             if (countBadge) countBadge.textContent = posts.length;
             list.innerHTML = posts.map(post => {
                 const title = post.title || 'Nimetön tietokortti';
@@ -1997,7 +2071,9 @@ async function renderKnowledgeCardsForContext(tagId, placeId, tagName, placeName
                     ? `<img src="${encodeURI(post.image_url)}" alt="${title.replace(/"/g, '&quot;')}" style="width:100%; height:160px; object-fit:cover; display:block;" onerror="this.style.display='none'">`
                     : '';
 
-                const cardUrl = `tietokortti.html?id=${encodeURIComponent(post.id)}&place=${encodeURIComponent(placeId || altPlaceId || '')}&theme=${encodeURIComponent(tagId || '')}`;
+                const cardUrl = goToLocalPostIds.has(post.id)
+                    ? `https://gotolocal.net/tietokortti/${encodeURIComponent(post.id)}`
+                    : `tietokortti.html?id=${encodeURIComponent(post.id)}&place=${encodeURIComponent(placeId || altPlaceId || '')}&theme=${encodeURIComponent(tagId || '')}`;
 
                 return `
                     <a href="${cardUrl}" class="list-item-card" style="display:flex; flex-direction:column; background:white; border-radius:12px; border:1px solid #e2e8f0; overflow:hidden; text-decoration:none; color:inherit; box-shadow:0 2px 6px rgba(0,0,0,0.04); transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 20px rgba(0,0,0,0.08)'" onmouseout="this.style.transform='none';this.style.boxShadow='0 2px 6px rgba(0,0,0,0.04)'">
@@ -2544,6 +2620,18 @@ async function loadContextualTheme(tagParam, placeId) {
                 }
                 const wallList = document.getElementById('ctx-wallposts-list');
                 if (wallList) {
+                    let ctxPlaceMuni = '';
+                    try {
+                        const { data: ctxPl } = await aiSbClient
+                            .from('places')
+                            .select('municipality')
+                            .or(`place_id.eq.${resolvedPlaceId},id.eq.${resolvedPlaceId}`)
+                            .limit(1)
+                            .maybeSingle();
+                        ctxPlaceMuni = ctxPl?.municipality ? String(ctxPl.municipality).trim().toLowerCase() : '';
+                    } catch (_) {}
+                    const isExternalPlace = Boolean(ctxPlaceMuni && ctxPlaceMuni !== 'laukaa');
+
                     wallList.innerHTML = filteredPosts.map(post => {
                         const dateStr = post.created_at ? new Date(post.created_at).toLocaleDateString('fi-FI') : '';
                         const attImg = post.post_attachments && post.post_attachments.find && post.post_attachments.find(a => a.type === 'image')?.url;
@@ -2554,13 +2642,19 @@ async function loadContextualTheme(tagParam, placeId) {
                         let linkTarget = `seina.html?post=${encodeURIComponent(post.id)}`;
                         let linkText = 'Lue koko julkaisu seinällä →';
                         if (post.type === 'INFO' || post.type === 'knowledge' || post.type === 'article' || post.template_type) {
-                            linkTarget = `tietokortti.html?id=${encodeURIComponent(post.id)}&place=${encodeURIComponent(placeId || '')}&theme=${encodeURIComponent(actualTagId || '')}`;
+                            linkTarget = isExternalPlace
+                                ? `https://gotolocal.net/tietokortti/${encodeURIComponent(post.id)}`
+                                : `tietokortti.html?id=${encodeURIComponent(post.id)}&place=${encodeURIComponent(placeId || '')}&theme=${encodeURIComponent(actualTagId || '')}`;
                             linkText = '📖 Lue koko tietokortti →';
                         } else if (post.type === 'event') {
-                            linkTarget = `kohdekortti.html?id=${encodeURIComponent(post.id)}`;
+                            linkTarget = isExternalPlace
+                                ? `https://gotolocal.net/kohde/${encodeURIComponent(post.id)}`
+                                : `kohdekortti.html?id=${encodeURIComponent(post.id)}`;
                             linkText = 'Avaa tapahtumakortti →';
                         } else if (post.type === 'offer') {
-                            linkTarget = `kohdekortti.html?offer=${encodeURIComponent(post.id)}`;
+                            linkTarget = isExternalPlace
+                                ? `https://gotolocal.net/kohde/${encodeURIComponent(post.id)}`
+                                : `kohdekortti.html?offer=${encodeURIComponent(post.id)}`;
                             linkText = 'Avaa tarjouskortti →';
                         } else if (post.type === 'notice' || post.type === 'feed' || post.type === 'pikkuilmoitus') {
                             linkTarget = `index.html?item=${encodeURIComponent(post.id)}&feed=open`;

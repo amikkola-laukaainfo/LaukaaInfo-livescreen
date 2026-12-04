@@ -5240,18 +5240,27 @@ async function loadWallPostsForPlace(placeData) {
             const mediaImg = p.post_media && p.post_media.find && p.post_media.find(m => m.media_type === 'image')?.url;
             const imgUrl = attImg || mediaImg || p.image_url || null;
 
+            const placeMuni = String(placeData?.municipality || '').trim().toLowerCase();
+            const isExternalPlace = Boolean(placeMuni && placeMuni !== 'laukaa');
+
             let cardTargetUrl = '';
             let cardTargetText = '';
             if (isKnowledgeCardPost(p)) {
                 const _tPlace = placeData?.canonical_name || placeData?.name || '';
                 const _tTheme = p.tag_id || (Array.isArray(p.tags) ? p.tags[0] : p.tags) || '';
-                cardTargetUrl = `tietokortti.html?id=${encodeURIComponent(p.id)}&place=${encodeURIComponent(_tPlace)}&theme=${encodeURIComponent(_tTheme)}`;
+                cardTargetUrl = isExternalPlace
+                    ? `https://gotolocal.net/tietokortti/${encodeURIComponent(p.id)}`
+                    : `tietokortti.html?id=${encodeURIComponent(p.id)}&place=${encodeURIComponent(_tPlace)}&theme=${encodeURIComponent(_tTheme)}`;
                 cardTargetText = '📖 Lue koko tietokortti →';
             } else if (p.type === 'event') {
-                cardTargetUrl = `kohdekortti.html?id=${encodeURIComponent(p.id)}`;
+                cardTargetUrl = isExternalPlace
+                    ? `https://gotolocal.net/kohde/${encodeURIComponent(p.id)}`
+                    : `kohdekortti.html?id=${encodeURIComponent(p.id)}`;
                 cardTargetText = 'Avaa tapahtumakortti →';
             } else if (p.type === 'offer') {
-                cardTargetUrl = `kohdekortti.html?offer=${encodeURIComponent(p.id)}`;
+                cardTargetUrl = isExternalPlace
+                    ? `https://gotolocal.net/kohde/${encodeURIComponent(p.id)}`
+                    : `kohdekortti.html?offer=${encodeURIComponent(p.id)}`;
                 cardTargetText = 'Avaa tarjouskortti →';
             } else if (p.type === 'notice' || p.type === 'feed' || p.type === 'pikkuilmoitus' || p.type === 'video') {
                 cardTargetUrl = `index.html?item=${encodeURIComponent(p.id)}&feed=open`;
