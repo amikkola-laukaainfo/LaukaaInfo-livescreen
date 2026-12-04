@@ -438,6 +438,38 @@
                 return;
             }
 
+            // Haetaan mahdolliset hero-kuva ja logo Supabase company_visuals -taulusta
+            try {
+                const rawCompId = String(company.id || companyId || '').trim();
+                const cleanNumId = rawCompId.replace(/^company-/, '');
+                const candidateIds = Array.from(new Set([rawCompId, cleanNumId, `company-${cleanNumId}`])).filter(Boolean);
+                if (candidateIds.length > 0) {
+                    const sbUrl = 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
+                    const sbKey = 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
+                    const inFilter = candidateIds.map(v => encodeURIComponent(v)).join(',');
+                    const visRes = await fetch(`${sbUrl}/rest/v1/company_visuals?company_id=in.(${inFilter})&select=hero_image_url,logo_url&limit=1`, {
+                        headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` }
+                    });
+                    if (visRes.ok) {
+                        const visRows = await visRes.json();
+                        const vis = Array.isArray(visRows) && visRows[0] ? visRows[0] : null;
+                        if (vis) {
+                            if (vis.logo_url) company.logo = normalizeGoogleDriveUrl(vis.logo_url);
+                            if (vis.hero_image_url) {
+                                const heroUrl = normalizeGoogleDriveUrl(vis.hero_image_url);
+                                company.hero_image_url = heroUrl;
+                                company.media = Array.isArray(company.media) ? company.media : [];
+                                if (!company.media.some(m => m && m.url === heroUrl)) {
+                                    company.media.unshift({ type: 'image', url: heroUrl });
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (visErr) {
+                console.warn('company_visuals haku ohitettiin:', visErr);
+            }
+
             // Odotetaan asetukset valmiiksi ja välitetään renderCompanyDetails-funktiolle
             const siteSettings = await siteSettingsPromise;
             renderCompanyDetails(company, siteSettings);
