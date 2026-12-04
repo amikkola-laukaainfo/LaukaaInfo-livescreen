@@ -1711,21 +1711,32 @@ document.addEventListener('DOMContentLoaded', async () => {
                             </span>
                         </div>` : '';
 
-                    const cardInner = `
-                        ${photoHtml}
-                        <div class="card-content">
-                            <span class="badge" style="background: ${badgeColor};">${badgeLabel}</span>
-                            <h3 class="card-title">${(() => { const text = enc.title || enc.description || ''; return text.substring(0, 120) + (text.length > 120 ? '...' : ''); })()}</h3>
-                            <div class="card-meta">
-                                ${enc.publisher_name ? `<span class="meta-item"><span class="iconify" data-icon="material-symbols:corporate-fare-outline"></span> ${enc.publisher_name}</span>` : ''}
-                                ${enc.location_name ? `<span class="meta-item"><span class="iconify" data-icon="material-symbols:location-on-outline"></span> ${enc.location_name}</span>` : ''}
-                                ${dateStr ? `<span class="meta-item"><span class="iconify" data-icon="material-symbols:calendar-month-outline"></span> ${dateStr}</span>` : ''}
-                            </div>
-                            ${pdfHtml}
-                        </div>
-                    `;
+                    const rawTitle = enc.title || enc.description || 'Julkaisu';
+                    const displayTitle = rawTitle.substring(0, 120) + (rawTitle.length > 120 ? '...' : '');
+                    const rawDesc = enc.description && enc.description !== enc.title ? enc.description.trim() : '';
+                    const shortDesc = rawDesc ? rawDesc.substring(0, 120) + (rawDesc.length > 120 ? '...' : '') : '';
 
-                    return `<a href="${linkUrl}" class="card event-card" style="border-left: 4px solid ${badgeColor}; text-decoration: none; display: block; transition: box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'" onmouseout="this.style.boxShadow='none'">${cardInner}</a>`;
+                    const metaParts = [
+                        enc.publisher_name ? `🏢 ${enc.publisher_name}` : '',
+                        enc.location_name ? `📍 ${enc.location_name}` : '',
+                        dateStr ? `📅 ${dateStr}` : ''
+                    ].filter(Boolean);
+
+                    return `
+                        <a href="${linkUrl}" class="list-item-card" style="border-left: 3px solid ${badgeColor};">
+                            ${photoHtml}
+                            <div style="font-size:0.8rem;font-weight:700;color:${badgeColor};text-transform:uppercase;margin-bottom:0.35rem;letter-spacing:0.5px;">
+                                ${badgeLabel}
+                            </div>
+                            <h3 style="margin:0 0 0.4rem 0;font-family:Outfit,sans-serif;font-size:1.1rem;color:var(--text-main);line-height:1.35;">${displayTitle}</h3>
+                            ${shortDesc ? `<p style="margin:0 0 0.5rem 0;font-size:0.9rem;color:var(--text-muted);line-height:1.5;">${shortDesc}</p>` : ''}
+                            ${metaParts.length > 0 ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.5rem;">${metaParts.join(' · ')}</div>` : ''}
+                            ${pdfHtml}
+                            <div style="margin-top:0.65rem;">
+                                <span style="display:inline-block;padding:0.3rem 0.8rem;background:${badgeColor};color:white;border-radius:50px;font-size:0.8rem;font-weight:700;">Tutustu &rarr;</span>
+                            </div>
+                        </a>
+                    `;
                 }).join('');
             }
         }
