@@ -2,7 +2,7 @@
     "company-269": {
         "name": "Terveys- ja hyvinvointipalvelu Riina Raitio",
         "visibility_status": "OFF",
-        "tags": "liikunta, terveyspalvelut",
+        "tags": "liikunta ja urheilu, terveyspalvelut, hyvinvointiohjelma, tyky-päivä, hyvinvointipäivä, asiantuntijaluento, tukipalvelu, kotikäynnit, neurologinen kuntoutus, terveysneuvonta, kokonaisvaltainen hyvinvointi, kotikäyntipalvelu, kotikäynti",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 85,
@@ -314,7 +314,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v2",
             "status": "published"
         }
@@ -322,7 +322,7 @@
     "company-18": {
         "name": "Laukaan Toimintaterapia",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "kuntoutuspalaverit, toimintakyvyn arviointi, kuntoutus, toimintaterapia",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 0,
@@ -621,7 +621,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "AI-analysis-v2",
             "status": "updated"
         }
@@ -629,7 +629,7 @@
     "company-23": {
         "name": "OneFit",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "liikunnallinen ohjelma, tyky-päivä, hyvinvointipäivä, kuntosali, personal trainer, ryhmäliikunta, hyvinvointi, fysioterapia, aktiivinen juhla, liikunta ja urheilu, personal training",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 40,
@@ -944,7 +944,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
@@ -952,7 +952,7 @@
     "company-27": {
         "name": "Ruskan Riemut Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "elämyspäivä, hyvinvointiryhmät, tyhy, hyvinvointipäivä, green care, eläinavusteinen hyvinvointi, Työnohjaus, elämyspalvelut, elämyspäivät",
         "core": {
             "fits_for": {
                 "hyvinvointi": 95,
@@ -1275,7 +1275,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -1596,7 +1596,7 @@
     "company-75": {
         "name": "T:mi T. Lauttaanaho",
         "visibility_status": "OFF",
-        "tags": "linja-auto",
+        "tags": "linja-auto, autopalvelut",
         "core": {
             "fits_for": {
                 "moving-and-housing": 100,
@@ -1862,7 +1862,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -2459,7 +2459,7 @@
     "company-102": {
         "name": "Bellingham Oy (Nokkakiven huvipuisto)",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "lastenjuhlat, syntymäpäivät, perhepäivä, huvipuisto, ryhmävierailu, tyky-päivä, yritystapahtuma, kesäjuhla, huvit, henkilöstöpäivä",
         "core": {
             "fits_for": {
                 "vapaa-aika": 70,
@@ -2805,7 +2805,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -2813,7 +2813,7 @@
     "company-114": {
         "name": "Luontaishoitola Enkelihuone",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "hyvinvointi, luontaishoidot, energiahoito, rentoutus, rauhoittava ympäristö",
         "core": {
             "fits_for": {
                 "wellbeing-and-beauty": 95,
@@ -3096,7 +3096,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
@@ -3104,7 +3104,7 @@
     "company-118": {
         "name": "Peurunka Oy",
         "visibility_status": "OFF",
-        "tags": "majoitus, kuntosali, liikuntakeskus, ohjattu liikunta, personal trainer, ryhmäliikunta",
+        "tags": "majoitus, kuntosali, liikuntakeskus, ohjattu liikunta, personal trainer, ryhmäliikunta, juhlatila, yritystapahtuma, kylpylähäät, saunailta, kokoustila, sauna, kokoushotelli, seminaari, tyky-päivä, hyvinvointipäivä, muistotilaisuus, pitopalvelu, esteetön tila, kylpylä, uinti, hyvinvointi, lahjakortti, uimahalli, vesiliikunta, kokouspaketti, kahvitus, hääjuhla",
         "core": {
             "fits_for": {
                 "yritysjuhlat": 90,
@@ -3607,7 +3607,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v2",
             "status": "updated"
         }
@@ -3615,7 +3615,7 @@
     "company-124": {
         "name": "UntenOnnela Ranch avoin yhtiö",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "elämyksellinen juhla, ulkotila, ohjelmapalvelut, tyky-päivä, elämyspäivä, ulkotapahtuma, eläinavusteinen hyvinvointi, ulkoilu, ranch, ratsastus, maatila, hevoset, ryhmätoiminta",
         "core": {
             "fits_for": {
                 "vapaa-aika": 70,
@@ -3922,7 +3922,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
@@ -4808,7 +4808,7 @@
     "company-161": {
         "name": "Sähköpalvelu M Leminen Ky",
         "visibility_status": "OFF",
-        "tags": "sähköasennukset",
+        "tags": "sähköasennukset, sähkötyöt",
         "core": {
             "fits_for": {
                 "moving-and-housing": 85
@@ -5056,7 +5056,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:14:03.519Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -5390,7 +5390,7 @@
     "company-203": {
         "name": "Laukaan Arkiapupalvelut",
         "visibility_status": "OFF",
-        "tags": "viherrakentaminen, pihasuunnittelu",
+        "tags": "viherrakentaminen, pihasuunnittelu, asiointiapu, tuki arjen järjestelyihin, muuttoapu, loppusiivous, kodin järjestely, pihatyöt, kiinteistöhuolto, mökkisiivous, käyttökuntoon laitto, säännöllinen kotipalvelu, ikäihmisten tuki, kausityöt",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 10,
@@ -5712,7 +5712,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "AI-analysis-v3",
             "status": "draft"
         }
@@ -6834,7 +6834,7 @@
     "company-286": {
         "name": "Multamäen leirikeskus",
         "visibility_status": "OFF",
-        "tags": "retkeily, luontoretkeily, luonto, multamäki, vaellus, eräopas, ohjelmapalvelut",
+        "tags": "retkeily, luontoretkeily, vaellus, eräopas, ohjelmapalvelut, juhlatila, majoitus, ranta, sauna, perhejuhla, syntymäpäivät, rippijuhlat, valmistujaiset, pitopalvelu, kokoustila, tyky-päivä, strategiapäivä, leirikoulu, ryhmämajoitus, muistotilaisuus, leirikeskus, melonta, talvirieha, nuorisoleiri, rippileiri, kerhotoiminta, luontokohde, vapaa-aika, koulutustila, multamäki",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 60,
@@ -7204,7 +7204,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:03:26.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -7212,7 +7212,7 @@
     "company-313": {
         "name": "Laukaan Kädenjälki ry",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "käsityö, käsityöläiset, kulttuuri, taidekäsityö, paikallistuotteet, lahjatavarat, käsityöpuoti, Laukaa, hyvinvointi, taide, kädentaidot, erikoisliikkeet, käsityöt, paikalliset tuotteet",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 10,
@@ -7517,7 +7517,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }

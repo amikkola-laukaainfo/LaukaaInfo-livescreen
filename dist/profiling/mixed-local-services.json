@@ -2,7 +2,7 @@
     "company-37": {
         "name": "Arskan Autopalvelu",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autohuolto, autokorjaamot, autopalvelut",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 0,
@@ -306,7 +306,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -314,7 +314,7 @@
     "company-41": {
         "name": "Autokorjaamo Kari-Huolto Leppävesi",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "vag-erikoiskorjaamo, autohuolto, autokorjaamot, autopalvelut",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 0,
@@ -621,7 +621,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }

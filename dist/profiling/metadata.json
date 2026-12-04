@@ -3906,6 +3906,15 @@
             "lat": 62.458337,
             "lon": 25.943189,
             "address": "Äijäläntie 202, 41370 Laukaa"
+        },
+        "company-317": {
+            "type": "company",
+            "name": "Kebab & Pizzeria Newroz",
+            "category": "",
+            "package": "",
+            "lat": null,
+            "lon": null,
+            "address": ""
         }
     },
     "edges": [
@@ -16766,6 +16775,11 @@
             "from": "company-243",
             "to": "region-laukaa-kk",
             "relation": "located_in"
+        },
+        {
+            "from": "company-317",
+            "to": "region-lievestuore",
+            "relation": "located_in"
         }
     ],
     "company_index": {
@@ -17057,7 +17071,8 @@
         "company-316": "venues-and-events.json",
         "company-315": "venues-and-events.json",
         "company-314": "venues-and-events.json",
-        "company-243": "venues-and-events.json"
+        "company-243": "venues-and-events.json",
+        "company-317": "venues-and-events.json"
     },
     "files": [
         "venues-and-events.json",

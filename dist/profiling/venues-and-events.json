@@ -2,7 +2,7 @@
     "company-278": {
         "name": "Laukaan Satamakahvila (Laukaan satama)",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, rantakahvila, kesätapahtuma, kokous, yritystilaisuus, vapaa-aika, verkostoituminen, kahvitilaisuus, muistotilaisuus, kahvitarjoilu, kahvila, veneily, saunavuokraus, järvimaisema, ulkoilu, hyvinvointi, satamakahvila, ravintola, vierasvenesatama, tapahtumat, kesäkahvila, jäätelö, venesatama, terassi, kesäpäivä, kesäpalvelut",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 86,
@@ -407,7 +407,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "ai-generated",
             "status": "draft"
         },
@@ -705,7 +705,7 @@
         "categories": {
             "core": {
                 "description": "",
-                "website": "",
+                "website": "https://rengaskanava.fi/",
                 "email": "",
                 "phone": ""
             },
@@ -923,7 +923,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-04T11:04:33.204Z",
             "verified_by": "system-init-v3",
             "status": "verified"
         }
@@ -1183,7 +1183,7 @@
     "company-270": {
         "name": "Tertan kahvila- ja puoti",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, pitopalvelu, hääkakku, juhlakakku, kokouskahvit, yritystapahtuma, kokoustila, muistotilaisuus, lahjakortit, kahvila",
         "core": {
             "fits_for": {
                 "juhlat-ja-merkkipäivät": 88,
@@ -1621,7 +1621,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:00:54.935Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -6696,7 +6696,7 @@
     "company-38": {
         "name": "Asennuspalvelu J.Karvinen Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -6944,7 +6944,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -6952,7 +6952,7 @@
     "company-39": {
         "name": "Autokorjaamo Heikki Valkonen (AD Autokorjaamo)",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -7200,7 +7200,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -7208,7 +7208,7 @@
     "company-40": {
         "name": "Autokorjaamo J Ala-Könni Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -7456,7 +7456,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -7464,7 +7464,7 @@
     "company-42": {
         "name": "Automaalaamo Autokori Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -7712,7 +7712,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -7720,7 +7720,7 @@
     "company-47": {
         "name": "Gyvers Garage",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -7968,7 +7968,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -7976,7 +7976,7 @@
     "company-48": {
         "name": "Hytösen korjaamo",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -8224,7 +8224,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -8232,7 +8232,7 @@
     "company-49": {
         "name": "Jannen Autokorjaus",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -8480,7 +8480,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -8744,7 +8744,7 @@
     "company-51": {
         "name": "JKL Asennus Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -8992,7 +8992,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -9000,7 +9000,7 @@
     "company-54": {
         "name": "Konehuolto Myyryläinen Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -9248,7 +9248,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -9770,7 +9770,7 @@
     "company-57": {
         "name": "Möykky Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -10018,7 +10018,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -10538,7 +10538,7 @@
     "company-61": {
         "name": "RJJ - Huolto & Pesu Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -10786,7 +10786,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -11050,7 +11050,7 @@
     "company-64": {
         "name": "Service Palonen",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -11298,7 +11298,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -11562,7 +11562,7 @@
     "company-67": {
         "name": "T:mi Ari Hokkanen",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -11810,7 +11810,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -11818,7 +11818,7 @@
     "company-68": {
         "name": "T:mi Autopalvelu Timo Lehtonen",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -12066,7 +12066,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -12330,7 +12330,7 @@
     "company-70": {
         "name": "T:mi Huolto-Kaksikko S. Roiha",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -12578,7 +12578,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -12586,7 +12586,7 @@
     "company-71": {
         "name": "T:mi Jarkon korjaus ja apu",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -12834,7 +12834,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -12842,7 +12842,7 @@
     "company-72": {
         "name": "T:mi Jarno Räty",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -13090,7 +13090,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -13098,7 +13098,7 @@
     "company-74": {
         "name": "T:mi Monitoimi Kiiski",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "tyhy, kokous, tapahtumat, hyvinvointi, autopalvelut",
         "core": {
             "fits_for": {
                 "tapahtumien-järjestäminen": 80,
@@ -13406,7 +13406,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -13414,7 +13414,7 @@
     "company-76": {
         "name": "T:mi Tero Hytönen",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -13662,7 +13662,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -13670,7 +13670,7 @@
     "company-77": {
         "name": "T:mi Tommi Kauppinen",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -13918,7 +13918,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -13926,7 +13926,7 @@
     "company-78": {
         "name": "Tecvest Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -14174,7 +14174,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -14182,7 +14182,7 @@
     "company-80": {
         "name": "Wakpal Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -14431,7 +14431,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -14439,7 +14439,7 @@
     "company-81": {
         "name": "Vuonteen Kolaripaja",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "autopalvelut",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -14687,7 +14687,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:02:55.631Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -18264,7 +18264,7 @@
     "company-101": {
         "name": "AtSound Matti Laurila",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "dj, häädj, karaoke, live-musiikki, äänitekniikka, ohjelmapalvelut, juhlatekniikka, esiintyjät, musiikkipalvelut, yritystapahtuma, messut, tapahtumatekniikka, miksaus, seminaaritekniikka, laitteistovarasto, äänentoisto, lava",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -18618,7 +18618,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:14:03.519Z",
             "verified_by": "ai-profile-builder",
             "status": "updated"
         }
@@ -19297,7 +19297,7 @@
     "company-105": {
         "name": "Ext Ventures Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, maalaismiljöö, rantasauna, pitopalvelu, anniskelu, kokoustila, yritystapahtuma, muistotilaisuus, rauhallinen tila, huvit, henkilöstötilaisuudet",
         "core": {
             "fits_for": {
                 "vapaa-aika": 85,
@@ -19636,7 +19636,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -19922,7 +19922,7 @@
         "categories": {
             "core": {
                 "description": "",
-                "website": "",
+                "website": "https://hierontahelmilaukaa.fi/",
                 "email": "",
                 "phone": "358456755219"
             },
@@ -20140,7 +20140,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-04T11:04:33.205Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -21660,7 +21660,7 @@
     "company-117": {
         "name": "Perttulan tila Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, häät, maalaismiljöö, ulkotapahtuma, sauna, luontokohde, kokoustila, tyky-päivä, yritystapahtuma, luontopäivä, muistotilaisuus, rauhallinen tila, luonto- ja elämyspalvelut, green care, luontohyvinvointi, eläinavusteinen toiminta, ryhmäaktiviteetti, kahvila, luontopalvelu",
         "core": {
             "fits_for": {
                 "kokoukset": 35,
@@ -22034,7 +22034,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
@@ -22360,7 +22360,7 @@
     "company-120": {
         "name": "Proxta Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "live-musiikki, äänitekniikka, valaistus, esiintyjät, tapahtumatekniikka, yritystapahtuma, av-tekniikka, tapahtumatuotanto, graafinen suunnittelu, brändäys, sisällöntuotanto, juhlatila, äänentoisto",
         "core": {
             "fits_for": {
                 "juhlat-ja-merkkipäivät": 82,
@@ -22697,7 +22697,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -22957,7 +22957,7 @@
     "company-123": {
         "name": "Tmi Petri Puuhis Lähdemäki",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "muuton jälkeinen siivous, asunnon kunnostus, pienremontit, puutyöt, kiinteistöhuolto, mökkihuolto, piha-alueiden hoito, kausihuolto, autopalvelut, äänitekniikka, autokorjaamot",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 40,
@@ -23234,7 +23234,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
@@ -24507,7 +24507,7 @@
     "company-131": {
         "name": "Huonekaluliike Vehviläinen Oy (Kukka ja Hautauspalvelu Vehviläinen)",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "hautauspalvelu, kukkakauppa, kukkasidonta",
         "core": {
             "fits_for": {
                 "funerals-and-memorials": 100,
@@ -24809,7 +24809,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -25069,7 +25069,7 @@
     "company-133": {
         "name": "Jenora Design",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "hääkuvaus, valokuvaus, muotokuvaus, perhekuvaus, yrityskuvaus, henkilöstökuvat, brändikuvaus, markkinointikuvat, hautajaiskuvaus, muistokuva, sisällöntuotanto, kuvapankki, boudoirkuvaus, henkilökuvaus, itseilmaisu, brändäys, juhlakuvaus, muotokuva",
         "core": {
             "fits_for": {
                 "häät": 40,
@@ -25451,7 +25451,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:14:03.519Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
@@ -26726,7 +26726,7 @@
     "company-142": {
         "name": "Merjan Risu&Ruusut",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "hääkukat, juhlakoristelu, kukkasidonta, kimput, ruusut, pöytäkoristeet, juhlat, häät, kukkapalvelu, yrityskukat, toimistokukat, edustustilat, kukitus, hautakukat, muistotilaisuus, seppeleet, hautavihot, lahjakukat, sisustuskukat, kesäkukat, mökkikukat, kukkatyöpajat, sisustus, hyvinvointi, lahjat",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -27097,7 +27097,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:04:58.767Z",
             "verified_by": "ai-analysis-v2",
             "status": "draft"
         }
@@ -27357,7 +27357,7 @@
     "company-145": {
         "name": "Monipalvelu Suomivirta",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "sähkötyöt",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -27601,7 +27601,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:14:03.519Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -28141,7 +28141,7 @@
         "categories": {
             "core": {
                 "description": "",
-                "website": "",
+                "website": "https://kampaamodoris.fi/",
                 "email": "",
                 "phone": "35814665993"
             },
@@ -28359,7 +28359,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-04T11:04:33.205Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -29627,7 +29627,7 @@
     "company-154": {
         "name": "Photo Malmström",
         "visibility_status": "OFF",
-        "tags": "valokuvaus",
+        "tags": "valokuvaus, hääkuvaus, potrettikuvaus, dokumentaarinen valokuvaus, yrityskuvaus, henkilöstökuvat, brändikuvaus, hautajaiskuvaus, muistotilaisuuskuvaus, dokumentaarinen kuvaus, sisällöntuotanto, muotokuvaus, henkilökuvaus, tapahtumakuvaus, brändäys, juhlakuvaus, visuaalinen sisältö",
         "core": {
             "fits_for": {
                 "häät": 35,
@@ -29969,7 +29969,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:14:03.519Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
@@ -33066,7 +33066,7 @@
     "company-169": {
         "name": "Tmi Mari Virtanen",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "hyvinvointipalvelu tapahtumaan, tyhy-hyvinvointipalvelut, hyvinvointi mökillä, hieronta, rentoutus, kotipalvelu, parturikampaamo, arkiavun palvelut",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 65,
@@ -33368,7 +33368,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:18:18.968Z",
             "verified_by": "AI-analysis-v2",
             "status": "draft"
         }
@@ -34900,7 +34900,7 @@
     "company-178": {
         "name": "Almek",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "kiinteistöhuolto",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -35144,7 +35144,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -35404,7 +35404,7 @@
     "company-180": {
         "name": "Arkkitiimi Osuuskunta",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "kiinteistöhuolto",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -35648,7 +35648,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -38437,7 +38437,7 @@
     "company-198": {
         "name": "Kiinteistöpalvelu Farox Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "kiinteistöhuolto",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -38681,7 +38681,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -39193,7 +39193,7 @@
     "company-205": {
         "name": "Laukaan Pitkäniemen kiinteistöhuolto Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "kiinteistöhuolto",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -39437,7 +39437,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "system-init-v3",
             "status": "draft"
         }
@@ -43228,7 +43228,7 @@
     "company-232": {
         "name": "TeePee kiinteistöpalvelut Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "kiinteistöhuolto",
         "core": {
             "fits_for": {},
             "priority_score": 0,
@@ -43481,7 +43481,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -45253,7 +45253,7 @@
     "company-244": {
         "name": "Maatila Kovanen",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "maatilahäät, maaseutujuhlat, yksityistilaisuudet, tyky-päivä, kokous maaseudulla, rauhallinen ympäristö",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -45569,7 +45569,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -48971,7 +48971,7 @@
     "company-263": {
         "name": "Varjolan Tilan Matkailu Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "sauna, koskenlasku, ravintola, juhlatila, huvit, rafting, melonta, elämyspalvelut",
         "core": {
             "fits_for": {
                 "kokoukset": 35,
@@ -49328,7 +49328,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -49588,7 +49588,7 @@
     "company-266": {
         "name": "Lempileivos",
         "visibility_status": "OFF",
-        "tags": "pitopalvelu, leipomo, elintarvike, kakut, leivonnaiset",
+        "tags": "pitopalvelu, leipomo, elintarvike, kakut, leivonnaiset, juhlat, häät, hääkakku, syntymäpäivät, juhlatila, rippijuhlat, buffet, yritystapahtuma, kokoustarjoilu, kahvitarjoilu, muistotilaisuus, surutarjoilu, ruokapalvelu, mökkijuhlat, lahjakortit, hemmottelutarjoilut, juhlapalvelut, henkilöstöjuhlat, kakku",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -49982,7 +49982,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "ai-analysis-v3",
             "status": "enriched"
         }
@@ -49990,7 +49990,7 @@
     "company-293": {
         "name": "Terviksen tilat",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, syntymäpäivät, kylätapahtuma, kokoustila, yritystapahtuma, työpaja, muistotilaisuus, siunaustilaisuus, lievestuore, juhlat, tapahtumat, kylätalo, kokoontumistila, koulutustila, hääjuhla, juhlapalvelut",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -50305,7 +50305,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "ai-analysis-v2",
             "status": "draft"
         }
@@ -50313,7 +50313,7 @@
     "company-292": {
         "name": "Mika Nuorva Valokuvaaja",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "hääkuvaus, häävideo, valokuvaus, drone-kuvaus, potretit, yritystapahtuma, seminaarikuvaus, livestriimaus, yrityskuvaus, henkilöstökuvat, markkinointikuvat, kuvapankki, studiokuvaus, brändäys, videotuotanto, markkinointi ja viestintä, yritysvideo, video- ja mediapalvelut, 360-video, henkilöbrändi, artistikuva, henkilökuvaus, dokumentaarinen kuvaus, tapahtumakuvaus, juhlakuvaus, markkinointivideo, virtuaaliesittely, potretti, yrityskuvat",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -50657,7 +50657,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -50665,7 +50665,7 @@
     "company-291": {
         "name": "Keijo Penttinen PS Studio",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "hääkuvaus, valokuvaus, potretit, henkilökuvaus, tilaisuuskuvaus, yritystapahtuma, seminaarikuvaus, konferenssikuvaus, yrityskuvaus, brändäys, henkilöstökuvat, markkinointikuvat, tuotekuvaus, tuotekuvat, studiokuvaus, markkinointi ja viestintä, sisällöntuotanto, kuvapankki, muotokuvaus, luontokuvaus, valokuvastudio, tapahtumakuvaus, juhlakuvaus, markkinointikuvaus, potretti, visuaalinen sisältö, yrityskuvat",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -50994,7 +50994,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -51002,7 +51002,7 @@
     "company-290": {
         "name": "Revontuli Resort",
         "visibility_status": "OFF",
-        "tags": "seminaaritilat, kokoustilat, majoitus",
+        "tags": "seminaaritilat, kokoustila, majoitus, juhlatila, golf, sauna, revontulihäät, talvihäät, tyky-päivä, virkistyspäivä, strategiapäivä, muistotilaisuus, esteetön, lomamökki, lasi-iglu, palju, hyvinvointiloma, elämyslahja, hankasalmi, hotelli, iglut, mökit, ravintola, keilailu, kokous, tapahtumat, luontomatkailu, elämyspalvelut, kokouspaketti, hääjuhla, lomakeskus, elämykset, virikepäivä",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -51395,7 +51395,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -51403,7 +51403,7 @@
     "company-289": {
         "name": "Taulun Kartano",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, kartano, ranta, sauna, esteetön, pitopalvelu, majoitus, hääpaketti, ohjelmapalvelut, ulkojuhla, pihasauna, palju, kokoustila, seminaari, tyky-päivä, yritystapahtuma, strategiapäivä, juhlapaikka, muistotilaisuus, kartanomajoitus, luontokohde, maaseutumatkailu, lahjakortti, hemmottelupaketti, ryhmävaraukset, hotelli, ravintola, häät, yritystapahtumat, kokouspaketti, hääjuhla, juhlapalvelut, ryhmävaraus",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -51799,7 +51799,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -51807,7 +51807,7 @@
     "company-280": {
         "name": "Juhlatalo Humina Lievestuore",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, haajuhla, haapaketti, pitopalvelu, omajuomat, äänitekniikka, karaoke, esteetön, pikkujoulut, syntymäpäivät, valmistujaiset, kokoustila, yritystapahtuma, tyky-päivä, seminaari, videotykki, langaton-internet, muistotilaisuus, siunaustilaisuus, palju, sauna, häät, kokouspalvelut, tilausravintola, äänentoisto, aanentoisto, terassi, kokouspaketti, juhlapalvelut",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -52165,7 +52165,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -52173,7 +52173,7 @@
     "company-277": {
         "name": "Sarahovin kokoustilat",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, muistotilaisuus, syntymäpäivät, valmistujaiset, pitopalvelu, esteetön, kokouskahvit, kokoustila, yritystapahtuma, seminaari, videotykki, valkokangas, pikkujoulut, yhdistyskokous, siunaustilaisuus, kahvitarjoilu, esteetön tila, ateriatilaus, kahvitus, koulutustila, kokouspaketti, yksityistilaisuus, kokouskahvitus",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 92,
@@ -52549,7 +52549,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "web-research",
             "status": "updated"
         }
@@ -52557,7 +52557,7 @@
     "company-276": {
         "name": "Vuonteen Helmi",
         "visibility_status": "ON",
-        "tags": "pitopalvelu",
+        "tags": "pitopalvelu, juhlatila, kartano, esteetön, syntymäpäivät, valmistujaiset, kokoustila, yritystapahtuma, pikkujoulut, tyky-päivä, juhlapaikka, muistotilaisuus, siunaustilaisuus, rantasauna, sauna, kartanonpuisto, kokouspalvelut, tilausravintola, häät, perhejuhla, kokouspaikka, vuokratila, juhlasali, tilavuokraus, terassi, historiallinen, koulutustila, hääjuhla, juhlapalvelut, historiallinenmiljöö, tapahtumatila",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -52973,7 +52973,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "web-enriched-ai",
             "status": "verified"
         },
@@ -53024,7 +53024,7 @@
     "company-282": {
         "name": "Laukaan Tuulenväre",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, haapaketti, ranta, flyygeli, piano, äänitekniikka, astiasto, pöytäliinat, omaruuat, järvinäkymä, parveke, takka, muistotilaisuus, syntymäpäivät, valmistujaiset, kokoustila, yritystapahtuma, pikkujoulut, tyky-päivä, strategiapäivä, juhlapaikka, ateljee, siunaustilaisuus, hääkampaus, haameikki, häät, juhlasali, laukaa, äänentoisto, hääjuhla, haakampaus",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -53374,7 +53374,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -53382,7 +53382,7 @@
     "company-281": {
         "name": "Juhla- ja kylätalo Himma",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, haapaketti, näyttämö, äänitekniikka, astiasto, omaruuat, esteetön, pikkujoulut, syntymäpäivät, valmistujaiset, karonkka, kokoustila, seminaari, yritystapahtuma, tyky-päivä, strategiapäivä, videotykki, langaton-internet, muistotilaisuus, siunaustilaisuus, kylätalo, sauna, takkatila, juhlasali, häät, äänentoisto, aanentoisto, koulutustila, hääjuhla",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -53763,7 +53763,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -53771,7 +53771,7 @@
     "company-279": {
         "name": "Työväentalo Toivola Lievestuore",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, kahvila, videotykki, esteetön, omaruuat, jarjestysmies, pikkujoulut, syntymäpäivät, valmistujaiset, karonkka, kokoustila, seminaari, yritystapahtuma, tyky-päivä, strategiapäivä, järjestysmies, muistotilaisuus, siunaustilaisuus, sauna, häät, juhlasali, lievestuore, historiallinen, koulutustila, hääjuhla, lattiamajoitus",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -54144,7 +54144,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "ai-enriched",
             "status": "enriched"
         }
@@ -54152,7 +54152,7 @@
     "company-296": {
         "name": "Bistro Puulaaki",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, pitopalvelu, yritystapahtuma, syntymäpäivät, pikkujoulut, kokoustila, yritystilaisuus, catering yrityksille, seminaari, tiimipäivä, kahvitarjoilu, lahjakortti, ryhmämajoitus, ravintola, kahvila, lounas, Leppävesi, Laukaa, buffet, burgerit, tapahtumat, ryhmätoiminta, buffetlounas, ryhmät, ryhmävaraukset",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -54499,7 +54499,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "ai-enriched",
             "status": "enriched"
         }
@@ -54507,7 +54507,7 @@
     "company-294": {
         "name": "Koivulan savukala",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "ruoka juhliin, savukala, catering yrityksille, yritystilaisuus, ruokatoimitus, lahjatuotteet, lähiruoka, verkkokauppa, somemarkkinointi, kala",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 60,
@@ -54799,7 +54799,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:15:19.991Z",
             "verified_by": "ai-enriched",
             "status": "enriched"
         }
@@ -54807,7 +54807,7 @@
     "company-295": {
         "name": "Naissaaren Upee kahvila",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlatila, pitopalvelu, ryhmätoiminta, kahvila juhliin, ranta, esteetön, yritystilaisuus, kokoustila, catering yrityksille, muistotilaisuus, lahjakortti, ryhmämajoitus, kahvitus, ryhmät",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 65,
@@ -55120,7 +55120,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:14:03.519Z",
             "verified_by": "ai-enriched",
             "status": "enriched"
         }
@@ -55128,7 +55128,7 @@
     "company-301": {
         "name": "SS Notariaatti Oy – Lievestuoreen toimipiste",
         "visibility_status": "OFF",
-        "tags": "lakiasiaintoimisto, tilitoimisto, asiantuntijapalvelut, lakipalvelut",
+        "tags": "lakiasiaintoimisto, tilitoimisto, asiantuntijapalvelut, lakipalvelut, asiakirjahallinta, perunkirjoitus, asiakirjojen vahvistus, kauppakirjat, valtakirjat, sopimukset, juridiset palvelut, yrityksen perustaminen, yritysasiakirjat, sopimusasiat, notaaripalvelut, Lievestuore, Laukaa, todistukset",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 10,
@@ -55446,7 +55446,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:16:46.079Z",
             "verified_by": "ai-enhanced",
             "status": "completed"
         }
@@ -55454,7 +55454,7 @@
     "company-306": {
         "name": "Villi-Sessio",
         "visibility_status": "OFF",
-        "tags": "ohjelmapalvelut, eräopas, leipomo, elintarvike, kakut, leivonnaiset",
+        "tags": "ohjelmapalvelut, eräopas, leipomo, elintarvike, kakut, leivonnaiset, elämysilta, pienryhmät, luova tapahtuma, virkistyspäivä, teemallinen ilta, workshop, syntymäpäivät, juhlakakku, tiimipäivä, luova workshop, yritystapahtuma, hyvinvointipäivä, ryhmäelämys, elämyspalvelut, luovat palvelut, virkistys, yhteisötapahtumat, luontoretkeily, syntymäpäiväkakku, ryhmätoiminta, ohjelmapalvelu",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -55892,7 +55892,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "ai-profile-builder",
             "status": "updated"
         }
@@ -55900,7 +55900,7 @@
     "company-307": {
         "name": "Kauppapuutarha Tervo Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juhlakukat, hääkukat, kukkatilaukset, yrityskukat, toimistokasvit, kukkasidonta, adressikukat, hautajaiskukat, kesäkukat, pihakasvit, viherkasvit, sisustuskukat, kauppapuutarha, kasvihuone, vihannesten viljely, kukkien viljely, puutarha, Laukaa, taimikasvatus, lähituotanto, kukkakauppa",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 78,
@@ -56233,7 +56233,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "web-research",
             "status": "enriched"
         }
@@ -56241,7 +56241,7 @@
     "company-308": {
         "name": "Lakiasiaintoimisto Esa Jäntti",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "juridinen neuvonta yrityksille, perunkirjoitus, perinnönjako, testamentti, kiinteistönvälitys, kauppakirjat, sopimusjuridiikka, sopimukset, lakipalvelut, yrityksen perustaminen, juridiset palvelut, kiinteistökauppa",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 10,
@@ -56536,7 +56536,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:15:19.991Z",
             "verified_by": "ai-generated",
             "status": "completed"
         }
@@ -56544,7 +56544,7 @@
     "company-312": {
         "name": "Päivin pieni kukkapuoti",
         "visibility_status": "OFF",
-        "tags": "kukkakauppa, floristipalvelut, tilauskukat, surukukat, juhlakukat, hääkukat, kukkasidonta, kukkalähetys, muistotilaisuudet, hautajaiskukat, Lievestuore, Kelkkamäen kappeli",
+        "tags": "kukkakauppa, floristipalvelut, tilauskukat, kukkasidonta, juhlakukat, hääkukat, kukkalähetys, muistotilaisuus, hautajaiskukat, Lievestuore, kukkakoristeet, yrityskukat, lahjakukat, arkkukukat, adressikukat, hemmottelukukat, perhejuhla, kukat arkeen, Kelkkamäen kappeli, syntymäpäiväkukat, surukukat",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -56889,7 +56889,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "ai-profile-enrichment",
             "status": "enriched"
         }
@@ -56897,7 +56897,7 @@
     "company-316": {
         "name": "Laukaan Pitopalvelu",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "pitopalvelu, juhlatila, häät, juhlat, tapahtumat, ruoka, Laukaa, Keski-Suomi, juhlapalvelut",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 100,
@@ -57156,7 +57156,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -57164,7 +57164,7 @@
     "company-315": {
         "name": "Äijäparkki",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "maatila, juhlatila, tilavuokraus, talvisäilytys, venevarasto, asuntoauto, majoitus, Jyväskylä, Laukaa, Leppävesi, maaseutumatkailu",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 85,
@@ -57427,7 +57427,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:08:14.912Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -57435,7 +57435,7 @@
     "company-314": {
         "name": "Valkolan kyläyhdistys ry",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "kylätalo, vuokratila, tapahtumat, kokoustila, juhlatila, vuokratilat",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 90,
@@ -57698,7 +57698,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }
@@ -57953,6 +57953,287 @@
         },
         "meta": {
             "last_updated": "2026-11-23T10:32:29.080Z",
+            "verified_by": "csv-reconciliation",
+            "status": "draft"
+        }
+    },
+    "company-317": {
+        "name": "Kebab & Pizzeria Newroz",
+        "visibility_status": "ON",
+        "tags": "",
+        "core": {
+            "fits_for": {},
+            "priority_score": 0,
+            "service_area": {
+                "mode": "onsite,takeaway",
+                "radius_km": 0,
+                "regions": [
+                    "lievestuore"
+                ],
+                "note": "Palvelee Lievestuoreella. Ravintolasta voi ostaa ruokaa paikan päällä nautittavaksi tai mukaan otettavaksi."
+            },
+            "emergency_available": false,
+            "contract_customer_available": false,
+            "paired_with_by_context": {},
+            "corporate_clients": false,
+            "home_service": false,
+            "weekend_service": false,
+            "not_suitable_for": [],
+            "sub_contexts": [
+                "newroz",
+                "new roz",
+                "kebab & pizzeria newroz",
+                "lievestuore",
+                "laukaa",
+                "pizzeria",
+                "kebab",
+                "pizza",
+                "erikoispizza",
+                "kebabrulla",
+                "kebab-annokset",
+                "salaatit",
+                "juomat",
+                "ruokapalvelut",
+                "ravintola",
+                "lounas",
+                "päivällinen",
+                "ruokapaikka",
+                "pikaruoka",
+                "noutoruoka",
+                "takeaway",
+                "ruoan nouto",
+                "ruokailu paikan päällä",
+                "pizza-annokset",
+                "special pizzat",
+                "liha- ja kebabannokset"
+            ],
+            "node_links": [],
+            "intent_codes": [],
+            "intent_scores": {}
+        },
+        "capabilities": {},
+        "categories": {
+            "core": {
+                "description": "Kebab & Pizzeria Newroz on Lievestuoreella toimiva paikallinen pizzeria ja kebab-ravintola, joka tarjoaa monipuolisen valikoiman pizzoja, erikoispizzoja, kebab-annoksia, kebabrullia, salaatteja ja juomia. Ravintolassa voi ruokailla paikan päällä tai tilata ruokaa mukaan. Valikoima sopii niin lounaalle kuin päivälliselle ja nopeaan ruokailuun. Newroz tunnetaan erityisesti runsaista pizza- ja kebab-annoksistaan. Ravintola palvelee Lievestuoreen keskustassa osoitteessa Liepeentie 10.",
+                "website": "",
+                "email": "",
+                "phone": "014 310 0251"
+            },
+            "events_and_celebrations": {
+                "capacity_max": 0,
+                "seated_capacity": 0,
+                "standing_guests": 0,
+                "outdoor_capacity": 0,
+                "is_accessible": false,
+                "own_catering_allowed": false,
+                "inhouse_catering_available": false,
+                "is_lakeside": false,
+                "has_sauna": false,
+                "has_av_tech": false,
+                "has_stage": false,
+                "accommodation_beds": 0,
+                "alcohol_license": false,
+                "private_booking": false,
+                "late_night_events": false,
+                "wedding_specialized": false,
+                "catering_min_capacity": 0,
+                "catering_max_capacity": 0,
+                "dietary_specialties": [],
+                "staff_included": false,
+                "wedding_menu_available": false,
+                "cake_service": false,
+                "partner_venues": [],
+                "wedding_photography": false,
+                "drone_available": false,
+                "video_production": false,
+                "live_music": false,
+                "dj_services": false,
+                "karaoke_available": false,
+                "has_exclusive_catering": false,
+                "accommodation_included": false,
+                "refinement_tags": [],
+                "digitization_features": [],
+                "entertainment_features": [],
+                "collaborated_with": []
+            },
+            "business_events": {
+                "meeting_capacity": 0,
+                "seminar_capacity": 0,
+                "conference_rooms": 0,
+                "has_projector": false,
+                "has_streaming": false,
+                "has_wifi": false,
+                "has_stage": false,
+                "private_booking": false,
+                "invoice_billing": false,
+                "corporate_clients": false,
+                "vip_services": false,
+                "business_catering": false,
+                "event_hosting": false,
+                "corporate_gifts": false,
+                "branding_support": false,
+                "av_support": false,
+                "staff_events_specialized": false,
+                "refinement_tags": [],
+                "wellbeing_and_activity_features": [],
+                "entertainment_features": [],
+                "collaborated_with": []
+            },
+            "funerals_and_memorials": {
+                "memorial_service_capacity": 0,
+                "quiet_private_space": false,
+                "accessible_entry": false,
+                "memorial_catering": false,
+                "coffee_service": false,
+                "flower_arrangements": false,
+                "memorial_menu_available": false,
+                "funeral_flowers": false,
+                "memorial_arrangements": false,
+                "transport_assistance": false,
+                "urgent_booking_available": false,
+                "refinement_tags": [],
+                "digitization_features": [],
+                "collaborated_with": []
+            },
+            "moving_and_housing": {
+                "moving_truck_available": false,
+                "packing_service": false,
+                "storage_available": false,
+                "weekend_moves": false,
+                "urgent_moves": false,
+                "long_distance_moves": false,
+                "cleaning_after_move": false,
+                "electrician_available": false,
+                "renovation_support": false,
+                "insurance_support": false,
+                "refinement_tags": [],
+                "digitization_features": [],
+                "collaborated_with": []
+            },
+            "construction_and_maintenance": {
+                "emergency_service": false,
+                "certifications": [],
+                "wet_room_certification": false,
+                "provides_tools": false,
+                "material_supply": false,
+                "project_management": false,
+                "snow_removal": false,
+                "lawn_maintenance": false,
+                "property_monitoring": false,
+                "maintenance_contracts": false,
+                "housing_company_clients": false,
+                "refinement_tags": [],
+                "collaborated_with": []
+            },
+            "cottage_services": {
+                "key_holding": false,
+                "winter_monitoring": false,
+                "snow_removal": false,
+                "cleaning_service": false,
+                "lawn_service": false,
+                "remote_monitoring": false,
+                "emergency_visits": false,
+                "renovation_support": false,
+                "dock_maintenance": false,
+                "sauna_services": false,
+                "guest_preparation_service": false,
+                "refinement_tags": [],
+                "collaborated_with": []
+            },
+            "housing_company_and_contracts": {
+                "housing_company_clients": false,
+                "maintenance_contracts": false,
+                "emergency_response": false,
+                "scheduled_visits": false,
+                "property_reports": false,
+                "invoice_billing": false,
+                "contract_customer_available": false,
+                "priority_support": false,
+                "monthly_service_plan": false,
+                "refinement_tags": [],
+                "collaborated_with": []
+            },
+            "startup_services": {
+                "bookkeeping_startup": false,
+                "business_advisory": false,
+                "insurance_setup": false,
+                "legal_services": false,
+                "office_space_available": false,
+                "banking_support": false,
+                "website_creation": false,
+                "webshop_setup": false,
+                "branding_support": false,
+                "logo_design": false,
+                "business_photography": false,
+                "refinement_tags": [],
+                "collaborated_with": []
+            },
+            "business_growth": {
+                "google_ads": false,
+                "social_media_marketing": false,
+                "seo_services": false,
+                "content_creation": false,
+                "video_production": false,
+                "crm_support": false,
+                "recruitment_support": false,
+                "sales_development": false,
+                "automation_services": false,
+                "consulting_services": false,
+                "refinement_tags": [],
+                "collaborated_with": []
+            },
+            "wellbeing_and_beauty": {
+                "home_visits": false,
+                "online_booking": false,
+                "unisex_services": false,
+                "gift_cards": false,
+                "corporate_wellbeing_services": false,
+                "event_makeup": false,
+                "bridal_services": false,
+                "group_bookings": false,
+                "refinement_tags": [],
+                "collaborated_with": []
+            },
+            "animals": {
+                "emergency_service": false,
+                "home_visits": false,
+                "online_booking": false,
+                "specialization": [],
+                "grooming_available": false,
+                "boarding_available": false,
+                "supplies_sold": false,
+                "refinement_tags": [],
+                "collaborated_with": []
+            },
+            "family_and_children": {
+                "daycare_available": false,
+                "hobby_activities": false,
+                "educational_services": false,
+                "family_therapy": false,
+                "equipment_rental": false,
+                "accessible_with_stroller": false,
+                "baby_changing_room": false,
+                "kids_play_area": false,
+                "refinement_tags": [],
+                "collaborated_with": []
+            },
+            "auto_services": {
+                "replacement_car_available": false,
+                "collaborated_with": []
+            },
+            "liikunta-ja-vapaaaika": {
+                "refinement_tags": [],
+                "collaborated_with": []
+            },
+            "accommodation": {
+                "accommodation_beds": 0,
+                "accommodation_included": false,
+                "refinement_tags": [],
+                "collaborated_with": []
+            }
+        },
+        "meta": {
+            "last_updated": "2026-12-04T11:05:26.969Z",
             "verified_by": "csv-reconciliation",
             "status": "draft"
         }

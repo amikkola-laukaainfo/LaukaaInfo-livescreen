@@ -2,7 +2,7 @@
     "company-273": {
         "name": "Onnellinen Studio",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "brändäys, visuaalinen suunnittelu, yritysilme, startup-brändäys, logo, verkkosivut, markkinointi ja viestintä, brändistrategia, sisällöntuotanto, somemarkkinointi, markkinointi, graafinen suunnittelu, markkinointimateriaalit, sosiaalinen media, viestintä",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 10,
@@ -307,7 +307,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v1",
             "status": "draft"
         }
@@ -315,7 +315,7 @@
     "company-2": {
         "name": "Mediazoo",
         "visibility_status": "ON",
-        "tags": "it-palvelut",
+        "tags": "it-palvelut, häävideo, valokuvaus, drone-kuvaus, videotuotanto, yritysvideo, video- ja mediapalvelut, brändäys, google-mainonta, somemarkkinointi, muistovideo, kuvakooste, hautajaiskuvaus, muistotilaisuuskuvaus, asuntovideo, kiinteistökuvaus, timelapse, rakennuskuvaus, verkkosivut, logo, yritysilme, wordpress, digimarkkinointi, sisällöntuotanto, videomarkkinointi, myynnin kehittäminen, digimedia, graafinen suunnittelu, kotisivut, videokuvaus, yrityskuvaus, juhlakuvaus, streamaus, somemainonta, video",
         "core": {
             "fits_for": {
                 "häät": 85,
@@ -844,7 +844,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-12-02T10:37:37.023Z",
+            "last_updated": "2026-12-02T13:21:24.160Z",
             "verified_by": "AI-analysis-v2",
             "status": "enriched"
         },
@@ -1466,7 +1466,7 @@
     "company-309": {
         "name": "Johtakee Oy",
         "visibility_status": "OFF",
-        "tags": "",
+        "tags": "yrityspalvelut, strategiatyö, johtaminen, asiantuntijapalvelut, liiketoiminnan kehittäminen, yrityspalvelu, kasvustrategia, liikkeenjohdon konsultointi, kasvu",
         "core": {
             "fits_for": {
                 "events-and-celebrations": 0,
@@ -1785,7 +1785,7 @@
             }
         },
         "meta": {
-            "last_updated": "2026-11-23T10:32:29.080Z",
+            "last_updated": "2026-12-02T13:06:00.183Z",
             "verified_by": "web-research-ai",
             "status": "draft"
         }
