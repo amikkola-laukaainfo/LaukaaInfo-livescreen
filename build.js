@@ -126,7 +126,7 @@ const assetMap = {};
 
                 if (entry.isDirectory()) {
                     // Älä minifioi kuvakansioita tai valmiiksi koottuja Vite-sovelluksia turhaan
-                    if (entry.name !== 'icons' && entry.name !== 'drive_cache' && entry.name !== 'lomakkeet' && entry.name !== 'tapahtumailmoitus') {
+                    if (entry.name !== 'icons' && entry.name !== 'drive_cache' && entry.name !== 'lomakkeet' && entry.name !== 'tapahtumailmoitus' && entry.name !== 'yritysportaali') {
                         await minifyAndVersionFolder(fullPath);
                     }
                 } else {
@@ -200,7 +200,7 @@ function updateReferences(dir) {
     for (const entry of entries) {
         const fullPath = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-            if (entry.name !== 'lomakkeet' && entry.name !== 'tapahtumailmoitus') {
+            if (entry.name !== 'lomakkeet' && entry.name !== 'tapahtumailmoitus' && entry.name !== 'yritysportaali') {
                 updateReferences(fullPath);
             }
         } else if (entry.name.endsWith('.html')) {
