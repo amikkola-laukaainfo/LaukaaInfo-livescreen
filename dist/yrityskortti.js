@@ -2215,9 +2215,11 @@
                 const excerpt = rawText ? rawText.replace(/<[^>]+>/g, '').substring(0, 140) : '';
                 const metaImgs = Array.isArray(p.studio_meta && p.studio_meta.images) ? p.studio_meta.images : [];
                 const postImgs = [...new Set([p.image_url, ...metaImgs].filter(Boolean))];
+                const safeJsonImgs = JSON.stringify(postImgs).replace(/"/g, '&quot;');
+                const safeTitleAttr = String(title).replace(/"/g, '&quot;');
                 const sliderHtml = postImgs.length > 0
                     ? `<div style="display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0.5rem 0;padding-bottom:4px;">
-                        ${postImgs.map(u => `<img src="${u}" alt="${title}" loading="lazy" style="height:150px;width:${postImgs.length > 1 ? '220px' : '100%'};max-width:100%;object-fit:cover;border-radius:10px;flex-shrink:0;scroll-snap-align:start;border:1px solid #e2e8f0;" />`).join('')}
+                        ${postImgs.map((u, imgIdx) => `<img src="${u}" alt="${safeTitleAttr}" loading="lazy" onclick="event.preventDefault();event.stopPropagation();window.openOrgPostLightbox(${safeJsonImgs},${imgIdx},'${safeTitleAttr.replace(/'/g, "\\'")}');" style="height:150px;width:${postImgs.length > 1 ? '220px' : '100%'};max-width:100%;object-fit:cover;border-radius:10px;flex-shrink:0;scroll-snap-align:start;border:1px solid #e2e8f0;cursor:zoom-in;" />`).join('')}
                        </div>`
                     : '';
                 const dateStr = p.event_start_at
@@ -2281,6 +2283,87 @@
             `;
 
             cardContent.appendChild(section);
+
+            if (!window.openOrgPostLightbox) {
+                window.openOrgPostLightbox = function (imgs, startIdx, titleText) {
+                    if (!Array.isArray(imgs) || imgs.length === 0) return;
+                    let idx = startIdx || 0;
+                    let scale = 1;
+
+                    let overlay = document.getElementById('org-post-lightbox');
+                    if (overlay) overlay.remove();
+
+                    overlay = document.createElement('div');
+                    overlay.id = 'org-post-lightbox';
+                    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.96);display:flex;flex-direction:column;';
+
+                    overlay.innerHTML = `
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;color:#fff;border-bottom:1px solid rgba(255,255,255,0.12);">
+                            <div id="org-lb-title" style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px;"></div>
+                            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                                <button id="org-lb-zout" type="button" style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:700;cursor:pointer;">−</button>
+                                <span id="org-lb-zval" style="font-size:12px;font-family:monospace;min-width:44px;text-align:center;">100%</span>
+                                <button id="org-lb-zin" type="button" style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:700;cursor:pointer;">+</button>
+                                <button id="org-lb-close" type="button" style="padding:6px 12px;border-radius:999px;border:0;background:rgba(255,255,255,0.2);color:#fff;font-weight:700;cursor:pointer;">✕</button>
+                            </div>
+                        </div>
+                        <div id="org-lb-stage" style="position:relative;flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:16px;touch-action:pinch-zoom pan-x pan-y;">
+                            <img id="org-lb-img" src="" alt="" style="max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:transform 0.15s ease;touch-action:pinch-zoom;user-select:none;" />
+                            <button id="org-lb-prev" type="button" style="display:none;position:fixed;left:12px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:999px;border:0;background:rgba(255,255,255,0.2);color:#fff;font-size:20px;cursor:pointer;">‹</button>
+                            <button id="org-lb-next" type="button" style="display:none;position:fixed;right:12px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:999px;border:0;background:rgba(255,255,255,0.2);color:#fff;font-size:20px;cursor:pointer;">›</button>
+                        </div>
+                    `;
+                    document.body.appendChild(overlay);
+
+                    const imgEl = overlay.querySelector('#org-lb-img');
+                    const titleEl = overlay.querySelector('#org-lb-title');
+                    const zValEl = overlay.querySelector('#org-lb-zval');
+                    const prevBtn = overlay.querySelector('#org-lb-prev');
+                    const nextBtn = overlay.querySelector('#org-lb-next');
+
+                    function render() {
+                        const safe = ((idx % imgs.length) + imgs.length) % imgs.length;
+                        idx = safe;
+                        imgEl.src = imgs[safe];
+                        imgEl.style.transform = 'scale(' + scale + ')';
+                        zValEl.textContent = Math.round(scale * 100) + '%';
+                        titleEl.textContent = (titleText || '') + (imgs.length > 1 ? ' (' + (safe + 1) + '/' + imgs.length + ')' : '');
+                        prevBtn.style.display = imgs.length > 1 ? 'block' : 'none';
+                        nextBtn.style.display = imgs.length > 1 ? 'block' : 'none';
+                    }
+
+                    overlay.querySelector('#org-lb-close').onclick = function () { overlay.remove(); };
+                    overlay.querySelector('#org-lb-stage').onclick = function (ev) {
+                        if (ev.target === this) overlay.remove();
+                    };
+                    overlay.querySelector('#org-lb-zin').onclick = function () {
+                        scale = Math.min(4, +(scale + 0.5).toFixed(2));
+                        render();
+                    };
+                    overlay.querySelector('#org-lb-zout').onclick = function () {
+                        scale = Math.max(1, +(scale - 0.5).toFixed(2));
+                        render();
+                    };
+                    imgEl.ondblclick = function () {
+                        scale = scale > 1 ? 1 : 2;
+                        render();
+                    };
+                    prevBtn.onclick = function (ev) {
+                        ev.stopPropagation();
+                        scale = 1;
+                        idx--;
+                        render();
+                    };
+                    nextBtn.onclick = function (ev) {
+                        ev.stopPropagation();
+                        scale = 1;
+                        idx++;
+                        render();
+                    };
+
+                    render();
+                };
+            }
 
         } catch (err) {
             console.warn('[loadOrgPosts] Virhe:', err);
