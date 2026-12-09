@@ -586,12 +586,51 @@ const LkiFeed = (() => {
       const resolveBizPromise = activeBusiness
         ? (async () => {
             try {
-              const compUrl = `https://duxluwyqxvbmkkjzuzkz.supabase.co/rest/v1/companies?or=(id.eq.${encodeURIComponent(cleanBizNum)},id.eq.${encodeURIComponent('company-' + cleanBizNum)})&select=id,name,nimi&apikey=${SB_KEY}`;
-              const compRes = await fetch(compUrl);
-              const compRows = compRes.ok ? await compRes.json() : [];
-              const bizName = (compRows[0] && (compRows[0].nimi || compRows[0].name)) || '';
+              const urlQ = new URLSearchParams(window.location.search);
+              let bizName = (urlQ.get('company_name') || '').trim();
+
+              if (!bizName) {
+                const compUrl = `https://duxluwyqxvbmkkjzuzkz.supabase.co/rest/v1/companies?or=(id.eq.${encodeURIComponent(cleanBizNum)},id.eq.${encodeURIComponent('company-' + cleanBizNum)})&select=id,name,nimi&apikey=${SB_KEY}`;
+                const compRes = await fetch(compUrl);
+                const compRows = compRes.ok ? await compRes.json() : [];
+                bizName = ((compRows[0] && (compRows[0].nimi || compRows[0].name)) || '').trim();
+              }
+
+              const findInList = (arr) => {
+                if (!Array.isArray(arr)) return '';
+                const hit = arr.find(c => {
+                  const cid = String((c && c.id) || '').replace(/^company-/, '');
+                  return cid === cleanBizNum || String((c && c.id) || '') === String(activeBusiness);
+                });
+                return hit ? String(hit.nimi || hit.name || '').trim() : '';
+              };
+
+              if (!bizName && Array.isArray(window.allCompanies)) {
+                bizName = findInList(window.allCompanies);
+              }
+              if (!bizName) {
+                try {
+                  const localRes = await fetch('companies_data.json');
+                  if (localRes.ok) {
+                    const localJson = await localRes.json();
+                    const listArr = Array.isArray(localJson) ? localJson : (localJson.companies || localJson.results || []);
+                    bizName = findInList(listArr);
+                  }
+                } catch (_) {}
+              }
+              if (!bizName) {
+                try {
+                  const phpRes = await fetch('https://www.mediazoo.fi/laukaainfo-web/get_companies.php');
+                  if (phpRes.ok) {
+                    const phpJson = await phpRes.json();
+                    const listArr = Array.isArray(phpJson) ? phpJson : (phpJson.companies || phpJson.results || []);
+                    bizName = findInList(listArr);
+                  }
+                } catch (_) {}
+              }
+
               if (bizName) {
-                const plUrl = `https://duxluwyqxvbmkkjzuzkz.supabase.co/rest/v1/places?name=ilike.${encodeURIComponent(bizName.trim())}&select=id&apikey=${SB_KEY}`;
+                const plUrl = `https://duxluwyqxvbmkkjzuzkz.supabase.co/rest/v1/places?name=ilike.${encodeURIComponent(bizName)}&select=id&apikey=${SB_KEY}`;
                 const plRes = await fetch(plUrl);
                 const plRows = plRes.ok ? await plRes.json() : [];
                 if (Array.isArray(plRows)) {
