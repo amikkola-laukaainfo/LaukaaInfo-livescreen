@@ -2110,12 +2110,32 @@
         }
 
         try {
-            // Haetaan enintään 10 viimeisintä julkista julkaisua
+            const cleanOrgId = String(orgId).replace(/^company-/, '');
+            const idSet = new Set([String(orgId), cleanOrgId, `company-${cleanOrgId}`].filter(Boolean));
+            if (orgName && String(orgName).trim()) {
+                try {
+                    const { data: matchedPlaces } = await sb
+                        .from('places')
+                        .select('id')
+                        .ilike('name', String(orgName).trim())
+                        .limit(10);
+                    if (Array.isArray(matchedPlaces)) {
+                        matchedPlaces.forEach(pl => {
+                            if (pl && pl.id) idSet.add(String(pl.id));
+                        });
+                    }
+                } catch (_) {}
+            }
+            const candidateIds = Array.from(idSet);
+            const inList = candidateIds.join(',');
+
+            // Haetaan enintään 10 viimeisintä julkista julkaisua (organization_id, target_id tai place_id)
             const { data: posts, error } = await sb
                 .from('posts')
                 .select(`
                     id,
                     title,
+                    description,
                     content,
                     type,
                     visibility,
@@ -2124,14 +2144,16 @@
                     expires_at,
                     event_start_at,
                     image_url,
+                    studio_meta,
                     content_contexts (
                         place_id,
                         tag_id,
                         relation
                     )
                 `)
-                .eq('organization_id', orgId)
+                .or(`organization_id.eq.${cleanOrgId},target_id.in.(${inList}),place_id.in.(${inList})`)
                 .neq('status', 'deleted')
+                .neq('status', 'archived')
                 .neq('status', 'cleanup_pending')
                 .order('created_at', { ascending: false })
                 .limit(10);
@@ -2189,7 +2211,15 @@
 
                 const emoji = typeEmoji[p.type] || '📌';
                 const title = p.title || '';
-                const excerpt = p.content ? p.content.replace(/<[^>]+>/g, '').substring(0, 120) : '';
+                const rawText = p.description || p.content || '';
+                const excerpt = rawText ? rawText.replace(/<[^>]+>/g, '').substring(0, 140) : '';
+                const metaImgs = Array.isArray(p.studio_meta && p.studio_meta.images) ? p.studio_meta.images : [];
+                const postImgs = [...new Set([p.image_url, ...metaImgs].filter(Boolean))];
+                const sliderHtml = postImgs.length > 0
+                    ? `<div style="display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0.5rem 0;padding-bottom:4px;">
+                        ${postImgs.map(u => `<img src="${u}" alt="${title}" loading="lazy" style="height:150px;width:${postImgs.length > 1 ? '220px' : '100%'};max-width:100%;object-fit:cover;border-radius:10px;flex-shrink:0;scroll-snap-align:start;border:1px solid #e2e8f0;" />`).join('')}
+                       </div>`
+                    : '';
                 const dateStr = p.event_start_at
                     ? new Date(p.event_start_at).toLocaleDateString('fi-FI', { day: 'numeric', month: 'long' })
                     : new Date(p.created_at).toLocaleDateString('fi-FI', { day: 'numeric', month: 'short' });
@@ -2225,7 +2255,8 @@
                         </div>
                         <div style="font-weight:700;color:#1e293b;font-size:1rem;margin-bottom:0.3rem;
                                     font-family:'Outfit','Inter',sans-serif;">${title}</div>
-                        ${excerpt ? `<div style="font-size:0.85rem;color:#475569;line-height:1.4;">${excerpt}${p.content && p.content.length > 120 ? '…' : ''}</div>` : ''}
+                        ${sliderHtml}
+                        ${excerpt ? `<div style="font-size:0.85rem;color:#475569;line-height:1.4;">${excerpt}${rawText.length > 140 ? '…' : ''}</div>` : ''}
                         ${placeTags}
                         ${themeTags ? `<div style="margin-top:0.4rem;">${themeTags}</div>` : ''}
                     </a>`;
