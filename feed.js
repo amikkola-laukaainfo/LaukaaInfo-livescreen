@@ -259,13 +259,21 @@ const LkiFeed = (() => {
     });
   }
 
-  function renderList(list, items, activeFilter, activeBusiness) {
+  function renderList(list, items, activeFilter, activeBusiness, resolvedBusinessIds) {
     if (!list) return;
     let filtered = items;
     
-    // Filter by business ID if provided
+    // Filter by business ID / resolved place UUIDs if provided
     if (activeBusiness) {
-      filtered = filtered.filter(i => i.business_id == activeBusiness || i.business_rowid == activeBusiness);
+      filtered = filtered.filter(i => {
+        const candidates = [i.business_id, i.business_rowid, i.organization_id, i.target_id, i.place_id]
+          .filter(v => v != null && v !== '')
+          .map(v => String(v));
+        if (resolvedBusinessIds && resolvedBusinessIds.size > 0) {
+          return candidates.some(c => resolvedBusinessIds.has(c));
+        }
+        return i.business_id == activeBusiness || i.business_rowid == activeBusiness;
+      });
     }
     
     // Filter by type
@@ -418,6 +426,106 @@ const LkiFeed = (() => {
     }
 
     let isInitialLoad = true;
+    const cleanBizNum = activeBusiness ? String(activeBusiness).replace(/^company-/, '') : '';
+    const resolvedBusinessIds = activeBusiness
+      ? new Set([String(activeBusiness), cleanBizNum, `company-${cleanBizNum}`].filter(Boolean))
+      : null;
+
+    function openFeedPostModal(item) {
+      if (!item) return;
+      stopAllVideos();
+
+      const metaImgs = Array.isArray(item.studio_meta && item.studio_meta.images) ? item.studio_meta.images : [];
+      const itemImgs = Array.isArray(item.images) ? item.images : [];
+      const allImgs = [...new Set([item.image, item.image_url, ...metaImgs, ...itemImgs].filter(Boolean))];
+      let imgIdx = 0;
+      let zoomScale = 1;
+
+      const existing = document.getElementById('lki-feed-post-modal');
+      if (existing) existing.remove();
+
+      const modal = document.createElement('div');
+      modal.id = 'lki-feed-post-modal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,0.88);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;';
+
+      const fullText = linkify(escapeHtml(item.content || item.description || ''));
+      const pdfUrl = item.studio_meta && item.studio_meta.pdf_url ? item.studio_meta.pdf_url : '';
+      const extUrl = item.studio_meta && item.studio_meta.external_url ? item.studio_meta.external_url : (item.link || '');
+      const dateStr = formatDate(item.publish_at || item.created_at);
+
+      modal.innerHTML = `
+        <div style="background:#fff;color:#0f172a;width:100%;max-width:760px;max-height:92vh;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 50px rgba(0,0,0,0.4);">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #e2e8f0;gap:12px;">
+            <div style="min-width:0;">
+              <div style="font-size:11px;font-weight:700;color:#059669;text-transform:uppercase;">${escapeHtml(TYPE_LABELS[item.type] || item.type || 'Julkaisu')}${dateStr ? ' · ' + escapeHtml(dateStr) : ''}</div>
+              <h3 style="margin:2px 0 0;font-size:18px;font-weight:800;line-height:1.25;">${escapeHtml(item.title || '')}</h3>
+            </div>
+            <button id="lki-fpm-close" type="button" style="flex-shrink:0;width:34px;height:34px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:16px;font-weight:700;cursor:pointer;">✕</button>
+          </div>
+          <div style="overflow-y:auto;padding:16px 18px;">
+            <div id="lki-fpm-media" style="display:${allImgs.length > 0 ? 'block' : 'none'};margin-bottom:14px;">
+              <div id="lki-fpm-stage" style="position:relative;border-radius:12px;overflow:auto;background:#0f172a;max-height:58vh;display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom pan-x pan-y;">
+                <img id="lki-fpm-img" src="" alt="" style="max-width:100%;max-height:56vh;object-fit:contain;transform-origin:center center;transition:transform 0.15s ease;touch-action:pinch-zoom;" />
+                <button id="lki-fpm-prev" type="button" style="display:none;position:absolute;left:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:999px;border:0;background:rgba(15,23,42,0.75);color:#fff;font-size:20px;cursor:pointer;">‹</button>
+                <button id="lki-fpm-next" type="button" style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:999px;border:0;background:rgba(15,23,42,0.75);color:#fff;font-size:20px;cursor:pointer;">›</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;">
+                <span id="lki-fpm-counter" style="font-size:12px;font-weight:600;color:#475569;"></span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button id="lki-fpm-zout" type="button" style="padding:4px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;cursor:pointer;">−</button>
+                  <span id="lki-fpm-zval" style="font-size:12px;font-family:monospace;min-width:42px;text-align:center;">100%</span>
+                  <button id="lki-fpm-zin" type="button" style="padding:4px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;cursor:pointer;">+</button>
+                </div>
+              </div>
+            </div>
+            ${fullText ? `<div style="font-size:15px;line-height:1.6;color:#1e293b;white-space:pre-line;">${fullText}</div>` : ''}
+            ${(pdfUrl || extUrl) ? `
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+                ${pdfUrl ? `<a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#0f766e;color:#fff;font-size:13px;font-weight:700;text-decoration:none;">📄 Avaa PDF</a>` : ''}
+                ${extUrl ? `<a href="${escapeHtml(extUrl)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#e2e8f0;color:#0f172a;font-size:13px;font-weight:700;text-decoration:none;">🔗 Avaa linkki</a>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+      document.body.classList.add('lki-no-scroll');
+
+      function closeModal() {
+        modal.remove();
+        document.body.classList.remove('lki-no-scroll');
+      }
+
+      modal.querySelector('#lki-fpm-close').onclick = closeModal;
+      modal.onclick = (ev) => { if (ev.target === modal) closeModal(); };
+
+      if (allImgs.length > 0) {
+        const imgEl = modal.querySelector('#lki-fpm-img');
+        const counterEl = modal.querySelector('#lki-fpm-counter');
+        const zValEl = modal.querySelector('#lki-fpm-zval');
+        const prevBtn = modal.querySelector('#lki-fpm-prev');
+        const nextBtn = modal.querySelector('#lki-fpm-next');
+
+        function renderImg() {
+          const safe = ((imgIdx % allImgs.length) + allImgs.length) % allImgs.length;
+          imgIdx = safe;
+          imgEl.src = allImgs[safe];
+          imgEl.style.transform = `scale(${zoomScale})`;
+          zValEl.textContent = `${Math.round(zoomScale * 100)}%`;
+          counterEl.textContent = allImgs.length > 1 ? `Kuva ${safe + 1} / ${allImgs.length}` : 'Klikkaa kuvaa kahdesti tai zoomaa sormilla';
+          prevBtn.style.display = allImgs.length > 1 ? 'block' : 'none';
+          nextBtn.style.display = allImgs.length > 1 ? 'block' : 'none';
+        }
+
+        modal.querySelector('#lki-fpm-zin').onclick = () => { zoomScale = Math.min(4, +(zoomScale + 0.5).toFixed(2)); renderImg(); };
+        modal.querySelector('#lki-fpm-zout').onclick = () => { zoomScale = Math.max(1, +(zoomScale - 0.5).toFixed(2)); renderImg(); };
+        imgEl.ondblclick = () => { zoomScale = zoomScale > 1 ? 1 : 2; renderImg(); };
+        prevBtn.onclick = (ev) => { ev.stopPropagation(); zoomScale = 1; imgIdx--; renderImg(); };
+        nextBtn.onclick = (ev) => { ev.stopPropagation(); zoomScale = 1; imgIdx++; renderImg(); };
+        renderImg();
+      }
+    }
 
     function loadFeed(forceRefresh = false) {
       if (forceRefresh) {
@@ -442,7 +550,7 @@ const LkiFeed = (() => {
         })
         .then(posts => {
           return (posts || [])
-            .filter(item => item.visibility !== 'code_protected')
+            .filter(item => item.visibility !== 'code_protected' && item.status !== 'archived' && item.status !== 'deleted' && item.status !== 'cleanup_pending')
             .map(item => ({
               ...item,
               image: item.image || item.image_url,
@@ -475,7 +583,28 @@ const LkiFeed = (() => {
           return null;
         });
 
-      Promise.all([fetchPromise, pikkuPromise, minDelay])
+      const resolveBizPromise = activeBusiness
+        ? (async () => {
+            try {
+              const compUrl = `https://duxluwyqxvbmkkjzuzkz.supabase.co/rest/v1/companies?or=(id.eq.${encodeURIComponent(cleanBizNum)},id.eq.${encodeURIComponent('company-' + cleanBizNum)})&select=id,name,nimi&apikey=${SB_KEY}`;
+              const compRes = await fetch(compUrl);
+              const compRows = compRes.ok ? await compRes.json() : [];
+              const bizName = (compRows[0] && (compRows[0].nimi || compRows[0].name)) || '';
+              if (bizName) {
+                const plUrl = `https://duxluwyqxvbmkkjzuzkz.supabase.co/rest/v1/places?name=ilike.${encodeURIComponent(bizName.trim())}&select=id&apikey=${SB_KEY}`;
+                const plRes = await fetch(plUrl);
+                const plRows = plRes.ok ? await plRes.json() : [];
+                if (Array.isArray(plRows)) {
+                  plRows.forEach(pl => {
+                    if (pl && pl.id) resolvedBusinessIds.add(String(pl.id));
+                  });
+                }
+              }
+            } catch (_) {}
+          })()
+        : Promise.resolve();
+
+      Promise.all([fetchPromise, pikkuPromise, resolveBizPromise, minDelay])
         .then(([res, pikkuRes]) => {
           let data = Array.isArray(res) ? res : (res.data || []);
           
@@ -514,7 +643,7 @@ const LkiFeed = (() => {
           currentItems = data;
           
           if (isInitialLoad) {
-            renderList(list, currentItems, activeFilter, activeBusiness);
+            renderList(list, currentItems, activeFilter, activeBusiness, resolvedBusinessIds);
             buildFilters();
             isInitialLoad = false;
             
@@ -548,7 +677,7 @@ const LkiFeed = (() => {
               }, 300);
             }
           } else if (forceRefresh) {
-            renderList(list, currentItems, activeFilter, activeBusiness);
+            renderList(list, currentItems, activeFilter, activeBusiness, resolvedBusinessIds);
             newAlert.classList.add('hidden');
           }
         })
@@ -630,11 +759,15 @@ const LkiFeed = (() => {
         const hasRichMedia = item && ((item.images && item.images.length > 0) || (item.videos && item.videos.length > 0) || item.video_id || item.youtube_url);
 
         if (isBusiness || hasRichMedia) {
-            // Annetaan tapahtuman jatkaa alempaan card-käsittelijään, joka avaa Media Modalin
+            // Annetaan tapahtuman jatkaa alempaan card-käsittelijään, joka avaa Modalin
         } else {
             e.preventDefault();
             e.stopPropagation();
-            openLightbox(img.src, img.alt);
+            if (item) {
+              openFeedPostModal(item);
+            } else {
+              openLightbox(img.src, img.alt);
+            }
             return;
         }
       }
@@ -648,8 +781,7 @@ const LkiFeed = (() => {
         
         if (item && window.LkiModal) {
             const isBusiness = item.business_id || item.type === 'business' || item.type === 'community';
-            // Only open modal if it's a "premium" or business item
-            if (isBusiness || (item.images && item.images.length > 0) || (item.videos && item.videos.length > 0) || item.video_id || item.youtube_url) {
+            if (isBusiness) {
                 LkiModal.open({
                    ...item,
                    nimi: item.title,
@@ -657,8 +789,13 @@ const LkiFeed = (() => {
                    puhelin: item.contact_phone || item.contact_whatsapp,
                    package: item.package || (item.is_promoted ? 'pro' : 'perus')
                 });
-                return; // Stop here if we opened the modal
+                return;
             }
+        }
+
+        if (item && !card.classList.contains('lki-card--video')) {
+          openFeedPostModal(item);
+          return;
         }
 
         const isNowExpanded = card.classList.toggle('is-expanded');
@@ -713,7 +850,7 @@ const LkiFeed = (() => {
 
     refreshBtn.addEventListener('click', () => loadFeed(true));
     newAlert.addEventListener('click', () => {
-      renderList(list, currentItems, activeFilter, activeBusiness);
+      renderList(list, currentItems, activeFilter, activeBusiness, resolvedBusinessIds);
       newAlert.classList.add('hidden');
       window.scrollTo({ top: root.offsetTop - 20, behavior: 'smooth' });
     });
