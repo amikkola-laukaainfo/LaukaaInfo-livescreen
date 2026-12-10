@@ -521,6 +521,264 @@
             transform: translateY(-2px);
         }
 
+        /* ── Delivery Grid (Reitti käyttöösi monella tavalla) ── */
+        .delivery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1.1rem;
+        }
+
+        .delivery-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--primary);
+            border-radius: 14px;
+            padding: 1.35rem 1.25rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .delivery-card h3 {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 0.45rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .delivery-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        /* ── Implementation Models (2-column) ── */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.35rem;
+            margin-top: 1.5rem;
+        }
+
+        .model-card {
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
+            border-radius: 18px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .model-card.highlight {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            border-color: #a7f3d0;
+        }
+
+        .model-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            align-self: flex-start;
+            background: var(--accent-bg);
+            color: var(--primary-dark);
+            border: 1px solid #a7f3d0;
+            padding: 0.28rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .model-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .model-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .model-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-top: 0.25rem;
+        }
+
+        .model-list li {
+            font-size: 0.87rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            line-height: 1.45;
+        }
+
+        .model-list li .check {
+            color: var(--primary-light);
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        /* ── Pricing Section ── */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .pricing-card {
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
+            border-radius: 18px;
+            padding: 1.75rem 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent);
+        }
+
+        .pricing-card.popular {
+            border-color: var(--primary-light);
+            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+            box-shadow: var(--shadow-md);
+        }
+
+        .pricing-tier {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+        }
+
+        .pricing-sub {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 0.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .pricing-price {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.35rem;
+            font-weight: 900;
+            color: var(--text-main);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-limit {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--accent-bg);
+            display: inline-block;
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            margin: 0.35rem auto 0.9rem auto;
+        }
+
+        .pricing-desc {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .field-banner {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-left: 5px solid var(--primary);
+            border-radius: 16px;
+            padding: 1.5rem 1.75rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .field-banner-info h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.35rem;
+        }
+
+        .field-banner-info p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            max-width: 640px;
+            line-height: 1.55;
+        }
+
+        .field-price-tag {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+            background: var(--accent-bg);
+            border: 1px solid #a7f3d0;
+            padding: 0.55rem 1.1rem;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .pricing-note-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 0.75rem;
+        }
+
+        .pdf-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--primary-dark);
+            font-weight: 700;
+            text-decoration: none;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 0.45rem 0.9rem;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .pdf-link:hover {
+            border-color: var(--primary);
+            background: var(--accent-bg);
+        }
+
         /* ── Footer ── */
         .page-footer {
             margin-top: 4rem;
@@ -598,7 +856,7 @@
             <p>
                 Wonderin yhdistää kartat, GPS-paikannuksen, äänisisällöt, videot, tarinat ja paikkasidonnaisen tiedon yhdeksi elämykselliseksi reittipalveluksi.
                 <br><br>
-                Wonderin on käytettävissä sekä Android-sovelluksena että verkkopalveluna. Reitille voi siirtyä helposti esimerkiksi QR-koodilla, jolloin asiakas pääsee tutustumaan reitin sisältöön ilman monimutkaista käyttöönottoa.
+                Voit toteuttaa reitin <strong>kätevästi etänä omilla tarinoillasi, kuvillasi tai pelkällä idealla</strong>, hyödyntää paikallista matkaopasta ja myytäviä pääsykoodeja tai tilata meidät paikan päälle tekemään koko tuotannon. Reitille pääsee helposti esimerkiksi QR-koodilla suoraan selaimessa tai Wonderin Android-sovelluksella.
             </p>
             <div class="hero-actions">
                 <a href="/wonderin/web/" class="btn btn-white" target="_blank">
@@ -675,7 +933,37 @@
             </div>
         </section>
 
-        <!-- Section 2: Audience Target Groups -->
+        <!-- Section 2: Delivery & Visibility -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-tag">Jakelu ja näkyvyys</span>
+                <h2 class="section-title">Reitti käyttöösi monella tavalla</h2>
+            </div>
+
+            <div class="delivery-grid">
+                <div class="delivery-card">
+                    <h3><span class="iconify" data-icon="material-symbols:web"></span> Oma verkkosivu</h3>
+                    <p>Reitin perustietosivun voi upottaa suoraan osaksi omaa verkkosivustoasi tai matkailupalvelua.</p>
+                </div>
+
+                <div class="delivery-card">
+                    <h3><span class="iconify" data-icon="material-symbols:map-outline"></span> Toimiva reittikartta</h3>
+                    <p>Kartta ja reitin toiminnallisuudet toimivat selaimessa web-sovelluksena tai Wonderin Android-sovelluksella.</p>
+                </div>
+
+                <div class="delivery-card">
+                    <h3><span class="iconify" data-icon="material-symbols:qr-code-2"></span> QR-koodit mukaan</h3>
+                    <p>QR-koodit voidaan lisätä esitteisiin, opastauluihin ja kohteisiin. Reitin käyttöön pääsee myös suoraan paikan päältä.</p>
+                </div>
+
+                <div class="delivery-card">
+                    <h3><span class="iconify" data-icon="material-symbols:lock-open-outline"></span> Sinä päätät näkyvyydestä</h3>
+                    <p>Reitti voidaan julkaista avoimena, piilottaa tai suojata pääsykoodilla maksullista käyttöä ja ryhmämyyntiä varten.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Audience Target Groups -->
         <section class="section">
             <div class="section-header">
                 <span class="section-tag">Käyttökohteet</span>
@@ -709,26 +997,109 @@
             </div>
         </section>
 
-        <!-- Section 3: Creator Model -->
+        <!-- Section 4: Implementation Models -->
         <section class="section">
             <div class="section-header">
-                <span class="section-tag">Toimintamalli</span>
-                <h2 class="section-title">Sisällöntuottaja tuo reitille tarinan</h2>
+                <span class="section-tag">Toimintamallit</span>
+                <h2 class="section-title">Kaksi helppoa tapaa toteuttaa oma reitti</h2>
             </div>
 
-            <div class="creator-box">
-                <p>
-                    Wonderinin toimintamallissa <strong>tekninen alusta ja reitin sisältö voidaan erottaa toisistaan</strong>.
-                </p>
-                <p>
-                    Sisällöntuottaja voi suunnitella reitin, valmistella tarinat, äänitteet, videot, kuvat ja muut kohdekohtaiset sisällöt sekä huolehtia asiakkaan kanssa sovittavasta kokonaisuudesta.
-                </p>
-                <p>
-                    Reitin tilaaja voi olla esimerkiksi matkailuyritys, museo, oppilaitos tai muu organisaatio. Sisällöntuottaja sopii asiakkaan kanssa reitin toteutuksesta ja mahdollisesta kertamyynnistä tai lippupaketista.
-                </p>
-                <p style="font-weight: 700; color: #064e3b; margin-top: 1rem;">
-                    Wonderin tarjoaa teknisen toteutuksen, reittien jakelun ja digitaalisen käyttökokemuksen.
-                </p>
+            <div class="models-grid">
+                <div class="model-card highlight">
+                    <span class="model-badge">
+                        <span class="iconify" data-icon="material-symbols:cloud-done-outline"></span>
+                        Etänä tai paikan päällä
+                    </span>
+                    <h3>Omilla tarinoilla ja ideoilla – sinun ei tarvitse osata tekniikkaa</h3>
+                    <p>
+                        Sinä tunnet reitin – me teemme siitä elämyksen! Reitin voi toteuttaa <strong>kokonaan etänä</strong> ilman paikan päällä käyntiä.
+                    </p>
+                    <ul class="model-list">
+                        <li><span class="check">✓</span> Toimita meille reittikartta, GPX-tiedosto, esite, omat tarinat tai pelkkä idea.</li>
+                        <li><span class="check">✓</span> Muutamme aineistosi digitaaliseksi reitiksi kuvineen, tarinoineen ja ääniohjauksineen.</li>
+                        <li><span class="check">✓</span> Halutessasi voimme tulla myös paikan päälle kuvaamaan, havainnoimaan ja haastattelemaan (Wonderin Field).</li>
+                    </ul>
+                </div>
+
+                <div class="model-card">
+                    <span class="model-badge">
+                        <span class="iconify" data-icon="material-symbols:confirmation-number-outline"></span>
+                        Matkaopas + Koodierät
+                    </span>
+                    <h3>Reititys matkaoppaan toimesta &amp; myytävät sisäänpääsykoodit</h3>
+                    <p>
+                        Tekninen alusta ja sisältötyö voidaan erottaa toisistaan: matkaopas tai paikallinen asiantuntija suunnittelee reitin, ja <strong>tekniikka tulee Wonderinin kautta</strong>.
+                    </p>
+                    <ul class="model-list">
+                        <li><span class="check">✓</span> Matkaopas tai sisällöntuottaja tuottaa reitin kohteet, tarinat, äänet ja paikallistuntemuksen.</li>
+                        <li><span class="check">✓</span> Reitti suojataan pääsykoodilla, ja asiakas tai opas hankkii <strong>erän myytäviä sisäänpääsykoodeja</strong>.</li>
+                        <li><span class="check">✓</span> Koodeja voi myydä eteenpäin matkailijoille, ryhmille tai tapahtumakävijöille esimerkiksi lippupakettina.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Pricing -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-tag">Esimerkkihinnasto</span>
+                <h2 class="section-title">Valitse sopiva toteutus</h2>
+            </div>
+
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div>
+                        <div class="pricing-tier">Mini</div>
+                        <div class="pricing-sub">Kartta digitaaliseksi</div>
+                        <div class="pricing-price">189 €</div>
+                        <div class="pricing-limit">Enintään 5 kohdetta</div>
+                    </div>
+                    <p class="pricing-desc">Kevyt aloituspaketti olemassa olevan reittikartan tai GPX-jäljen siirtämiseksi Wonderiniin etänä.</p>
+                </div>
+
+                <div class="pricing-card popular">
+                    <div>
+                        <div class="pricing-tier">Story</div>
+                        <div class="pricing-sub">Reitti tarinaksi</div>
+                        <div class="pricing-price">490 €</div>
+                        <div class="pricing-limit">Enintään 8 kohdetta</div>
+                    </div>
+                    <p class="pricing-desc">Tarinallinen kokonaisuus, jossa asiakkaan omat tarinat, kuvat ja kohdetiedot kootaan elämykseksi.</p>
+                </div>
+
+                <div class="pricing-card">
+                    <div>
+                        <div class="pricing-tier">Audio</div>
+                        <div class="pricing-sub">Reitti kuunneltavaksi</div>
+                        <div class="pricing-price">740 €</div>
+                        <div class="pricing-limit">Enintään 10 kohdetta</div>
+                    </div>
+                    <p class="pricing-desc">Kuunneltava opastuskokemus ääniohjauksilla ja puhutuilla sisällöillä maastossa tai kaupungissa.</p>
+                </div>
+            </div>
+
+            <div class="field-banner">
+                <div class="field-banner-info">
+                    <h3>WONDERIN FIELD – Paikan päällä toteutettava kokonaisuus</h3>
+                    <p>Laajempi tuotanto, johon voidaan sisällyttää omia valokuvia, videoita, paikallisia havaintoja, haastatteluja ja aitoja äänitallenteita. Matkakulut lisätään erikseen.</p>
+                </div>
+                <div class="field-price-tag">alkaen 1 240 €</div>
+            </div>
+
+            <div class="field-banner" style="border-left-color: #059669; background: #f8fafc;">
+                <div class="field-banner-info">
+                    <h3>Myytävät sisäänpääsykoodit &amp; matkaopasyhteistyö</h3>
+                    <p>Kun reititys tehdään matkaoppaan tai oman sisällöntuottajan toimesta ja Wonderin toimii teknisenä alustana, voitte hankkia käyttöönne erän myytäviä sisäänpääsykoodeja. Kysy tarjous eräkoon ja reitin mukaan!</p>
+                </div>
+                <div class="field-price-tag" style="background: #ffffff;">Tarjouksen mukaan</div>
+            </div>
+
+            <div class="pricing-note-row">
+                <span>Hinnat sisältävät arvonlisäveron (ALV 25,5 %). Rajatut aloitustoteutukset – toteutettavissa etänä kaikkialta Suomesta.</span>
+                <a href="https://duxluwyqxvbmkkjzuzkz.supabase.co/storage/v1/object/public/publication-files/offers/offer_ehssqz2/30a10fb5-1dd2-4f9a-9d9f-23de9cbd973a.pdf" target="_blank" rel="noopener noreferrer" class="pdf-link">
+                    <span class="iconify" data-icon="material-symbols:picture-as-pdf-outline"></span>
+                    <span>Lataa esimerkkihinnasto (PDF)</span>
+                </a>
             </div>
         </section>
 
@@ -751,16 +1122,16 @@
                 <div class="step-item">
                     <div class="step-number">2</div>
                     <div class="step-content">
-                        <h4>Tuotetaan sisältö</h4>
-                        <p>Sisällöntuottaja valmistaa tarinat, äänet, videot, tekstit ja muut materiaalit kohteisiin.</p>
+                        <h4>Tuotetaan sisältö (etänä tai paikan päällä)</h4>
+                        <p>Voit lähettää omat tarinat, kartan, GPX-jäljen tai pelkän idean etänä – tai tilata matkaoppaan tai Mediazoon toteuttamaan sisällöt puolestasi.</p>
                     </div>
                 </div>
 
                 <div class="step-item">
                     <div class="step-number">3</div>
                     <div class="step-content">
-                        <h4>Julkaistaan reitti</h4>
-                        <p>Reitti avataan Wonderin-palveluun ja sille voidaan luoda oma QR-koodi ja opastelinkki.</p>
+                        <h4>Julkaistaan reitti &amp; koodit</h4>
+                        <p>Reitti avataan Wonderin-palveluun avoimena, upotettuna omalle sivulle tai suojattuna myytävillä sisäänpääsykoodeilla ja QR-opasteilla.</p>
                     </div>
                 </div>
 
@@ -817,9 +1188,13 @@
                         <span class="iconify" data-icon="material-symbols:rate-review-outline"></span>
                         <span>Jätä palautetta</span>
                     </a>
-                    <a href="mailto:info@laukaainfo.fi?subject=Wonderin%20yhteisty%C3%B6" class="btn btn-translucent">
+                    <a href="mailto:info@mediazoo.fi?subject=Wonderin%20reittikysely" class="btn btn-translucent">
                         <span class="iconify" data-icon="material-symbols:mail"></span>
-                        <span>Ota yhteyttä</span>
+                        <span>Ota yhteyttä (info@mediazoo.fi)</span>
+                    </a>
+                    <a href="tel:+358414655290" class="btn btn-translucent">
+                        <span class="iconify" data-icon="material-symbols:call"></span>
+                        <span>041 465 5290</span>
                     </a>
                 </div>
             </div>
