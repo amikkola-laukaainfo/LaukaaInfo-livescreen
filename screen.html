@@ -1000,25 +1000,52 @@
                 const dur = getSlideDurationSec(s);
 
                 if (s.kind === 'youtube_video' && s.videoId) {
-                    const muteFlag = s.sound ? 0 : 1;
-                    const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(s.videoId)}?autoplay=1&mute=${muteFlag}&controls=0&playsinline=1&rel=0`;
+                    const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(s.videoId)}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&enablejsapi=1`;
                     stageEl.innerHTML = `
                         <article class="slide-card video-mode">
                             <div class="video-stage">
-                                <iframe src="${embedSrc}" title="${escapeHtml(s.title)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+                                <iframe id="ytPlayerFrame" src="${embedSrc}" title="${escapeHtml(s.title)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
                                 <div class="video-overlay-bar">
                                     <div>
                                         <span class="slide-badge badge-route" style="margin-bottom:0.35rem;">${escapeHtml(s.badge)} • ${dur} s</span>
                                         <div class="video-overlay-title">${escapeHtml(s.title)}</div>
                                     </div>
-                                    <div class="qr-box">
-                                        <div class="qr-canvas">${renderQrSvg(s.qrUrl)}</div>
-                                        <div class="qr-label">${escapeHtml(s.qrText)}</div>
+                                    <div style="display:flex;align-items:center;gap:0.75rem;pointer-events:auto;">
+                                        ${s.sound ? `<button type="button" id="ytUnmuteBtn" class="ctrl-btn" style="background:rgba(16,185,129,0.28);border-color:#10b981;">🔊 Aktivoi ääni</button>` : ''}
+                                        <div class="qr-box" style="pointer-events:none;">
+                                            <div class="qr-canvas">${renderQrSvg(s.qrUrl)}</div>
+                                            <div class="qr-label">${escapeHtml(s.qrText)}</div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </article>
                     `;
+                    if (s.sound) {
+                        const tryUnmute = () => {
+                            const frame = document.getElementById('ytPlayerFrame');
+                            if (!frame || !frame.contentWindow) return;
+                            try {
+                                frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*');
+                                frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [100] }), '*');
+                                frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+                            } catch (_) {}
+                        };
+                        const frameEl = document.getElementById('ytPlayerFrame');
+                        if (frameEl) {
+                            frameEl.addEventListener('load', () => {
+                                setTimeout(tryUnmute, 500);
+                                setTimeout(tryUnmute, 1200);
+                            });
+                        }
+                        const unmuteBtn = document.getElementById('ytUnmuteBtn');
+                        if (unmuteBtn) {
+                            unmuteBtn.addEventListener('click', () => {
+                                tryUnmute();
+                                unmuteBtn.style.display = 'none';
+                            });
+                        }
+                    }
                 } else {
                     const hasImg = Boolean(s.image);
                     stageEl.innerHTML = `
