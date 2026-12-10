@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaukaaInfo Screen – Paikallinen infonäyttö</title>
+    <meta name="description" content="Paikkatietoon perustuva selainpohjainen infonäyttö Laukaan ja lähialueiden yrityksille, tarjouksille, tapahtumille ja Wonderin-reiteille.">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg-deep: #07111a;
+            --bg-surface: #0e1c2b;
+            --bg-card: rgba(15, 29, 44, 0.88);
+            --accent: #10b981;
+            --accent-bright: #34d399;
+            --amber: #f59e0b;
+            --sky: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Ambient Background ── */
+        .screen-root {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.14) 0%, transparent 48%),
+                linear-gradient(145deg, #061018 0%, #0b1826 55%, #07131d 100%);
+        }
+
+        /* ── Top HUD ── */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 2.25rem;
+            z-index: 20;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(6, 16, 24, 0.55);
+            backdrop-filter: blur(12px);
+        }
+
+        .brand-cluster {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+            padding: 0.38rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .place-heading {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .place-sub {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .clock-cluster {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .clock-time {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            line-height: 1;
+        }
+
+        .clock-date {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+        }
+
+        .status-dot.offline {
+            background: var(--amber);
+            box-shadow: 0 0 12px var(--amber);
+        }
+
+        /* ── Main Stage ── */
+        .stage {
+            flex: 1;
+            min-height: 0;
+            padding: 1.75rem 2.25rem;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide-card {
+            width: 100%;
+            max-width: 1680px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 28px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+            animation: slideFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .slide-card.no-media {
+            grid-template-columns: 1fr;
+        }
+
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.992); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .slide-content {
+            padding: 2.75rem 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.5rem;
+            min-width: 0;
+        }
+
+        .slide-tag-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .slide-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .badge-place { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .badge-company { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+        .badge-offer { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .badge-route { background: rgba(52, 211, 153, 0.2); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.4); }
+
+        .slide-meta-chip {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .slide-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+            margin-top: 0.5rem;
+        }
+
+        .slide-subtitle {
+            font-size: clamp(1.1rem, 1.55vw, 1.45rem);
+            font-weight: 600;
+            color: #a7f3d0;
+            line-height: 1.4;
+            margin-top: 0.75rem;
+        }
+
+        .slide-body {
+            font-size: clamp(1.02rem, 1.35vw, 1.25rem);
+            color: #cbd5e1;
+            line-height: 1.6;
+            max-width: 62ch;
+            display: -webkit-box;
+            -webkit-line-clamp: 5;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .slide-footer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            font-size: 1rem;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .info-list span.muted {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .qr-box {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 0.75rem 1rem;
+            border-radius: 18px;
+            flex-shrink: 0;
+        }
+
+        .qr-canvas {
+            background: #ffffff;
+            padding: 6px;
+            border-radius: 10px;
+            width: 96px;
+            height: 96px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-canvas img, .qr-canvas svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .qr-label {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.35;
+            max-width: 150px;
+        }
+
+        .qr-label small {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--accent-bright);
+            font-weight: 600;
+            margin-top: 0.2rem;
+            word-break: break-all;
+        }
+
+        .slide-media {
+            position: relative;
+            background: #0b1622;
+            min-height: 300px;
+            overflow: hidden;
+        }
+
+        .slide-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slide-media::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(15, 29, 44, 0.45) 0%, transparent 25%);
+            pointer-events: none;
+        }
+
+        /* ── Bottom Bar & Progress ── */
+        .bottom-bar {
+            padding: 0.9rem 2.25rem 1.2rem 2.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            z-index: 20;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--sky));
+            border-radius: 999px;
+            transition: width 0.25s linear;
+        }
+
+        .bottom-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* ── Floating Controls (appear on mouse move) ── */
+        .controls-dock {
+            position: fixed;
+            bottom: 3.4rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 0.55rem 0.85rem;
+            border-radius: 999px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 40;
+        }
+
+        .controls-dock.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .ctrl-btn, .ctrl-select {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 0.4rem 0.85rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .ctrl-select option {
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: var(--accent);
+        }
+
+        .loading-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            text-align: center;
+            margin: auto;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid rgba(255, 255, 255, 0.15);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 960px) {
+            .slide-card {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 0.7fr;
+            }
+            .slide-content {
+                padding: 1.5rem;
+            }
+            .top-bar {
+                padding: 0.9rem 1.25rem;
+            }
+            .stage {
+                padding: 1rem 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="screen-root" id="screenRoot">
+        <header class="top-bar">
+            <div class="brand-cluster">
+                <span class="brand-pill">LaukaaInfo Screen</span>
+                <div>
+                    <div class="place-heading" id="placeTitle">Ladataan aluetta...</div>
+                    <div class="place-sub" id="placeSubtitle">Paikalliset yritykset, tarjoukset ja reitit</div>
+                </div>
+            </div>
+            <div class="clock-cluster">
+                <div>
+                    <div class="clock-time" id="clockTime">--:--</div>
+                    <div class="clock-date" id="clockDate">--.--.----</div>
+                </div>
+                <div class="status-dot" id="statusDot" title="Online"></div>
+            </div>
+        </header>
+
+        <main class="stage" id="stage">
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p style="color:#cbd5e1;font-weight:600;">Haetaan alueen sisältöjä...</p>
+            </div>
+        </main>
+
+        <footer class="bottom-bar">
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="bottom-meta">
+                <span id="slideCounter">00 / 00</span>
+                <span>Skannaa QR-koodi puhelimella • laukaainfo.fi &amp; gotolocal.net</span>
+            </div>
+        </footer>
+    </div>
+
+    <div class="controls-dock" id="controlsDock">
+        <select class="ctrl-select" id="placeSelect" title="Vaihda aluetta"></select>
+        <button class="ctrl-btn" id="prevBtn" type="button">◀ Edellinen</button>
+        <button class="ctrl-btn" id="pauseBtn" type="button">⏸ Tauko</button>
+        <button class="ctrl-btn" id="nextBtn" type="button">Seuraava ▶</button>
+        <button class="ctrl-btn" id="fsBtn" type="button">⛶ Koko ruutu</button>
+    </div>
+
+    <script>
+        (function () {
+            const SUPABASE_URL = 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
+
+            const params = new URLSearchParams(window.location.search);
+            let currentPlaceQuery = (params.get('place') || 'lievestuore').trim().toLowerCase();
+            const slideSeconds = Math.max(5, Math.min(60, Number(params.get('duration')) || 10));
+            const hostCompanyParam = (params.get('host') || '').trim();
+            const isKiosk = params.get('kiosk') === '1';
+
+            let slides = [];
+            let currentIndex = 0;
+            let isPaused = false;
+            let elapsedMs = 0;
+            let tickTimer = null;
+            let dockTimer = null;
+
+            const stageEl = document.getElementById('stage');
+            const placeTitleEl = document.getElementById('placeTitle');
+            const placeSubtitleEl = document.getElementById('placeSubtitle');
+            const slideCounterEl = document.getElementById('slideCounter');
+            const progressFillEl = document.getElementById('progressFill');
+            const statusDotEl = document.getElementById('statusDot');
+            const controlsDockEl = document.getElementById('controlsDock');
+            const placeSelectEl = document.getElementById('placeSelect');
+            const pauseBtnEl = document.getElementById('pauseBtn');
+
+            function updateClock() {
+                const now = new Date();
+                document.getElementById('clockTime').textContent = now.toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('clockDate').textContent = now.toLocaleDateString('fi-FI', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
+            }
+            updateClock();
+            setInterval(updateClock, 15000);
+
+            function showControlsTemporarily() {
+                if (isKiosk) return;
+                controlsDockEl.classList.add('visible');
+                clearTimeout(dockTimer);
+                dockTimer = setTimeout(() => {
+                    controlsDockEl.classList.remove('visible');
+                }, 4000);
+            }
+            window.addEventListener('mousemove', showControlsTemporarily);
+            window.addEventListener('touchstart', showControlsTemporarily);
+
+            async function requestWakeLock() {
+                try {
+                    if ('wakeLock' in navigator) {
+                        await navigator.wakeLock.request('screen');
+                    }
+                } catch (_) { /* ignore if unsupported */ }
+            }
+            requestWakeLock();
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') requestWakeLock();
+            });
+
+            function sbFetch(path) {
+                return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+                    headers: {
+                        apikey: SUPABASE_KEY,
+                        Authorization: `Bearer ${SUPABASE_KEY}`,
+                    },
+                }).then((r) => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                });
+            }
+
+            function slugify(str) {
+                return String(str || '')
+                    .toLowerCase()
+                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function renderQrSvg(url) {
+                try {
+                    if (typeof qrcode === 'function') {
+                        const qr = qrcode(0, 'M');
+                        qr.addData(url);
+                        qr.make();
+                        return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+                    }
+                } catch (_) {}
+                return `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}" alt="QR" />`;
+            }
+
+            function isPostActiveNow(post) {
+                const now = Date.now();
+                if (post.valid_from && new Date(post.valid_from).getTime() > now) return false;
+                if (post.valid_until && new Date(post.valid_until).getTime() < now) return false;
+                return true;
+            }
+
+            async function loadPlaceData(placeQuery) {
+                const cacheKey = `lki_screen_cache_${placeQuery}`;
+                try {
+                    const [places, companies, posts, routes] = await Promise.all([
+                        sbFetch('places?select=id,place_id,name,canonical_name,municipality,description,short_description,primary_image_url,place_level&order=name.asc&limit=300'),
+                        sbFetch('companies?select=id,name,nimi,category,kategoria,description,esittely,mainoslause,address,osoite,phone,puhelin,website,nettisivu,image_url,media,place_id,municipality,area,slug&limit=500').catch(() => []),
+                        sbFetch('posts?select=id,type,content_type,title,description,content,image_url,place_id,municipality,publisher_name,valid_from,valid_until,visibility,status,created_at&or=(visibility.eq.public,visibility.is.null)&order=created_at.desc&limit=120').catch(() => []),
+                        sbFetch('routes?select=id,title,description,category,distance_meters,place_id,is_public&eq=is_public.true&limit=60').catch(() => []),
+                    ]);
+
+                    // Populate place selector
+                    if (placeSelectEl.options.length === 0 && Array.isArray(places)) {
+                        const mainPlaces = places.filter((p) => p.name);
+                        mainPlaces.forEach((p) => {
+                            const opt = document.createElement('option');
+                            const s = slugify(p.canonical_name || p.name);
+                            opt.value = s;
+                            opt.textContent = p.name;
+                            if (s === placeQuery || String(p.id).toLowerCase() === placeQuery) {
+                                opt.selected = true;
+                            }
+                            placeSelectEl.appendChild(opt);
+                        });
+                    }
+
+                    const matchedPlace = (places || []).find((p) => {
+                        const q = placeQuery;
+                        return (
+                            String(p.id || '').toLowerCase() === q ||
+                            String(p.place_id || '').toLowerCase() === q ||
+                            slugify(p.canonical_name || p.name) === q ||
+                            slugify(p.name) === q
+                        );
+                    }) || {
+                        id: 'laukaa',
+                        name: placeQuery ? placeQuery.charAt(0).toUpperCase() + placeQuery.slice(1) : 'Laukaa',
+                        municipality: 'Laukaa',
+                        short_description: 'Paikalliset yritykset, ajankohtaiset tarjoukset ja Wonderin-reitit.',
+                    };
+
+                    const placeNameLower = String(matchedPlace.name || '').toLowerCase();
+                    const placeIdStr = String(matchedPlace.id || '');
+                    const placeExtIdStr = String(matchedPlace.place_id || '');
+
+                    const builtSlides = [];
+
+                    // 1. Place intro slide
+                    builtSlides.push({
+                        kind: 'place',
+                        badge: 'Paikallinen näkymä',
+                        badgeClass: 'badge-place',
+                        meta: matchedPlace.municipality || 'Laukaa',
+                        title: `${matchedPlace.name}`,
+                        subtitle: 'Palvelut, ajankohtaiset tarjoukset ja reitit lähelläsi',
+                        body: matchedPlace.short_description || matchedPlace.description || 'Tutustu alueen yrityksiin, ajankohtaisiin tapahtumiin ja opastettuihin Wonderin-reitteihin suoraan puhelimellasi.',
+                        image: matchedPlace.primary_image_url || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80',
+                        footerLeft: 'laukaainfo.fi • gotolocal.net',
+                        footerSub: 'Päivittyy automaattisesti paikan mukaan',
+                        qrUrl: `https://gotolocal.net/${slugify(matchedPlace.canonical_name || matchedPlace.name)}`,
+                        qrText: 'Avaa alueopas puhelimeen',
+                    });
+
+                    // 2. Active offers / menus / updates for this area
+                    const areaPosts = (posts || []).filter((post) => {
+                        if (!isPostActiveNow(post)) return false;
+                        if (post.status && String(post.status).toLowerCase() === 'draft') return false;
+                        const pid = String(post.place_id || '');
+                        const muni = String(post.municipality || '').toLowerCase();
+                        const textBlob = `${post.title || ''} ${post.description || ''} ${post.publisher_name || ''}`.toLowerCase();
+                        return (
+                            (pid && (pid === placeIdStr || pid === placeExtIdStr)) ||
+                            (placeNameLower && (muni.includes(placeNameLower) || textBlob.includes(placeNameLower)))
+                        );
+                    });
+
+                    areaPosts.slice(0, 6).forEach((post) => {
+                        const cType = String(post.content_type || post.type || '').toUpperCase();
+                        const isOfferOrMenu = ['OFFER', 'MENU', 'PRICE_LIST', 'TARJOUS'].includes(cType);
+                        builtSlides.push({
+                            kind: 'post',
+                            badge: isOfferOrMenu ? 'Ajankohtainen tarjous / lista' : 'Ajankohtaista',
+                            badgeClass: 'badge-offer',
+                            meta: post.publisher_name || matchedPlace.name,
+                            title: post.title || 'Ajankohtainen julkaisu',
+                            subtitle: post.publisher_name ? `Julkaisija: ${post.publisher_name}` : '',
+                            body: post.description || post.content || 'Katso tarkemmat tiedot ja aukioloajat skannaamalla QR-koodi.',
+                            image: post.image_url || '',
+                            footerLeft: post.valid_until ? `Voimassa ${new Date(post.valid_until).toLocaleDateString('fi-FI')} asti` : 'Ajankohtainen nosto',
+                            footerSub: matchedPlace.name,
+                            qrUrl: `https://laukaainfo.fi/?feed=open&post=${encodeURIComponent(post.id)}`,
+                            qrText: 'Lue lisää puhelimella',
+                        });
+                    });
+
+                    // 3. Companies in this area
+                    const areaCompanies = (companies || []).filter((c) => {
+                        const pid = String(c.place_id || '');
+                        const areaText = `${c.area || ''} ${c.municipality || ''} ${c.address || ''} ${c.osoite || ''}`.toLowerCase();
+                        return (
+                            (pid && (pid === placeIdStr || pid === placeExtIdStr)) ||
+                            (placeNameLower && areaText.includes(placeNameLower))
+                        );
+                    });
+
+                    const companiesToUse = areaCompanies.length > 0 ? areaCompanies : (companies || []).slice(0, 6);
+                    companiesToUse.slice(0, 8).forEach((c) => {
+                        const cName = c.name || c.nimi || 'Paikallinen yritys';
+                        const cSlug = c.slug || slugify(cName);
+                        let img = c.image_url || '';
+                        if (!img && Array.isArray(c.media)) {
+                            const imgItem = c.media.find((m) => m && m.type === 'image' && m.url);
+                            if (imgItem) img = imgItem.url;
+                        }
+                        builtSlides.push({
+                            kind: 'company',
+                            isHost: hostCompanyParam && (String(c.id) === hostCompanyParam || cSlug === hostCompanyParam),
+                            badge: c.category || c.kategoria || 'Paikallinen yritys',
+                            badgeClass: 'badge-company',
+                            meta: matchedPlace.name,
+                            title: cName,
+                            subtitle: c.mainoslause || '',
+                            body: c.description || c.esittely || 'Paikallinen palveluntarjoaja – katso yhteystiedot, aukioloajat ja ajankohtaiset julkaisut.',
+                            image: img,
+                            footerLeft: c.address || c.osoite || matchedPlace.name,
+                            footerSub: c.phone || c.puhelin || c.website || c.nettisivu || '',
+                            qrUrl: `https://gotolocal.net/yritys/${encodeURIComponent(cSlug)}/ajankohtaista`,
+                            qrText: 'Yrityskortti & ajankohtaista',
+                        });
+                    });
+
+                    // 4. Wonderin Routes in this area
+                    const areaRoutes = (routes || []).filter((r) => {
+                        const pid = String(r.place_id || '');
+                        const t = `${r.title || ''} ${r.description || ''}`.toLowerCase();
+                        return (pid && (pid === placeIdStr || pid === placeExtIdStr)) || (placeNameLower && t.includes(placeNameLower));
+                    });
+                    const routesToUse = areaRoutes.length > 0 ? areaRoutes : (routes || []).slice(0, 2);
+                    routesToUse.slice(0, 3).forEach((r) => {
+                        const distKm = r.distance_meters ? `${(r.distance_meters / 1000).toFixed(1)} km` : '';
+                        builtSlides.push({
+                            kind: 'route',
+                            badge: 'Wonderin-elämysreitti',
+                            badgeClass: 'badge-route',
+                            meta: distKm || 'GPS-opastus',
+                            title: r.title || 'Paikallinen tarinareitti',
+                            subtitle: 'Kuunneltavat tarinat ja kohteet puhelimessasi',
+                            body: r.description || 'Skannaa QR-koodi ja lähde opastetulle kierrokselle suoraan selaimessa tai Wonderin-sovelluksessa.',
+                            image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1400&q=80',
+                            footerLeft: distKm ? `Reitin pituus: ${distKm}` : 'Toimii selaimessa & Androidissa',
+                            footerSub: 'Wonderin • Digitaaliset reitit',
+                            qrUrl: `https://laukaainfo.fi/reitti.html?id=${encodeURIComponent(r.id)}`,
+                            qrText: 'Avaa reitti puhelimeen',
+                        });
+                    });
+
+                    const payload = {
+                        placeName: matchedPlace.name,
+                        municipality: matchedPlace.municipality || 'Laukaa',
+                        slides: builtSlides,
+                        updatedAt: Date.now(),
+                    };
+
+                    try {
+                        localStorage.setItem(cacheKey, JSON.stringify(payload));
+                    } catch (_) {}
+
+                    statusDotEl.classList.remove('offline');
+                    statusDotEl.title = 'Online (Supabasesta)';
+                    return payload;
+                } catch (err) {
+                    console.warn('[Screen] Online fetch failed, using cache:', err);
+                    statusDotEl.classList.add('offline');
+                    statusDotEl.title = 'Offline-välimuistitila';
+                    try {
+                        const cached = localStorage.getItem(cacheKey);
+                        if (cached) return JSON.parse(cached);
+                    } catch (_) {}
+                    return {
+                        placeName: placeQuery.toUpperCase(),
+                        municipality: 'Laukaa',
+                        slides: [
+                            {
+                                kind: 'place',
+                                badge: 'LaukaaInfo Screen',
+                                badgeClass: 'badge-place',
+                                meta: 'Välimuisti',
+                                title: 'Paikalliset palvelut lähelläsi',
+                                subtitle: 'Tutustu alueen yrityksiin ja Wonderin-reitteihin',
+                                body: 'Verkkoyhteyttä muodostetaan. Skannaa QR-koodi avataksesi LaukaaInfo-palvelut puhelimessasi.',
+                                image: '',
+                                footerLeft: 'laukaainfo.fi',
+                                footerSub: 'gotolocal.net',
+                                qrUrl: 'https://laukaainfo.fi',
+                                qrText: 'Avaa LaukaaInfo',
+                            },
+                        ],
+                    };
+                }
+            }
+
+            function renderCurrentSlide() {
+                if (!slides.length) return;
+                const s = slides[currentIndex];
+                const hasImg = Boolean(s.image);
+
+                stageEl.innerHTML = `
+                    <article class="slide-card ${hasImg ? '' : 'no-media'}">
+                        <div class="slide-content">
+                            <div>
+                                <div class="slide-tag-row">
+                                    <span class="slide-badge ${s.badgeClass}">${escapeHtml(s.badge)}</span>
+                                    ${s.meta ? `<span class="slide-meta-chip">• ${escapeHtml(s.meta)}</span>` : ''}
+                                </div>
+                                <h1 class="slide-title">${escapeHtml(s.title)}</h1>
+                                ${s.subtitle ? `<p class="slide-subtitle">${escapeHtml(s.subtitle)}</p>` : ''}
+                                <p class="slide-body" style="margin-top:1.15rem;">${escapeHtml(s.body)}</p>
+                            </div>
+
+                            <div class="slide-footer-row">
+                                <div class="info-list">
+                                    <span>${escapeHtml(s.footerLeft)}</span>
+                                    ${s.footerSub ? `<span class="muted">${escapeHtml(s.footerSub)}</span>` : ''}
+                                </div>
+                                <div class="qr-box">
+                                    <div class="qr-canvas">${renderQrSvg(s.qrUrl)}</div>
+                                    <div class="qr-label">
+                                        ${escapeHtml(s.qrText)}
+                                        <small>${escapeHtml(s.qrUrl.replace(/^https?:\/\//, ''))}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        ${hasImg ? `<div class="slide-media"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" loading="eager" onerror="this.parentElement.style.display='none';this.closest('.slide-card').classList.add('no-media');" /></div>` : ''}
+                    </article>
+                `;
+
+                const num = String(currentIndex + 1).padStart(2, '0');
+                const tot = String(slides.length).padStart(2, '0');
+                slideCounterEl.textContent = `${num} / ${tot} • ${slideSeconds} s rytmi`;
+                elapsedMs = 0;
+                progressFillEl.style.width = '0%';
+            }
+
+            function nextSlide() {
+                if (!slides.length) return;
+                currentIndex = (currentIndex + 1) % slides.length;
+                renderCurrentSlide();
+            }
+
+            function prevSlide() {
+                if (!slides.length) return;
+                currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+                renderCurrentSlide();
+            }
+
+            function startLoop() {
+                clearInterval(tickTimer);
+                const stepMs = 200;
+                const totalMs = slideSeconds * 1000;
+                tickTimer = setInterval(() => {
+                    if (isPaused || !slides.length) return;
+                    elapsedMs += stepMs;
+                    const pct = Math.min(100, (elapsedMs / totalMs) * 100);
+                    progressFillEl.style.width = `${pct}%`;
+                    if (elapsedMs >= totalMs) {
+                        nextSlide();
+                    }
+                }, stepMs);
+            }
+
+            document.getElementById('nextBtn').addEventListener('click', nextSlide);
+            document.getElementById('prevBtn').addEventListener('click', prevSlide);
+            pauseBtnEl.addEventListener('click', () => {
+                isPaused = !isPaused;
+                pauseBtnEl.textContent = isPaused ? '▶ Jatka' : '⏸ Tauko';
+            });
+            document.getElementById('fsBtn').addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen?.().catch(() => {});
+                } else {
+                    document.exitFullscreen?.().catch(() => {});
+                }
+            });
+            placeSelectEl.addEventListener('change', async (e) => {
+                currentPlaceQuery = e.target.value;
+                const url = new URL(window.location.href);
+                url.searchParams.set('place', currentPlaceQuery);
+                window.history.replaceState({}, '', url);
+                await initPlace();
+            });
+
+            async function initPlace() {
+                const data = await loadPlaceData(currentPlaceQuery);
+                placeTitleEl.textContent = data.placeName;
+                placeSubtitleEl.textContent = `${data.municipality} • Paikallinen infoscreen`;
+                slides = data.slides || [];
+                currentIndex = 0;
+                renderCurrentSlide();
+            }
+
+            initPlace().then(startLoop);
+            // Taustapäivitys 5 minuutin välein
+            setInterval(initPlace, 5 * 60 * 1000);
+        })();
+    </script>
+</body>
+</html>
+
