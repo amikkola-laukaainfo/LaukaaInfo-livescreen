@@ -328,6 +328,50 @@
             pointer-events: none;
         }
 
+        .slide-card.video-mode {
+            grid-template-columns: 1fr;
+            position: relative;
+        }
+
+        .video-stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 420px;
+            background: #000000;
+        }
+
+        .video-stage iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+        }
+
+        .video-overlay-bar {
+            position: absolute;
+            left: 1.5rem;
+            right: 1.5rem;
+            bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: rgba(7, 17, 26, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(10px);
+            padding: 0.9rem 1.25rem;
+            border-radius: 18px;
+            pointer-events: none;
+        }
+
+        .video-overlay-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
         /* ── Bottom Bar & Progress ── */
         .bottom-bar {
             padding: 0.9rem 2.25rem 1.2rem 2.25rem;
@@ -529,7 +573,26 @@
             const orientationParam = (params.get('orientation') || 'auto').trim().toLowerCase();
             const includeSet = new Set((params.get('include') || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
             const excludeSet = new Set((params.get('exclude') || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+            const ytParamRaw = (params.get('yt') || '').trim();
             const isKiosk = params.get('kiosk') === '1';
+
+            function extractYouTubeId(input) {
+                const raw = String(input || '').trim();
+                if (!raw) return '';
+                if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+                const m = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                return m ? m[1] : '';
+            }
+
+            const urlVideos = ytParamRaw
+                ? ytParamRaw.split(',').map((entry, idx) => {
+                    const parts = entry.split('|');
+                    const vid = extractYouTubeId(parts[0]);
+                    const dur = Math.max(10, Math.min(300, Number(parts[1]) || 60));
+                    const title = decodeURIComponent(parts[2] || `Paikallinen esittelyvideo ${idx + 1}`);
+                    return vid ? { videoId: vid, duration: dur, title } : null;
+                }).filter(Boolean)
+                : [];
 
             if (orientationParam === 'portrait') {
                 document.body.classList.add('force-portrait');
@@ -625,8 +688,10 @@
 
             function isPostActiveNow(post) {
                 const now = Date.now();
-                if (post.valid_from && new Date(post.valid_from).getTime() > now) return false;
-                if (post.valid_until && new Date(post.valid_until).getTime() < now) return false;
+                const start = post.offer_start_at || post.event_start_at;
+                const end = post.valid_until || post.expires_at || post.offer_end_at || post.event_end_at;
+                if (start && new Date(start).getTime() > now) return false;
+                if (end && new Date(end).getTime() < now) return false;
                 return true;
             }
 
@@ -635,9 +700,9 @@
                 try {
                     const [places, companies, posts, routes] = await Promise.all([
                         sbFetch('places?select=id,place_id,name,canonical_name,municipality,description,short_description,primary_image_url,place_level&order=name.asc&limit=300'),
-                        sbFetch('companies?select=id,name,nimi,category,kategoria,description,esittely,mainoslause,address,osoite,phone,puhelin,website,nettisivu,image_url,media,place_id,municipality,area,slug&limit=500').catch(() => []),
-                        sbFetch('posts?select=id,type,content_type,title,description,content,image_url,place_id,municipality,publisher_name,valid_from,valid_until,visibility,status,created_at&or=(visibility.eq.public,visibility.is.null)&order=created_at.desc&limit=120').catch(() => []),
-                        sbFetch('routes?select=id,title,description,category,distance_meters,place_id,is_public&eq=is_public.true&limit=60').catch(() => []),
+                        sbFetch('companies?select=id,name,nimi,status,osoite,puhelin,email,nettisivu,kategoria,alue_slug,esittely,mainoslause,logo_url&limit=500').catch(() => []),
+                        sbFetch('posts?select=id,type,target_type,title,description,content,image_url,youtube_url,video_id,place_id,municipality,publisher_name,valid_until,expires_at,offer_start_at,offer_end_at,event_start_at,event_end_at,visibility,status,created_at&or=(visibility.eq.public,visibility.is.null)&order=created_at.desc&limit=120').catch(() => []),
+                        sbFetch('routes?select=id,title,description,category,distance_meters,place_id,visibility,cover_image&visibility=eq.public&limit=60').catch(() => []),
                     ]);
 
                     // Populate place selector
@@ -706,8 +771,29 @@
                     });
 
                     areaPosts.slice(0, 6).forEach((post) => {
-                        const cType = String(post.content_type || post.type || '').toUpperCase();
+                        const postVid = extractYouTubeId(post.youtube_url || post.video_id);
+                        if (postVid) {
+                            builtSlides.push({
+                                kind: 'youtube_video',
+                                videoId: postVid,
+                                duration: 60,
+                                badge: 'YouTube-video',
+                                badgeClass: 'badge-route',
+                                meta: '60 s • Automaattitoisto',
+                                title: post.title || 'Paikallinen video',
+                                subtitle: post.publisher_name || matchedPlace.name,
+                                body: post.description || '',
+                                image: '',
+                                footerLeft: matchedPlace.name,
+                                footerSub: 'Video-esittely',
+                                qrUrl: `https://youtu.be/${postVid}`,
+                                qrText: 'Avaa YouTubessa',
+                            });
+                            return;
+                        }
+                        const cType = String(post.target_type || post.type || '').toUpperCase();
                         const isOfferOrMenu = ['OFFER', 'MENU', 'PRICE_LIST', 'TARJOUS'].includes(cType);
+                        const endVal = post.valid_until || post.expires_at || post.offer_end_at || post.event_end_at;
                         builtSlides.push({
                             kind: 'post',
                             badge: isOfferOrMenu ? 'Ajankohtainen tarjous / lista' : 'Ajankohtaista',
@@ -717,7 +803,7 @@
                             subtitle: post.publisher_name ? `Julkaisija: ${post.publisher_name}` : '',
                             body: post.description || post.content || 'Katso tarkemmat tiedot ja aukioloajat skannaamalla QR-koodi.',
                             image: post.image_url || '',
-                            footerLeft: post.valid_until ? `Voimassa ${new Date(post.valid_until).toLocaleDateString('fi-FI')} asti` : 'Ajankohtainen nosto',
+                            footerLeft: endVal ? `Voimassa ${new Date(endVal).toLocaleDateString('fi-FI')} asti` : 'Ajankohtainen nosto',
                             footerSub: matchedPlace.name,
                             qrUrl: `https://laukaainfo.fi/?feed=open&post=${encodeURIComponent(post.id)}`,
                             qrText: 'Lue lisää puhelimella',
@@ -726,41 +812,38 @@
 
                     // 3. Companies in this area
                     const areaCompanies = (companies || []).filter((c) => {
-                        const pid = String(c.place_id || '');
-                        const areaText = `${c.area || ''} ${c.municipality || ''} ${c.address || ''} ${c.osoite || ''}`.toLowerCase();
+                        if (c.status && String(c.status).toLowerCase() !== 'active') return false;
+                        const alueSlug = slugify(c.alue_slug || '');
+                        const areaText = `${c.alue_slug || ''} ${c.osoite || ''}`.toLowerCase();
                         return (
-                            (pid && (pid === placeIdStr || pid === placeExtIdStr)) ||
+                            (alueSlug && alueSlug === placeQuery) ||
                             (placeNameLower && areaText.includes(placeNameLower))
                         );
                     });
 
-                    const companiesToUse = (areaCompanies.length > 0 ? areaCompanies : (companies || []).slice(0, 6)).filter((c) => {
+                    const companiesToUse = (areaCompanies.length > 0 ? areaCompanies : (companies || []).slice(0, 8)).filter((c) => {
                         const cId = String(c.id || '').toLowerCase();
-                        const cSlug = String(c.slug || slugify(c.name || c.nimi)).toLowerCase();
+                        const cSlug = slugify(c.name || c.nimi);
                         if (excludeSet.has(cId) || excludeSet.has(cSlug)) return false;
                         if (includeSet.size > 0 && !includeSet.has(cId) && !includeSet.has(cSlug)) return false;
                         return true;
                     });
                     companiesToUse.slice(0, 8).forEach((c) => {
                         const cName = c.name || c.nimi || 'Paikallinen yritys';
-                        const cSlug = c.slug || slugify(cName);
-                        let img = c.image_url || '';
-                        if (!img && Array.isArray(c.media)) {
-                            const imgItem = c.media.find((m) => m && m.type === 'image' && m.url);
-                            if (imgItem) img = imgItem.url;
-                        }
+                        const cSlug = slugify(cName);
+                        const img = c.logo_url || '';
                         builtSlides.push({
                             kind: 'company',
                             isHost: hostCompanyParam && (String(c.id) === hostCompanyParam || cSlug === hostCompanyParam),
-                            badge: c.category || c.kategoria || 'Paikallinen yritys',
+                            badge: c.kategoria || 'Paikallinen yritys',
                             badgeClass: 'badge-company',
-                            meta: matchedPlace.name,
+                            meta: c.alue_slug || matchedPlace.name,
                             title: cName,
                             subtitle: c.mainoslause || '',
-                            body: c.description || c.esittely || 'Paikallinen palveluntarjoaja – katso yhteystiedot, aukioloajat ja ajankohtaiset julkaisut.',
+                            body: c.esittely || 'Paikallinen palveluntarjoaja – katso yhteystiedot, aukioloajat ja ajankohtaiset julkaisut.',
                             image: img,
-                            footerLeft: c.address || c.osoite || matchedPlace.name,
-                            footerSub: c.phone || c.puhelin || c.website || c.nettisivu || '',
+                            footerLeft: c.osoite || matchedPlace.name,
+                            footerSub: c.puhelin || c.nettisivu || '',
                             qrUrl: `https://gotolocal.net/yritys/${encodeURIComponent(cSlug)}/ajankohtaista`,
                             qrText: 'Yrityskortti & ajankohtaista',
                         });
@@ -783,7 +866,7 @@
                             title: r.title || 'Paikallinen tarinareitti',
                             subtitle: 'Kuunneltavat tarinat ja kohteet puhelimessasi',
                             body: r.description || 'Skannaa QR-koodi ja lähde opastetulle kierrokselle suoraan selaimessa tai Wonderin-sovelluksessa.',
-                            image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1400&q=80',
+                            image: r.cover_image || 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1400&q=80',
                             footerLeft: distKm ? `Reitin pituus: ${distKm}` : 'Toimii selaimessa & Androidissa',
                             footerSub: 'Wonderin • Digitaaliset reitit',
                             qrUrl: `https://laukaainfo.fi/reitti.html?id=${encodeURIComponent(r.id)}`,
@@ -791,13 +874,33 @@
                         });
                     });
 
+                    // 5. URL-parametrien kautta lisätyt YouTube-videot
+                    urlVideos.forEach((v) => {
+                        builtSlides.push({
+                            kind: 'youtube_video',
+                            videoId: v.videoId,
+                            duration: v.duration,
+                            badge: 'YouTube-video',
+                            badgeClass: 'badge-route',
+                            meta: `${v.duration} s • Paikallinen video`,
+                            title: v.title,
+                            subtitle: matchedPlace.name,
+                            body: '',
+                            image: '',
+                            footerLeft: matchedPlace.name,
+                            footerSub: 'YouTube-upotus (mykistetty automaattitoisto)',
+                            qrUrl: `https://youtu.be/${v.videoId}`,
+                            qrText: 'Katso äänen kanssa puhelimella',
+                        });
+                    });
+
                     // Järjestetään näyttöprofiilin mukaan (yleinen | kylatalo | kauppa | matkailu)
                     const orderWeights =
                         screenProfile === 'kauppa'
-                            ? { post: 1, company: 2, place: 3, route: 4 }
+                            ? { post: 1, company: 2, youtube_video: 3, place: 4, route: 5 }
                             : screenProfile === 'matkailu'
-                              ? { place: 1, route: 2, company: 3, post: 4 }
-                              : { place: 1, post: 2, company: 3, route: 4 };
+                              ? { place: 1, youtube_video: 2, route: 3, company: 4, post: 5 }
+                              : { place: 1, youtube_video: 2, post: 3, company: 4, route: 5 };
                     builtSlides.sort((a, b) => (orderWeights[a.kind] || 9) - (orderWeights[b.kind] || 9));
 
                     const payload = {
@@ -845,45 +948,71 @@
                 }
             }
 
+            function getSlideDurationSec(slide) {
+                return (slide && slide.duration) ? slide.duration : slideSeconds;
+            }
+
             function renderCurrentSlide() {
                 if (!slides.length) return;
                 const s = slides[currentIndex];
-                const hasImg = Boolean(s.image);
+                const dur = getSlideDurationSec(s);
 
-                stageEl.innerHTML = `
-                    <article class="slide-card ${hasImg ? '' : 'no-media'}">
-                        <div class="slide-content">
-                            <div>
-                                <div class="slide-tag-row">
-                                    <span class="slide-badge ${s.badgeClass}">${escapeHtml(s.badge)}</span>
-                                    ${s.meta ? `<span class="slide-meta-chip">• ${escapeHtml(s.meta)}</span>` : ''}
-                                </div>
-                                <h1 class="slide-title">${escapeHtml(s.title)}</h1>
-                                ${s.subtitle ? `<p class="slide-subtitle">${escapeHtml(s.subtitle)}</p>` : ''}
-                                <p class="slide-body" style="margin-top:1.15rem;">${escapeHtml(s.body)}</p>
-                            </div>
-
-                            <div class="slide-footer-row">
-                                <div class="info-list">
-                                    <span>${escapeHtml(s.footerLeft)}</span>
-                                    ${s.footerSub ? `<span class="muted">${escapeHtml(s.footerSub)}</span>` : ''}
-                                </div>
-                                <div class="qr-box">
-                                    <div class="qr-canvas">${renderQrSvg(s.qrUrl)}</div>
-                                    <div class="qr-label">
-                                        ${escapeHtml(s.qrText)}
-                                        <small>${escapeHtml(s.qrUrl.replace(/^https?:\/\//, ''))}</small>
+                if (s.kind === 'youtube_video' && s.videoId) {
+                    const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(s.videoId)}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0`;
+                    stageEl.innerHTML = `
+                        <article class="slide-card video-mode">
+                            <div class="video-stage">
+                                <iframe src="${embedSrc}" title="${escapeHtml(s.title)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+                                <div class="video-overlay-bar">
+                                    <div>
+                                        <span class="slide-badge badge-route" style="margin-bottom:0.35rem;">${escapeHtml(s.badge)} • ${dur} s</span>
+                                        <div class="video-overlay-title">${escapeHtml(s.title)}</div>
+                                    </div>
+                                    <div class="qr-box">
+                                        <div class="qr-canvas">${renderQrSvg(s.qrUrl)}</div>
+                                        <div class="qr-label">${escapeHtml(s.qrText)}</div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        ${hasImg ? `<div class="slide-media"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" loading="eager" onerror="this.parentElement.style.display='none';this.closest('.slide-card').classList.add('no-media');" /></div>` : ''}
-                    </article>
-                `;
+                        </article>
+                    `;
+                } else {
+                    const hasImg = Boolean(s.image);
+                    stageEl.innerHTML = `
+                        <article class="slide-card ${hasImg ? '' : 'no-media'}">
+                            <div class="slide-content">
+                                <div>
+                                    <div class="slide-tag-row">
+                                        <span class="slide-badge ${s.badgeClass}">${escapeHtml(s.badge)}</span>
+                                        ${s.meta ? `<span class="slide-meta-chip">• ${escapeHtml(s.meta)}</span>` : ''}
+                                    </div>
+                                    <h1 class="slide-title">${escapeHtml(s.title)}</h1>
+                                    ${s.subtitle ? `<p class="slide-subtitle">${escapeHtml(s.subtitle)}</p>` : ''}
+                                    <p class="slide-body" style="margin-top:1.15rem;">${escapeHtml(s.body)}</p>
+                                </div>
+
+                                <div class="slide-footer-row">
+                                    <div class="info-list">
+                                        <span>${escapeHtml(s.footerLeft)}</span>
+                                        ${s.footerSub ? `<span class="muted">${escapeHtml(s.footerSub)}</span>` : ''}
+                                    </div>
+                                    <div class="qr-box">
+                                        <div class="qr-canvas">${renderQrSvg(s.qrUrl)}</div>
+                                        <div class="qr-label">
+                                            ${escapeHtml(s.qrText)}
+                                            <small>${escapeHtml(s.qrUrl.replace(/^https?:\/\//, ''))}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            ${hasImg ? `<div class="slide-media"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" loading="eager" onerror="this.parentElement.style.display='none';this.closest('.slide-card').classList.add('no-media');" /></div>` : ''}
+                        </article>
+                    `;
+                }
 
                 const num = String(currentIndex + 1).padStart(2, '0');
                 const tot = String(slides.length).padStart(2, '0');
-                slideCounterEl.textContent = `${num} / ${tot} • ${slideSeconds} s rytmi`;
+                slideCounterEl.textContent = `${num} / ${tot} • ${dur} s rytmi`;
                 elapsedMs = 0;
                 progressFillEl.style.width = '0%';
             }
@@ -903,9 +1032,9 @@
             function startLoop() {
                 clearInterval(tickTimer);
                 const stepMs = 200;
-                const totalMs = slideSeconds * 1000;
                 tickTimer = setInterval(() => {
                     if (isPaused || !slides.length) return;
+                    const totalMs = getSlideDurationSec(slides[currentIndex]) * 1000;
                     elapsedMs += stepMs;
                     const pct = Math.min(100, (elapsedMs / totalMs) * 100);
                     progressFillEl.style.width = `${pct}%`;
