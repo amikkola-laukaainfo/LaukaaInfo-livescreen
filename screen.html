@@ -435,13 +435,20 @@
             to { transform: rotate(360deg); }
         }
 
-        @media (max-width: 960px) {
+        @media (max-width: 960px), (orientation: portrait) {
             .slide-card {
                 grid-template-columns: 1fr;
-                grid-template-rows: 1fr 0.7fr;
+                grid-template-rows: 1.05fr 0.95fr;
+            }
+            .slide-media {
+                order: -1;
+                min-height: 240px;
+            }
+            .slide-media::after {
+                background: linear-gradient(0deg, rgba(15, 29, 44, 0.55) 0%, transparent 35%);
             }
             .slide-content {
-                padding: 1.5rem;
+                padding: 1.75rem 2rem;
             }
             .top-bar {
                 padding: 0.9rem 1.25rem;
@@ -449,6 +456,18 @@
             .stage {
                 padding: 1rem 1.25rem;
             }
+        }
+
+        body.force-portrait .slide-card {
+            grid-template-columns: 1fr;
+            grid-template-rows: 1.05fr 0.95fr;
+        }
+        body.force-portrait .slide-media {
+            order: -1;
+            min-height: 260px;
+        }
+        body.force-portrait .slide-media::after {
+            background: linear-gradient(0deg, rgba(15, 29, 44, 0.55) 0%, transparent 35%);
         }
     </style>
 </head>
@@ -506,7 +525,15 @@
             let currentPlaceQuery = (params.get('place') || 'lievestuore').trim().toLowerCase();
             const slideSeconds = Math.max(5, Math.min(60, Number(params.get('duration')) || 10));
             const hostCompanyParam = (params.get('host') || '').trim();
+            const screenProfile = (params.get('screen') || 'yleinen').trim().toLowerCase();
+            const orientationParam = (params.get('orientation') || 'auto').trim().toLowerCase();
+            const includeSet = new Set((params.get('include') || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+            const excludeSet = new Set((params.get('exclude') || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
             const isKiosk = params.get('kiosk') === '1';
+
+            if (orientationParam === 'portrait') {
+                document.body.classList.add('force-portrait');
+            }
 
             let slides = [];
             let currentIndex = 0;
@@ -707,7 +734,13 @@
                         );
                     });
 
-                    const companiesToUse = areaCompanies.length > 0 ? areaCompanies : (companies || []).slice(0, 6);
+                    const companiesToUse = (areaCompanies.length > 0 ? areaCompanies : (companies || []).slice(0, 6)).filter((c) => {
+                        const cId = String(c.id || '').toLowerCase();
+                        const cSlug = String(c.slug || slugify(c.name || c.nimi)).toLowerCase();
+                        if (excludeSet.has(cId) || excludeSet.has(cSlug)) return false;
+                        if (includeSet.size > 0 && !includeSet.has(cId) && !includeSet.has(cSlug)) return false;
+                        return true;
+                    });
                     companiesToUse.slice(0, 8).forEach((c) => {
                         const cName = c.name || c.nimi || 'Paikallinen yritys';
                         const cSlug = c.slug || slugify(cName);
@@ -757,6 +790,15 @@
                             qrText: 'Avaa reitti puhelimeen',
                         });
                     });
+
+                    // Järjestetään näyttöprofiilin mukaan (yleinen | kylatalo | kauppa | matkailu)
+                    const orderWeights =
+                        screenProfile === 'kauppa'
+                            ? { post: 1, company: 2, place: 3, route: 4 }
+                            : screenProfile === 'matkailu'
+                              ? { place: 1, route: 2, company: 3, post: 4 }
+                              : { place: 1, post: 2, company: 3, route: 4 };
+                    builtSlides.sort((a, b) => (orderWeights[a.kind] || 9) - (orderWeights[b.kind] || 9));
 
                     const payload = {
                         placeName: matchedPlace.name,
