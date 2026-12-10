@@ -573,8 +573,20 @@
             const orientationParam = (params.get('orientation') || 'auto').trim().toLowerCase();
             const includeSet = new Set((params.get('include') || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
             const excludeSet = new Set((params.get('exclude') || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+            const extraSet = new Set((params.get('extra') || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
             const ytParamRaw = (params.get('yt') || '').trim();
+            const imgsParamRaw = (params.get('imgs') || '').trim();
             const isKiosk = params.get('kiosk') === '1';
+
+            const urlImages = imgsParamRaw
+                ? imgsParamRaw.split(',').map((entry, idx) => {
+                    const parts = entry.split('|');
+                    const imageUrl = decodeURIComponent(parts[0] || '').trim();
+                    const title = decodeURIComponent(parts[1] || `Näyttökuva ${idx + 1}`);
+                    const qrUrl = decodeURIComponent(parts[2] || '').trim();
+                    return imageUrl ? { imageUrl, title, qrUrl } : null;
+                }).filter(Boolean)
+                : [];
 
             function extractYouTubeId(input) {
                 const raw = String(input || '').trim();
@@ -590,7 +602,8 @@
                     const vid = extractYouTubeId(parts[0]);
                     const dur = Math.max(10, Math.min(300, Number(parts[1]) || 60));
                     const title = decodeURIComponent(parts[2] || `Paikallinen esittelyvideo ${idx + 1}`);
-                    return vid ? { videoId: vid, duration: dur, title } : null;
+                    const sound = parts[3] === '1' || params.get('yt_sound') === '1';
+                    return vid ? { videoId: vid, duration: dur, title, sound } : null;
                 }).filter(Boolean)
                 : [];
 
@@ -821,14 +834,24 @@
                         );
                     });
 
-                    const companiesToUse = (areaCompanies.length > 0 ? areaCompanies : (companies || []).slice(0, 8)).filter((c) => {
+                    const baseCompanies = (areaCompanies.length > 0 ? areaCompanies : (companies || []).slice(0, 8)).filter((c) => {
                         const cId = String(c.id || '').toLowerCase();
                         const cSlug = slugify(c.name || c.nimi);
                         if (excludeSet.has(cId) || excludeSet.has(cSlug)) return false;
                         if (includeSet.size > 0 && !includeSet.has(cId) && !includeSet.has(cSlug)) return false;
                         return true;
                     });
-                    companiesToUse.slice(0, 8).forEach((c) => {
+                    const seenCompanyIds = new Set(baseCompanies.map((c) => String(c.id || '').toLowerCase()));
+                    const extraCompanies = extraSet.size > 0
+                        ? (companies || []).filter((c) => {
+                            const cId = String(c.id || '').toLowerCase();
+                            const cSlug = slugify(c.name || c.nimi);
+                            if (seenCompanyIds.has(cId)) return false;
+                            return extraSet.has(cId) || extraSet.has(cSlug);
+                        })
+                        : [];
+                    const companiesToUse = [...baseCompanies.slice(0, 8), ...extraCompanies];
+                    companiesToUse.forEach((c) => {
                         const cName = c.name || c.nimi || 'Paikallinen yritys';
                         const cSlug = slugify(cName);
                         const img = c.logo_url || '';
@@ -880,27 +903,46 @@
                             kind: 'youtube_video',
                             videoId: v.videoId,
                             duration: v.duration,
+                            sound: Boolean(v.sound),
                             badge: 'YouTube-video',
                             badgeClass: 'badge-route',
-                            meta: `${v.duration} s • Paikallinen video`,
+                            meta: `${v.duration} s • ${v.sound ? 'Ääni päällä' : 'Mykistetty'}`,
                             title: v.title,
                             subtitle: matchedPlace.name,
                             body: '',
                             image: '',
                             footerLeft: matchedPlace.name,
-                            footerSub: 'YouTube-upotus (mykistetty automaattitoisto)',
+                            footerSub: v.sound ? 'YouTube-upotus (ääni päällä)' : 'YouTube-upotus (mykistetty automaattitoisto)',
                             qrUrl: `https://youtu.be/${v.videoId}`,
-                            qrText: 'Katso äänen kanssa puhelimella',
+                            qrText: 'Avaa video puhelimella',
+                        });
+                    });
+
+                    // 6. URL-parametrien kautta lisätyt omat kuvat (sama intervalli kuin muilla)
+                    urlImages.forEach((imgItem) => {
+                        builtSlides.push({
+                            kind: 'custom_image',
+                            badge: 'Näyttökuva',
+                            badgeClass: 'badge-offer',
+                            meta: matchedPlace.name,
+                            title: imgItem.title,
+                            subtitle: '',
+                            body: '',
+                            image: imgItem.imageUrl,
+                            footerLeft: matchedPlace.name,
+                            footerSub: 'laukaainfo.fi • gotolocal.net',
+                            qrUrl: imgItem.qrUrl || `https://gotolocal.net/${slugify(matchedPlace.canonical_name || matchedPlace.name)}`,
+                            qrText: 'Katso lisää puhelimella',
                         });
                     });
 
                     // Järjestetään näyttöprofiilin mukaan (yleinen | kylatalo | kauppa | matkailu)
                     const orderWeights =
                         screenProfile === 'kauppa'
-                            ? { post: 1, company: 2, youtube_video: 3, place: 4, route: 5 }
+                            ? { post: 1, custom_image: 1, company: 2, youtube_video: 3, place: 4, route: 5 }
                             : screenProfile === 'matkailu'
-                              ? { place: 1, youtube_video: 2, route: 3, company: 4, post: 5 }
-                              : { place: 1, youtube_video: 2, post: 3, company: 4, route: 5 };
+                              ? { place: 1, youtube_video: 2, route: 3, custom_image: 3, company: 4, post: 5 }
+                              : { place: 1, youtube_video: 2, custom_image: 2, post: 3, company: 4, route: 5 };
                     builtSlides.sort((a, b) => (orderWeights[a.kind] || 9) - (orderWeights[b.kind] || 9));
 
                     const payload = {
@@ -958,7 +1000,8 @@
                 const dur = getSlideDurationSec(s);
 
                 if (s.kind === 'youtube_video' && s.videoId) {
-                    const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(s.videoId)}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0`;
+                    const muteFlag = s.sound ? 0 : 1;
+                    const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(s.videoId)}?autoplay=1&mute=${muteFlag}&controls=0&playsinline=1&rel=0`;
                     stageEl.innerHTML = `
                         <article class="slide-card video-mode">
                             <div class="video-stage">
