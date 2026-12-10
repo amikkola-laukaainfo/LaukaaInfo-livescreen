@@ -350,26 +350,54 @@
 
         .video-overlay-bar {
             position: absolute;
-            left: 1.5rem;
-            right: 1.5rem;
-            bottom: 1.5rem;
+            left: 1rem;
+            right: 1rem;
+            bottom: 0.85rem;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: space-between;
-            gap: 1rem;
-            background: rgba(7, 17, 26, 0.78);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            backdrop-filter: blur(10px);
-            padding: 0.9rem 1.25rem;
-            border-radius: 18px;
+            gap: 0.75rem;
             pointer-events: none;
+        }
+
+        .video-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(7, 17, 26, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            padding: 0.42rem 0.85rem;
+            border-radius: 12px;
+            max-width: 60%;
         }
 
         .video-overlay-title {
             font-family: 'Outfit', sans-serif;
-            font-size: 1.45rem;
-            font-weight: 800;
+            font-size: 0.95rem;
+            font-weight: 700;
             color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .video-qr-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: rgba(7, 17, 26, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            padding: 0.35rem 0.6rem;
+            border-radius: 12px;
+        }
+
+        .video-qr-chip .qr-canvas {
+            width: 48px;
+            height: 48px;
+            padding: 3px;
+            border-radius: 6px;
         }
 
         /* ── Bottom Bar & Progress ── */
@@ -1006,15 +1034,15 @@
                             <div class="video-stage">
                                 <iframe id="ytPlayerFrame" src="${embedSrc}" title="${escapeHtml(s.title)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
                                 <div class="video-overlay-bar">
-                                    <div>
-                                        <span class="slide-badge badge-route" style="margin-bottom:0.35rem;">${escapeHtml(s.badge)} • ${dur} s</span>
+                                    <div class="video-chip">
+                                        <span class="slide-badge badge-route" style="padding:0.2rem 0.55rem;font-size:0.7rem;">${dur} s</span>
                                         <div class="video-overlay-title">${escapeHtml(s.title)}</div>
                                     </div>
-                                    <div style="display:flex;align-items:center;gap:0.75rem;pointer-events:auto;">
-                                        ${s.sound ? `<button type="button" id="ytUnmuteBtn" class="ctrl-btn" style="background:rgba(16,185,129,0.28);border-color:#10b981;">🔊 Aktivoi ääni</button>` : ''}
-                                        <div class="qr-box" style="pointer-events:none;">
+                                    <div style="display:flex;align-items:center;gap:0.55rem;pointer-events:auto;">
+                                        ${s.sound ? `<button type="button" id="ytUnmuteBtn" class="ctrl-btn" style="background:rgba(16,185,129,0.28);border-color:#10b981;padding:0.35rem 0.7rem;font-size:0.75rem;">🔊 Aktivoi ääni</button>` : ''}
+                                        <div class="video-qr-chip" style="pointer-events:none;">
                                             <div class="qr-canvas">${renderQrSvg(s.qrUrl)}</div>
-                                            <div class="qr-label">${escapeHtml(s.qrText)}</div>
+                                            <div style="font-size:0.72rem;font-weight:700;color:#e2e8f0;max-width:95px;line-height:1.25;">${escapeHtml(s.qrText)}</div>
                                         </div>
                                     </div>
                                 </div>
