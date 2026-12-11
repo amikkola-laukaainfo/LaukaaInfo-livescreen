@@ -2163,7 +2163,25 @@
                 return;
             }
 
-            if (!posts || posts.length === 0) return;
+            // Haetaan myös hyväksytyt kohdekorttipäivitykset (pending_places)
+            let approvedPlaces = [];
+            try {
+                let ppQuery = sb
+                    .from('pending_places')
+                    .select('id, name, short_description, hero_image_url, updated_at, created_at, status, place_id')
+                    .eq('status', 'approved')
+                    .order('updated_at', { ascending: false })
+                    .limit(3);
+                if (orgName && String(orgName).trim()) {
+                    ppQuery = ppQuery.or(`place_id.in.(${inList}),name.ilike.${String(orgName).trim().replace(/,/g, '')}`);
+                } else {
+                    ppQuery = ppQuery.in('place_id', candidateIds);
+                }
+                const { data: ppRows } = await ppQuery;
+                if (Array.isArray(ppRows)) approvedPlaces = ppRows;
+            } catch (_) {}
+
+            if ((!posts || posts.length === 0) && approvedPlaces.length === 0) return;
 
             // --- Renderöinti ---
             const cardContent = document.getElementById('card-content');
@@ -2186,7 +2204,12 @@
             const now = new Date();
 
             const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-            const cardsHtml = posts.map(p => {
+            const isPlacePost = (p) => {
+                const t = String(p?.type || '').toLowerCase();
+                return t === 'place' || t === 'kohdekortti' || Boolean(p?.studio_meta && p.studio_meta.pending_place_id);
+            };
+
+            const cardsHtml = (posts || []).map(p => {
                 let isExpired = p.expires_at && new Date(p.expires_at) < now;
                 if (!isExpired && (p.type === 'event' || p.event_end_at || p.event_start_at)) {
                     const end = p.event_end_at || p.event_start_at;
@@ -2240,8 +2263,14 @@
                     ? '<span style="font-size:0.7rem;background:#fef3c7;color:#92400e;border-radius:50px;padding:1px 7px;margin-left:4px;">🔒 Rajattu</span>'
                     : '';
 
+                const isPlace = isPlacePost(p);
+                const targetHref = isPlace
+                    ? `${linkBase}kohdekortti.html?id=${encodeURIComponent((p.studio_meta && p.studio_meta.pending_place_id) || p.place_id || p.id)}`
+                    : `${linkBase}seina.html?post=${p.id}`;
+                const typeBadgeLabel = isPlace ? '📍 Kohdekortti · Päivitetty' : `${emoji} ${p.type || 'julkaisu'}`;
+
                 return `
-                    <a href="${linkBase}seina.html?post=${p.id}"
+                    <a href="${targetHref}"
                        style="display:block;text-decoration:none;color:inherit;
                               background:#f8fafc;border-radius:12px;padding:0.9rem 1rem;
                               border-left:4px solid #059669;transition:background 0.15s;
@@ -2251,7 +2280,7 @@
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
                             <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;
                                         color:#059669;margin-bottom:0.3rem;letter-spacing:0.3px;">
-                                ${emoji} ${p.type || 'julkaisu'}${visibilityNote}
+                                ${typeBadgeLabel}${visibilityNote}
                             </div>
                             <div style="font-size:0.72rem;color:#94a3b8;white-space:nowrap;">${dateStr}</div>
                         </div>
@@ -2264,7 +2293,39 @@
                     </a>`;
             }).filter(h => h.length > 0).join('');
 
-            if (!cardsHtml) return;
+            const hasPlacePost = (posts || []).some(isPlacePost);
+            const placeCardsHtml = (!hasPlacePost && approvedPlaces.length > 0)
+                ? approvedPlaces.map(pp => {
+                    const ppDate = new Date(pp.updated_at || pp.created_at).toLocaleDateString('fi-FI', { day: 'numeric', month: 'short' });
+                    const ppImg = pp.hero_image_url
+                        ? `<img src="${pp.hero_image_url}" alt="${String(pp.name || '').replace(/"/g, '&quot;')}" loading="lazy" style="height:150px;width:100%;object-fit:cover;border-radius:10px;margin:0.5rem 0;border:1px solid #e2e8f0;" />`
+                        : '';
+                    const ppDesc = pp.short_description ? String(pp.short_description).slice(0, 140) : 'Tutustu päivitettyyn kohdekorttiin, aukioloaikoihin ja kuviin.';
+                    return `
+                        <a href="${linkBase}kohdekortti.html?id=${encodeURIComponent(pp.id)}"
+                           style="display:block;text-decoration:none;color:inherit;
+                                  background:#f8fafc;border-radius:12px;padding:0.9rem 1rem;
+                                  border-left:4px solid #0284c7;transition:background 0.15s;
+                                  margin-bottom:0.6rem;"
+                           onmouseover="this.style.background='#f0f9ff'"
+                           onmouseout="this.style.background='#f8fafc'">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
+                                <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;
+                                            color:#0284c7;margin-bottom:0.3rem;letter-spacing:0.3px;">
+                                    📍 Kohdekortti · Päivitetty esittely
+                                </div>
+                                <div style="font-size:0.72rem;color:#94a3b8;white-space:nowrap;">${ppDate}</div>
+                            </div>
+                            <div style="font-weight:700;color:#1e293b;font-size:1rem;margin-bottom:0.3rem;
+                                        font-family:'Outfit','Inter',sans-serif;">${pp.name || orgName}</div>
+                            ${ppImg}
+                            <div style="font-size:0.85rem;color:#475569;line-height:1.4;">${ppDesc} →</div>
+                        </a>`;
+                }).join('')
+                : '';
+
+            const allCardsHtml = `${placeCardsHtml}${cardsHtml}`;
+            if (!allCardsHtml) return;
 
             const section = document.createElement('div');
             section.id = 'org-posts-section';
@@ -2279,7 +2340,7 @@
                         Kaikki →
                     </a>
                 </div>
-                ${cardsHtml}
+                ${allCardsHtml}
             `;
 
             cardContent.appendChild(section);
