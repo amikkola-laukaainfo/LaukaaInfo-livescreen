@@ -1073,24 +1073,22 @@
                 route_geojson: rpcData.access_granted ? rpcData.route_geojson : null,
             };
         }
-        // Jos reitti ladattiin itsepalveluluonnoksesta (rpcData === null), näytetään suoraan
-        if (!rpcData) {
-            displayRoute(route, null);
+        // Jos reitti ladattiin itsepalveluluonnoksesta (rpcData === null), jatketaan normaaliin renderöintiin
+        if (rpcData) {
+            // Jos reitti on suojattu (access_granted = false), näytetään silti perustiedot + koodikenttä
+            if (!rpcData.access_granted) {
+                displayRoute(route, null);
+                // Varmistetaan koodikenttä näkyviin
+                const $cc = document.getElementById('code-card');
+                if ($cc) $cc.style.display = 'block';
+                setupCodeHandler(routeId, urlCode);
+                return;
+            }
+            // Jos koodi URL:ssa ja access_granted tuli suoraan, ohitetaan koodikortti
+            displayRoute(route, urlCode || null);
+            setupCodeHandler(routeId, null);
             return;
         }
-        // Jos reitti on suojattu (access_granted = false), näytetään silti perustiedot + koodikenttä
-        if (!rpcData.access_granted) {
-            displayRoute(route, null);
-            // Varmistetaan koodikenttä näkyviin
-            const $cc = document.getElementById('code-card');
-            if ($cc) $cc.style.display = 'block';
-            setupCodeHandler(routeId, urlCode);
-            return;
-        }
-        // Jos koodi URL:ssa ja access_granted tuli suoraan, ohitetaan koodikortti
-        displayRoute(route, urlCode || null);
-        setupCodeHandler(routeId, null);
-        return;
     }
 
     let currentRoute = route;
