@@ -79,6 +79,7 @@ function copyRecursive(src, dest) {
 
         const srcPath = path.join(src, entry.name);
         const destPath = path.join(dest, entry.name);
+        if (srcPath === path.join(__dirname, 'wonderin', 'store')) continue;
 
         if (entry.isDirectory()) {
             fs.mkdirSync(destPath, { recursive: true });
@@ -239,6 +240,31 @@ function updateReferences(dir) {
 }
 
 updateReferences(distDir);
+
+// 4.5 Kopioidaan Wonderin Store (myyntisivusto/dist tai wonderin/store) suoraan dist/wonderin/store -kansioon ilman uudelleenversiointia
+const wonderinStoreDist = 'D:\\Sovelluskehitys\\Wonderin\\myyntisivusto\\dist';
+const fallbackStoreDir = path.join(__dirname, 'wonderin', 'store');
+const destStoreDir = path.join(distDir, 'wonderin', 'store');
+try {
+    let copied = false;
+    if (fs.existsSync(wonderinStoreDist)) {
+        try {
+            console.log('4.5 Kopioidaan Wonderin Store (myyntisivusto/dist) -> dist/wonderin/store/...');
+            fs.mkdirSync(destStoreDir, { recursive: true });
+            fs.cpSync(wonderinStoreDist, destStoreDir, { recursive: true, force: true });
+            copied = true;
+        } catch (_) {
+            // Sandbox voi estää workspace-ulkoisen polun; käytetään paikallista wonderin/store-kopiota
+        }
+    }
+    if (!copied && fs.existsSync(fallbackStoreDir)) {
+        console.log('4.5 Kopioidaan Wonderin Store (wonderin/store) -> dist/wonderin/store/...');
+        fs.mkdirSync(destStoreDir, { recursive: true });
+        fs.cpSync(fallbackStoreDir, destStoreDir, { recursive: true, force: true });
+    }
+} catch (storeCopyErr) {
+    console.warn('⚠ Wonderin Store -kopiointi ohitettiin:', storeCopyErr.message);
+}
 
 // Luodaan version.json sw.js:lle ja frontendille
 fs.writeFileSync(path.join(distDir, 'version.json'), JSON.stringify({ version: buildVersion, date: new Date().toISOString() }, null, 2));
