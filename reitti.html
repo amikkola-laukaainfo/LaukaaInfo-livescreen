@@ -1073,6 +1073,11 @@
                 route_geojson: rpcData.access_granted ? rpcData.route_geojson : null,
             };
         }
+        // Jos reitti ladattiin itsepalveluluonnoksesta (rpcData === null), näytetään suoraan
+        if (!rpcData) {
+            displayRoute(route, null);
+            return;
+        }
         // Jos reitti on suojattu (access_granted = false), näytetään silti perustiedot + koodikenttä
         if (!rpcData.access_granted) {
             displayRoute(route, null);
