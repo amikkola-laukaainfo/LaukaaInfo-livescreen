@@ -396,6 +396,17 @@ $total_memories = array_sum(array_map(fn($p) => count($p['memories'] ?? []), $pl
                 <?php endif; ?>
               <?php elseif (($m['media_type'] ?? '') === 'AUDIO'): ?>
                 <audio controls src="<?= h($m['media_url']) ?>" style="width:100%;margin-top:8px;"></audio>
+              <?php elseif (stripos((string)$m['media_url'], '/wonderin/flip/') !== false): ?>
+                <?php
+                  $ft = h($m['title'] ?? ($m['memory_title'] ?? 'Flipbook-kuvaesitys'));
+                  $fu = h($m['media_url']);
+                ?>
+                <button type="button"
+                        onclick="openFlipbookViewerLightbox('<?= $fu ?>', '<?= $ft ?>')"
+                        class="btn btn-gold btn-sm mt-8"
+                        style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font-weight:700;">
+                  <span>📖 Avaa Flipbook-kuvaesitys</span>
+                </button>
               <?php else: ?>
                 <a href="<?= h($m['media_url']) ?>" target="_blank" class="btn btn-outline btn-sm mt-8">📄 Avaa liite</a>
               <?php endif; ?>
@@ -448,6 +459,19 @@ $total_memories = array_sum(array_map(fn($p) => count($p['memories'] ?? []), $pl
       </div>
       <div id="lightbox-story" class="viewer-story"></div>
     </div>
+  </div>
+</div>
+
+<!-- Flipbook-kuvaesityksen katselumodaali -->
+<div id="flipbook-viewer-overlay" onclick="if(event.target===this)closeFlipbookViewerLightbox()"
+     style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:95vw;max-width:1180px;height:88vh;background:#0b0f19;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.6);">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.1);color:#fff;">
+      <span id="flipbook-viewer-title" style="font-weight:700;font-size:.98rem;">📖 Flipbook-kuvaesitys</span>
+      <button type="button" onclick="closeFlipbookViewerLightbox()"
+              style="background:transparent;border:0;color:#ccc;font-size:1.4rem;cursor:pointer;line-height:1;padding:2px 6px;" aria-label="Sulje">&times;</button>
+    </div>
+    <iframe id="flipbook-viewer-iframe" src="about:blank" style="flex:1;width:100%;border:0;background:#FBF9F5;"></iframe>
   </div>
 </div>
 
@@ -594,6 +618,34 @@ function closeLightbox(e) {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('lightbox-overlay').classList.contains('open')) {
     closeLightbox({target: document.getElementById('lightbox-overlay')});
+  }
+  if (e.key === 'Escape' && document.getElementById('flipbook-viewer-overlay')?.style.display === 'flex') {
+    closeFlipbookViewerLightbox();
+  }
+});
+
+function openFlipbookViewerLightbox(url, title) {
+  const overlay = document.getElementById('flipbook-viewer-overlay');
+  const iframe = document.getElementById('flipbook-viewer-iframe');
+  const titleEl = document.getElementById('flipbook-viewer-title');
+  if (!overlay || !iframe) return;
+  if (titleEl) titleEl.textContent = '📖 ' + (title || 'Flipbook-kuvaesitys');
+  iframe.src = url;
+  overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeFlipbookViewerLightbox() {
+  const overlay = document.getElementById('flipbook-viewer-overlay');
+  const iframe = document.getElementById('flipbook-viewer-iframe');
+  if (iframe) iframe.src = 'about:blank';
+  if (overlay) overlay.style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+window.addEventListener('message', e => {
+  if (e && e.data && e.data.type === 'CLOSE') {
+    closeFlipbookViewerLightbox();
   }
 });
 

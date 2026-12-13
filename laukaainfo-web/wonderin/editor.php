@@ -738,6 +738,9 @@ function renderMemoryCard(m) {
     if (m.media_type === 'IMAGE') return `<img src="${escHtml(m.media_url)}" class="memory-media" alt="${escHtml(title)}" referrerpolicy="no-referrer" loading="lazy">`;
     if (m.media_type === 'VIDEO') return `<a href="${escHtml(m.media_url)}" target="_blank" class="btn btn-outline btn-sm mt-8">▶ Katso video</a>`;
     if (m.media_type === 'AUDIO') return `<audio controls src="${escHtml(m.media_url)}" style="width:100%;margin-top:8px;"></audio>`;
+    if (/\/wonderin\/flip\//i.test(m.media_url)) {
+      return `<button type="button" onclick="openFlipbookViewUrl('${escHtml(m.media_url)}')" class="btn btn-outline btn-sm mt-8" style="border-color:rgba(16,185,129,0.5);color:#6ee7b7;">📖 Katso Flipbook-kuvaesitys</button>`;
+    }
     return `<a href="${escHtml(m.media_url)}" target="_blank" class="btn btn-outline btn-sm mt-8">📄 Avaa</a>`;
   })() : '';
 
@@ -1033,6 +1036,13 @@ async function saveMemory() {
   } else {
     toast(res.error || 'Virhe tallennuksessa.', 'error');
   }
+}
+
+function openFlipbookViewUrl(url) {
+  const iframe = document.getElementById('flipbook-iframe');
+  if (!iframe || !url) return;
+  iframe.src = url;
+  openModal('modal-flipbook');
 }
 
 function openFlipbookModal() {
