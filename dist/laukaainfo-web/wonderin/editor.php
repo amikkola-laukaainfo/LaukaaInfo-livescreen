@@ -546,9 +546,18 @@ $state_info = $state_labels[$map_state] ?? ['Tuntematon', 'badge-draft'];
         </div>
       </div>
       <div class="form-group" id="media-url-group">
-        <label class="form-label">Media-URL</label>
-        <input class="form-control" id="memory-media-url" placeholder="https://…">
-        <span class="form-hint">Linkki kuvaan, videoon tai äänitallenteeseen (esim. Google Drive, YouTube, Dropbox)</span>
+        <label class="form-label">Media-URL tai kuvan lataus</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input class="form-control" id="memory-media-url" placeholder="https://…" style="flex:1;min-width:200px;" oninput="updateMemoryMediaPreview()">
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('memory-image-file').click()" id="btn-upload-memory-img" style="border-color:rgba(16,185,129,0.5);color:#6ee7b7;white-space:nowrap;">📷 Lataa kuva</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="convertGooglePhotosLink()" id="btn-convert-gphoto" style="white-space:nowrap;">🔍 Muunna Google Kuvat</button>
+        </div>
+        <input type="file" id="memory-image-file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="uploadMemoryImageToImageKit(this)">
+        <div id="memory-upload-status" class="form-hint" style="margin-top:4px;display:none;"></div>
+        <div id="memory-media-preview-wrap" style="margin-top:8px;display:none;">
+          <img id="memory-media-preview" src="" alt="Esikatselu" referrerpolicy="no-referrer" style="max-height:140px;max-width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.12);object-fit:contain;background:#000;">
+        </div>
+        <span class="form-hint">Voit ladata valokuvan suoraan (pakataan automaattisesti ImageKitiin) tai liittää Google Kuvat-, Google Drive-, YouTube- tai Dropbox-linkin.</span>
       </div>
       <div class="form-group">
         <label class="form-label">Tarina</label>
@@ -634,6 +643,8 @@ const CAN_EDIT  = <?= $can_edit ? 'true' : 'false' ?>;
 const JWT_TOKEN = <?= json_encode($jwt) ?>;
 const PLACES    = <?= json_encode($places) ?>;
 const FLIPBOOK_APP_URL = localStorage.getItem('wonderin_flipbook_url') || 'https://laukaainfo.fi/wonderin/flip/';
+const FLIP_BRIDGE_URL  = 'https://duxluwyqxvbmkkjzuzkz.supabase.co/functions/v1/flip-bridge';
+let loadedMemoriesById = {};
 
 let selectedPlaceId = null;
 let leafletMap = null;
@@ -713,6 +724,8 @@ async function loadMemories(placeId) {
 
   const res = await apiGet(`api/memories.php?place_id=${encodeURIComponent(placeId)}`);
   const memories = (res && Array.isArray(res.data)) ? res.data : [];
+  loadedMemoriesById = {};
+  memories.forEach(m => { if (m && m.id) loadedMemoriesById[m.id] = m; });
 
   // Päivitä tilasto
   document.getElementById('stat-memories').textContent = memories.length;
@@ -968,6 +981,9 @@ function openAddMemoryModal() {
   if (!CAN_EDIT || !selectedPlaceId) { toast('Valitse ensin paikka.', 'error'); return; }
   clearForm(['memory-id','memory-title','memory-year','memory-media-url','memory-story']);
   document.getElementById('memory-media-type').value = '';
+  const st = document.getElementById('memory-upload-status');
+  if (st) { st.style.display = 'none'; st.textContent = ''; }
+  updateMemoryMediaPreview();
   document.getElementById('modal-memory-title').textContent = 'Lisää muisto';
   openModal('modal-memory');
 }
@@ -980,6 +996,9 @@ function editMemory(m) {
   document.getElementById('memory-media-type').value   = m.media_type || '';
   document.getElementById('memory-media-url').value    = m.media_url || '';
   document.getElementById('memory-story').value        = m.description || m.story_text || '';
+  const st = document.getElementById('memory-upload-status');
+  if (st) { st.style.display = 'none'; st.textContent = ''; }
+  updateMemoryMediaPreview();
   document.getElementById('modal-memory-title').textContent = 'Muokkaa muistoa';
   openModal('modal-memory');
 }
@@ -1095,11 +1114,177 @@ window.addEventListener('message', async (event) => {
 
 async function deleteMemory(id) {
   if (!confirm('Poistetaanko tämä muisto?')) return;
+  const mem = loadedMemoriesById[id];
   const res = await apiPost('api/memories.php', { action: 'delete', id });
   if (res.ok) {
+    if (mem && mem.media_url && mem.media_url.includes('ik.imagekit.io')) {
+      try {
+        await fetch(FLIP_BRIDGE_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + (JWT_TOKEN || ''),
+          },
+          body: JSON.stringify({ action: 'imagekit_delete', fileUrl: mem.media_url }),
+        });
+      } catch (e) {
+        console.warn('ImageKit delete failed:', e);
+      }
+    }
     toast('Muisto poistettu.', 'success');
     loadMemories(selectedPlaceId);
   } else toast(res.error || 'Virhe.', 'error');
+}
+
+function updateMemoryMediaPreview() {
+  const url = (document.getElementById('memory-media-url')?.value || '').trim();
+  const type = document.getElementById('memory-media-type')?.value || '';
+  const wrap = document.getElementById('memory-media-preview-wrap');
+  const img  = document.getElementById('memory-media-preview');
+  if (!wrap || !img) return;
+  const looksLikeImage = url && (
+    type === 'IMAGE' ||
+    url.includes('ik.imagekit.io') ||
+    url.includes('googleusercontent.com') ||
+    /\.(jpg|jpeg|png|gif|webp)($|\?)/i.test(url)
+  );
+  if (looksLikeImage) {
+    img.src = url;
+    wrap.style.display = 'block';
+  } else {
+    img.src = '';
+    wrap.style.display = 'none';
+  }
+}
+
+async function convertGooglePhotosLink() {
+  const input = document.getElementById('memory-media-url');
+  const url = (input?.value || '').trim();
+  if (!url) { toast('Liitä ensin Google Kuvat -linkki.', 'error'); return; }
+  if (!url.includes('photos.app.goo.gl') && !url.includes('photos.google.com')) {
+    toast('Linkki ei ole Google Kuvat -jakolinkki.', 'error');
+    return;
+  }
+  const btn = document.getElementById('btn-convert-gphoto');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Muunnetaan…'; }
+  try {
+    let resolved = '';
+    const r1 = await apiGet(`api/resolve_url.php?url=${encodeURIComponent(url)}`);
+    if (r1 && r1.ok && r1.image_url) {
+      resolved = r1.image_url;
+    } else {
+      const r2 = await fetch(`resolve-gphoto.php?url=${encodeURIComponent(url)}`).then(r => r.json()).catch(() => null);
+      if (r2 && r2.success && r2.imageUrl) resolved = r2.imageUrl;
+    }
+    if (resolved) {
+      input.value = resolved;
+      const sel = document.getElementById('memory-media-type');
+      if (sel) sel.value = 'IMAGE';
+      updateMemoryMediaPreview();
+      toast('✅ Google Kuvat -linkki muunnettu!', 'success');
+    } else {
+      toast('Linkkiä ei voitu muuntaa. Tarkista että albumi/kuva on jaettu.', 'error');
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔍 Muunna Google Kuvat'; }
+  }
+}
+
+function resizeAndCompressMemoryImage(file, maxDim = 1600, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const objUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(objUrl);
+      let w = img.naturalWidth || 1600;
+      let h = img.naturalHeight || 1200;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) { resolve(file); return; }
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob((blob) => {
+        if (!blob) { resolve(file); return; }
+        const baseName = (file.name || 'muisto').replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+      }, 'image/jpeg', quality);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      reject(new Error('Kuvan lukeminen epäonnistui.'));
+    };
+    img.src = objUrl;
+  });
+}
+
+async function uploadMemoryImageToImageKit(fileInput) {
+  const file = fileInput?.files?.[0];
+  if (!file) return;
+  const statusEl = document.getElementById('memory-upload-status');
+  const btn = document.getElementById('btn-upload-memory-img');
+  if (statusEl) { statusEl.style.display = 'block'; statusEl.textContent = '⏳ Pakataan ja ladataan kuvaa ImageKitiin…'; }
+  if (btn) btn.disabled = true;
+
+  try {
+    const compressed = await resizeAndCompressMemoryImage(file, 1600, 0.82);
+    const authRes = await fetch(FLIP_BRIDGE_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + (JWT_TOKEN || ''),
+      },
+      body: JSON.stringify({ action: 'imagekit_auth' }),
+    });
+    const auth = await authRes.json();
+    if (!authRes.ok || !auth.token || !auth.signature || !auth.publicKey) {
+      throw new Error(auth.error || 'ImageKit-valtuutus epäonnistui.');
+    }
+
+    const folder = `/muistokartta/memories/${MAP_ID || 'kartta'}/${selectedPlaceId || 'piste'}`;
+    const fd = new FormData();
+    fd.append('file', compressed);
+    fd.append('fileName', compressed.name);
+    fd.append('publicKey', auth.publicKey);
+    fd.append('signature', auth.signature);
+    fd.append('expire', String(auth.expire));
+    fd.append('token', auth.token);
+    fd.append('folder', folder);
+    fd.append('useUniqueFileName', 'true');
+
+    const upRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
+      method: 'POST',
+      body: fd,
+    });
+    const uploaded = await upRes.json();
+    if (!upRes.ok || !uploaded.url) {
+      throw new Error(uploaded.message || 'ImageKit-lataus epäonnistui.');
+    }
+
+    document.getElementById('memory-media-url').value = uploaded.url;
+    document.getElementById('memory-media-type').value = 'IMAGE';
+    updateMemoryMediaPreview();
+    if (statusEl) {
+      const kb = Math.round(compressed.size / 1024);
+      statusEl.textContent = `✅ Kuva ladattu ja pakattu (${kb} kt).`;
+    }
+    toast('Kuva ladattu ImageKitiin!', 'success');
+  } catch (err) {
+    if (statusEl) statusEl.textContent = '❌ ' + (err?.message || 'Lataus epäonnistui.');
+    toast(err?.message || 'Kuvan lataus epäonnistui.', 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+    if (fileInput) fileInput.value = '';
+  }
 }
 
 async function saveMapTitle(val) {
