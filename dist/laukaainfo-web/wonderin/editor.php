@@ -339,11 +339,11 @@ $state_info = $state_labels[$map_state] ?? ['Tuntematon', 'badge-draft'];
     <!-- Ei aktiivista karttaa -->
     <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;">
       <div style="font-size:4rem;margin-bottom:20px;">🗺️</div>
-      <h2>Tervetuloa, <?= h(explode('@', $user['email'] ?? 'käyttäjä')[0]) ?>!</h2>
-      <p class="text-muted mt-8" style="max-width:380px;">
-        Sinulla ei ole vielä muistokarttoja. Lunasta aktivointikoodi aloittaaksesi.
+      <h2>Tervetuloa omalle muistokartallesi ❤️</h2>
+      <p class="text-muted mt-8" style="max-width:460px;">
+        Täällä voit koota vanhat valokuvat, kaitafilmit, videot, äänitteet, albumit ja tarinat yhteen paikkaan. Sinulla ei ole vielä muistokarttaa – lunasta aktivointikoodi aloittaaksesi.
       </p>
-      <a href="redeem.php" class="btn btn-gold btn-lg mt-20">🎁 Lunasta aktivointikoodi</a>
+      <a href="redeem.php" class="btn btn-gold btn-lg mt-20">Lunasta aktivointikoodi →</a>
     </div>
     <?php endif; ?>
   </main>
@@ -513,7 +513,7 @@ $state_info = $state_labels[$map_state] ?? ['Tuntematon', 'badge-draft'];
       <span>📖 Flipbook-kuvaesitys (Muistokartta)</span>
       <button type="button" class="modal-close" onclick="closeFlipbookModal()">✕</button>
     </div>
-    <iframe id="flipbook-iframe" src="about:blank" style="flex:1;width:100%;border:0;background:#0b0f19;" allow="microphone; autoplay"></iframe>
+    <iframe id="flipbook-iframe" src="about:blank" style="flex:1;width:100%;border:0;background:#0b0f19;" allow="microphone"></iframe>
   </div>
 </div>
 

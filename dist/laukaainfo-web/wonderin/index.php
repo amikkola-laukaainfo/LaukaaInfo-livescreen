@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
             if ($res['status'] === 200 || $res['status'] === 204) {
                 $step = 'magic_sent';
-                $info = 'Kirjautumislinkki lähetetty osoitteeseen ' . htmlspecialchars($email, ENT_QUOTES) . '. Tarkista sähköpostisi.';
+                $info = 'Kirjautumislinkki on lähetetty osoitteeseen ' . htmlspecialchars($email, ENT_QUOTES) . '.';
             } else {
                 $err_msg = '';
                 if (!empty($res['data'])) {
@@ -139,12 +139,14 @@ if ($auth_message === 'required') $error = 'Kirjaudu sisään jatkaaksesi.';
 <main class="landing-hero">
   <div class="hero-icon">🗺️</div>
 
-  <h1 style="max-width:600px;">
-    <span class="text-gold">Perheesi muistot</span><br>kartalla – ikuisesti
+  <h1 style="max-width:640px;">
+    Tervetuloa <span class="text-gold">omalle muistokartallesi</span> ❤️
   </h1>
-  <p class="text-muted mt-8" style="max-width:480px; font-size:1.05rem;">
-    Rakenna digitaalinen muistokartta, johon yhdistyvät vanhat valokuvat, kaitafilmit,
-    äänitteet ja tarinat – paikkoihin sidottuna.
+  <p class="text-muted mt-8" style="max-width:560px; font-size:1.05rem;">
+    Täällä voit koota vanhat valokuvat, kaitafilmit, videot, äänitteet ja tarinat yhteen paikkaan. Lisää muistoihin liittyvät paikat kartalle ja rakenna vähitellen omaa tai koko perheen yhteistä muistojen maailmaa.
+  </p>
+  <p class="text-muted mt-8" style="max-width:560px; font-size:0.98rem;">
+    Voit myös koota kuvista näyttäviä albumeita ja kuvaesityksiä, joissa vanhat kuvat pääsevät taas kertomaan tarinaansa.
   </p>
 
   <div class="card card-gold mt-24" style="max-width:460px; width:100%;">
@@ -155,10 +157,10 @@ if ($auth_message === 'required') $error = 'Kirjaudu sisään jatkaaksesi.';
         <div><?= $info ?></div>
       </div>
       <p class="text-muted text-sm mt-12">
-        Napsauta sähköpostissa olevaa linkkiä – sinut ohjataan automaattisesti muistokartallesi.
+        Tarkista sähköpostisi ja napsauta viestissä olevaa linkkiä. Pääset sen kautta suoraan omalle muistokartallesi.
       </p>
       <div class="mt-16">
-        <a href="index.php" class="btn btn-outline w-full">← Palaa</a>
+        <a href="index.php" class="btn btn-outline w-full">← Palaa etusivulle</a>
       </div>
 
     <?php else: ?>
@@ -207,7 +209,7 @@ if ($auth_message === 'required') $error = 'Kirjaudu sisään jatkaaksesi.';
   <!-- Aktivointikoodin lunastus -->
   <div class="card mt-16" style="max-width:460px; width:100%; text-align:center;">
     <p class="text-muted text-sm">
-      Oletko ostanut Mediazoon digitointipalvelun?
+      Onko sinulla Mediazoon digitointipalvelusta saatu aktivointikoodi?
       <a href="redeem.php" class="text-gold">Lunasta aktivointikoodi →</a>
     </p>
   </div>
@@ -216,18 +218,18 @@ if ($auth_message === 'required') $error = 'Kirjaudu sisään jatkaaksesi.';
   <div class="grid-3 mt-32" style="max-width:860px; width:100%;">
     <div class="card" style="text-align:center;">
       <div style="font-size:2rem; margin-bottom:10px;">📍</div>
-      <h4>Paikkoihin sidottu</h4>
-      <p class="text-muted text-sm mt-4">Kiinnitä muistot kartalle – talvisodan mökki, mummon synnyinkoti, häiden kirkko.</p>
+      <h4>Muistot löytävät paikkansa</h4>
+      <p class="text-muted text-sm mt-4">Missä oli lapsuudenkoti? Entä mummolan piha, vanha koulu tai paikka, jossa tapahtui jotain erityistä? Merkitse muistot kartalle.</p>
     </div>
     <div class="card" style="text-align:center;">
       <div style="font-size:2rem; margin-bottom:10px;">🎞️</div>
-      <h4>Multimedia</h4>
-      <p class="text-muted text-sm mt-4">Kuvat, videot, äänitteet ja kaitafilmit – kaikki samassa paikassa.</p>
+      <h4>Kuvat ja tarinat heräävät eloon</h4>
+      <p class="text-muted text-sm mt-4">Valokuvat, kaitafilmit, videot ja äänitteet. Kokoa kuvista albumeita, selaa niitä kuin kirjaa ja liitä mukaan tarinoita ja puhetta.</p>
     </div>
     <div class="card" style="text-align:center;">
       <div style="font-size:2rem; margin-bottom:10px;">👨‍👩‍👧‍👦</div>
-      <h4>Jaa perheelle</h4>
-      <p class="text-muted text-sm mt-4">Lähetä katselukoodi sisaruksille – ei rekisteröitymistä, vain suora pääsy.</p>
+      <h4>Muistot kuuluvat kaikille</h4>
+      <p class="text-muted text-sm mt-4">Jaa oma muistokarttasi läheisten kanssa. Perheenjäsenet voivat tutustua muistoihin helposti katselukoodin avulla – ilman omaa käyttäjätiliä.</p>
     </div>
   </div>
 </main>
