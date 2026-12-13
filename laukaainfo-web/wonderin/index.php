@@ -81,6 +81,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if ($action === 'password_login') {
+        $email    = trim($_POST['email'] ?? '');
+        $password = (string)($_POST['password'] ?? '');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+            $error = 'Syötä sähköpostiosoite ja salasana.';
+        } else {
+            $pw_res = supabase_request('POST', '/auth/v1/token?grant_type=password', [
+                'email'    => $email,
+                'password' => $password,
+            ]);
+            if ($pw_res['status'] === 200 && !empty($pw_res['data']['access_token']) && !empty($pw_res['data']['user'])) {
+                $_SESSION['access_token'] = $pw_res['data']['access_token'];
+                $_SESSION['user']         = $pw_res['data']['user'];
+                header('Location: ' . APP_BASE_URL . '/editor.php');
+                exit;
+            } else {
+                $msg = is_array($pw_res['data']) ? ($pw_res['data']['error_description'] ?? $pw_res['data']['msg'] ?? '') : '';
+                $error = 'Salasanakirjautuminen epäonnistui' . ($msg ? ': ' . $msg : '. Tarkista sähköposti ja salasana.');
+            }
+        }
+    }
+
     // Aktivointikoodi (katselu-PIN-koodilla suoraan katselijaksi)
     if ($action === 'viewer_pin') {
         $pin = strtoupper(trim($_POST['pin'] ?? ''));
@@ -184,6 +206,27 @@ if ($auth_message === 'required') $error = 'Kirjaudu sisään jatkaaksesi.';
           📨 Lähetä kirjautumislinkki
         </button>
       </form>
+
+      <details style="margin-top:14px;"<?= (isset($_POST['action']) && $_POST['action'] === 'password_login') || strpos($error, '429') !== false ? ' open' : '' ?>>
+        <summary style="cursor:pointer;font-size:.82rem;color:var(--text2);user-select:none;">🔑 Admin / kirjautuminen salasanalla (ei sähköpostirajaa)</summary>
+        <form method="POST" action="index.php" style="margin-top:10px;">
+          <input type="hidden" name="action" value="password_login">
+          <div class="form-group">
+            <label class="form-label" for="pw-email">Sähköpostiosoite</label>
+            <input class="form-control" type="email" name="email" id="pw-email"
+                   value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES) ?>"
+                   placeholder="admin@laukaainfo.fi" required autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pw-pass">Salasana</label>
+            <input class="form-control" type="password" name="password" id="pw-pass"
+                   placeholder="••••••••" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-outline w-full mt-8">
+            🔐 Kirjaudu salasanalla
+          </button>
+        </form>
+      </details>
 
       <div class="divider"></div>
 

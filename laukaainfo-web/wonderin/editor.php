@@ -1079,7 +1079,7 @@ window.addEventListener('message', async (event) => {
       action: 'create',
       place_id: targetPlaceId,
       title: msg.title || 'Flipbook-kuvaesitys',
-      media_type: 'LINK',
+      media_type: 'DOCUMENT',
       media_url: viewUrl,
       description: msg.description || 'Interaktiivinen Flipbook-kuvaesitys',
     });
