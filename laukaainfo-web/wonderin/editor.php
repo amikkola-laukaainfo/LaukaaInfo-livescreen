@@ -325,7 +325,10 @@ $state_info = $state_labels[$map_state] ?? ['Tuntematon', 'badge-draft'];
         <div class="flex items-center justify-between mb-12">
           <h3 id="memory-place-title">Muistot</h3>
           <?php if ($can_edit): ?>
-          <button class="btn btn-gold btn-sm" onclick="openAddMemoryModal()">＋ Lisää muisto</button>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openFlipbookModal()" style="border-color:rgba(16,185,129,0.5);color:#6ee7b7;">📖 Flipbook-albumi</button>
+            <button class="btn btn-gold btn-sm" onclick="openAddMemoryModal()">＋ Lisää muisto</button>
+          </div>
           <?php endif; ?>
         </div>
         <div class="memory-timeline" id="memory-list"></div>
@@ -504,6 +507,16 @@ $state_info = $state_labels[$map_state] ?? ['Tuntematon', 'badge-draft'];
 </div>
 
 <!-- Lisää / muokkaa muisto -->
+<div class="modal-overlay" id="modal-flipbook">
+  <div class="modal" style="width:94vw;max-width:1180px;height:88vh;display:flex;flex-direction:column;padding:0;overflow:hidden;">
+    <div class="modal-header" style="padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;">
+      <span>📖 Flipbook-kuvaesitys (Muistokartta)</span>
+      <button type="button" class="modal-close" onclick="closeFlipbookModal()">✕</button>
+    </div>
+    <iframe id="flipbook-iframe" src="about:blank" style="flex:1;width:100%;border:0;background:#0b0f19;" allow="microphone; autoplay"></iframe>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-memory">
   <div class="modal" style="max-width:640px;">
     <div class="modal-title">
@@ -618,7 +631,9 @@ $state_info = $state_labels[$map_state] ?? ['Tuntematon', 'badge-draft'];
 // ── Globaalit tilat ──────────────────────────────────────────────────────────
 const MAP_ID    = <?= json_encode($active_map_id) ?>;
 const CAN_EDIT  = <?= $can_edit ? 'true' : 'false' ?>;
+const JWT_TOKEN = <?= json_encode($jwt) ?>;
 const PLACES    = <?= json_encode($places) ?>;
+const FLIPBOOK_APP_URL = localStorage.getItem('wonderin_flipbook_url') || 'https://laukaainfo.fi/wonderin/flip/';
 
 let selectedPlaceId = null;
 let leafletMap = null;
@@ -1019,6 +1034,54 @@ async function saveMemory() {
     toast(res.error || 'Virhe tallennuksessa.', 'error');
   }
 }
+
+function openFlipbookModal() {
+  if (!CAN_EDIT || !selectedPlaceId || !MAP_ID) {
+    toast('Valitse ensin paikka.', 'error');
+    return;
+  }
+  const iframe = document.getElementById('flipbook-iframe');
+  if (!iframe) return;
+  const sep = FLIPBOOK_APP_URL.includes('?') ? '&' : '?';
+  iframe.src = `${FLIPBOOK_APP_URL}${sep}mode=edit&mapId=${encodeURIComponent(MAP_ID)}&pointId=${encodeURIComponent(selectedPlaceId)}&token=${encodeURIComponent(JWT_TOKEN || '')}`;
+  openModal('modal-flipbook');
+}
+
+function closeFlipbookModal() {
+  const iframe = document.getElementById('flipbook-iframe');
+  if (iframe) iframe.src = 'about:blank';
+  closeModal('modal-flipbook');
+}
+
+window.addEventListener('message', async (event) => {
+  const msg = event && event.data;
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'CLOSE') {
+    closeFlipbookModal();
+    return;
+  }
+  if (msg.type === 'FLIP_SAVED' && msg.presentationId) {
+    const targetPlaceId = msg.pointId || selectedPlaceId;
+    if (!targetPlaceId) return;
+    const sep = FLIPBOOK_APP_URL.includes('?') ? '&' : '?';
+    const viewUrl = `${FLIPBOOK_APP_URL}${sep}mode=view&presentationId=${encodeURIComponent(msg.presentationId)}`;
+    const res = await apiPost('api/memories.php', {
+      action: 'create',
+      place_id: targetPlaceId,
+      title: msg.title || 'Flipbook-kuvaesitys',
+      media_type: 'LINK',
+      media_url: viewUrl,
+      description: msg.description || 'Interaktiivinen Flipbook-kuvaesitys',
+    });
+    closeFlipbookModal();
+    if (res && res.ok) {
+      toast('Flipbook-kuvaesitys liitetty muistopaikkaan!', 'success');
+      loadMemories(targetPlaceId);
+    } else {
+      toast((res && res.error) || 'Flipbook tallennettiin, mutta muistolinkin lisäys epäonnistui.', 'error');
+    }
+  }
+});
 
 async function deleteMemory(id) {
   if (!confirm('Poistetaanko tämä muisto?')) return;
