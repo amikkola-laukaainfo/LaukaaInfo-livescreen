@@ -85,10 +85,11 @@
                 try {
                     const { data: dbPlaces } = await sb
                         .from('places')
-                        .select('id, place_id, name, canonical_name, type, municipality, lat, lon')
+                        .select('id, place_id, name, canonical_name, type, municipality, lat, lon, status')
+                        .neq('status', 'deleted')
                         .order('name');
                     if (dbPlaces && dbPlaces.length) {
-                        placesData = dbPlaces;
+                        placesData = dbPlaces.filter(p => p.status !== 'deleted');
                     }
                 } catch (err) {
                     console.warn('[SmartSearch] Paikkojen lataus Supabasesta epäonnistui:', err);
