@@ -285,7 +285,7 @@
             return new Date(year, month, day, hours, mins).getTime();
         }
 
-        const thirtyDaysAgoTs = nowTs - 30 * 86400000;
+        const thirtyDaysAgoTs = Date.now() - 30 * 86400000;
         if (kohdeEvRaw.status === 'fulfilled' && kohdeEvRaw.value.length) {
             kohdeEvRaw.value.forEach(p => {
                 if (!p || !p.title) return;
