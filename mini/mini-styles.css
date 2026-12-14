@@ -1,14 +1,14 @@
 :root {
-    --bg: #0b1120;
-    --surface: #131c31;
-    --surface-2: #1c2842;
-    --border: rgba(255, 255, 255, 0.09);
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-2: #818cf8;
-    --green: #10b981;
-    --amber: #f59e0b;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #e2e8f0;
+    --border: rgba(15, 23, 42, 0.1);
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-2: #4f46e5;
+    --green: #059669;
+    --amber: #d97706;
     --nav-h: 66px;
 }
 
@@ -31,7 +31,7 @@ html, body {
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(11, 17, 32, 0.92);
+    background: rgba(241, 245, 249, 0.94);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     padding: calc(0.65rem + env(safe-area-inset-top)) 1rem 0.65rem 1rem;
@@ -48,6 +48,15 @@ html, body {
     display: flex;
     align-items: center;
     gap: 0.55rem;
+}
+
+.mini-logo-img {
+    height: 32px;
+    width: auto;
+    max-width: 110px;
+    object-fit: contain;
+    border-radius: 8px;
+    flex-shrink: 0;
 }
 
 .mini-logo {
@@ -129,9 +138,9 @@ html, body {
 }
 
 .gps-btn.active {
-    background: rgba(16, 185, 129, 0.16);
-    border-color: rgba(16, 185, 129, 0.45);
-    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(5, 150, 105, 0.4);
+    color: #047857;
 }
 
 .mini-main {
@@ -210,8 +219,8 @@ html, body {
 }
 
 .chip.active {
-    background: rgba(56, 189, 248, 0.18);
-    border-color: rgba(56, 189, 248, 0.5);
+    background: var(--accent);
+    border-color: var(--accent);
     color: #fff;
 }
 
@@ -231,6 +240,7 @@ html, body {
     justify-content: space-between;
     gap: 0.75rem;
     cursor: pointer;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     transition: border-color 0.15s ease;
 }
 
@@ -262,20 +272,20 @@ html, body {
     font-size: 0.68rem;
     font-weight: 700;
     background: var(--surface-2);
-    color: #cbd5e1;
+    color: #334155;
 }
 
-.badge-event { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-.badge-place { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-.badge-story { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; }
-.badge-company { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
-.badge-route   { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+.badge-event { background: #fef3c7; color: #92400e; }
+.badge-place { background: #d1fae5; color: #065f46; }
+.badge-story { background: #e0e7ff; color: #3730a3; }
+.badge-company { background: #e0f2fe; color: #075985; }
+.badge-route   { background: #ccfbf1; color: #115e59; }
 
 .mini-card-title {
     font-family: 'Outfit', sans-serif;
     font-size: 0.98rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--text);
     margin: 0 0 0.2rem 0;
 }
 
@@ -307,7 +317,7 @@ html, body {
 .fav-btn.saved {
     background: rgba(245, 158, 11, 0.18);
     border-color: rgba(245, 158, 11, 0.45);
-    color: #fbbf24;
+    color: #b45309;
 }
 
 #mini-map-wrap {
@@ -330,7 +340,7 @@ html, body {
     right: 0;
     bottom: 0;
     z-index: 50;
-    background: rgba(11, 17, 32, 0.96);
+    background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
     display: grid;
@@ -367,7 +377,7 @@ html, body {
     position: fixed;
     inset: 0;
     z-index: 80;
-    background: rgba(2, 6, 23, 0.72);
+    background: rgba(15, 23, 42, 0.45);
     display: none;
     align-items: flex-end;
     justify-content: center;
@@ -391,7 +401,7 @@ html, body {
 .sheet-handle {
     width: 40px;
     height: 4px;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.18);
     border-radius: 99px;
     margin: 0 auto 0.9rem auto;
 }
