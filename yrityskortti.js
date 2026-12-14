@@ -951,24 +951,33 @@
                 });
             }
 
+            // Shared helper: block landline numbers (35814... / 014...) from WhatsApp
+            function buildWhatsAppHref(rawWaField, fallbackPhone) {
+                const waVal = (rawWaField || '').trim();
+                const isDisabled = !waVal || waVal === '-' || waVal === 'false' || waVal === '0';
+                const isLandlineDigits = (digits) => /^((00)?35814|014)/.test(digits || '');
+
+                if (!isDisabled) {
+                    if (waVal.startsWith('http')) {
+                        const urlDigits = waVal.replace(/[^0-9]/g, '');
+                        return isLandlineDigits(urlDigits) ? '' : waVal;
+                    }
+                    const rawNum = waVal === 'true' ? (fallbackPhone || '') : waVal;
+                    const waNum = rawNum.replace(/[^0-9]/g, '');
+                    return (waNum && !isLandlineDigits(waNum)) ? `https://wa.me/${waNum}` : '';
+                }
+                if (fallbackPhone && fallbackPhone !== '-') {
+                    const waNum = fallbackPhone.replace(/[^0-9]/g, '');
+                    return (waNum && !isLandlineDigits(waNum)) ? `https://wa.me/${waNum}` : '';
+                }
+                return '';
+            }
+
             // WhatsApp: field can be a phone number, 'true', or a full wa.me URL
             const waField = (company.whatsapp || '').trim();
             if (waField && waField !== '-' && waField !== 'false' && waField !== '0') {
                 const wa = document.createElement('a');
-                let waHref = '';
-
-                if (waField.startsWith('http')) {
-                    // Already a full URL
-                    waHref = waField;
-                } else if (waField === 'true') {
-                    // Use the company's main phone number
-                    const waNum = (company.puhelin || '').replace(/[^0-9]/g, '');
-                    if (waNum) waHref = `https://wa.me/${waNum}`;
-                } else {
-                    // It's a phone number — strip non-digits and build link
-                    const waNum = waField.replace(/[^0-9]/g, '');
-                    if (waNum) waHref = `https://wa.me/${waNum}`;
-                }
+                const waHref = buildWhatsAppHref(waField, company.puhelin);
 
                 if (waHref) {
                     wa.href = waHref;
@@ -1474,9 +1483,10 @@
                 hasBarActions = true;
             }
 
-            const waNum = (company.whatsapp || company.puhelin || '').replace(/[^0-9]/g, '');
-            if (waNum) {
-                mobileBar.innerHTML += `<a href="https://wa.me/${waNum}" target="_blank" style="flex:1;background:#25D366;color:white;padding:12px 10px;border-radius:12px;text-align:center;text-decoration:none;font-weight:700;font-size:0.9rem;">💬 WhatsApp</a>`;
+            const waBarRaw = (company.whatsapp || company.puhelin || '').replace(/[^0-9]/g, '');
+            const waBarHref = (waBarRaw && !/^((00)?35814|014)/.test(waBarRaw)) ? `https://wa.me/${waBarRaw}` : '';
+            if (waBarHref) {
+                mobileBar.innerHTML += `<a href="${waBarHref}" target="_blank" style="flex:1;background:#25D366;color:white;padding:12px 10px;border-radius:12px;text-align:center;text-decoration:none;font-weight:700;font-size:0.9rem;">💬 WhatsApp</a>`;
                 hasBarActions = true;
             }
 
@@ -1680,20 +1690,22 @@
 
         if (actWa) {
             const waField = (company.whatsapp || '').trim();
+            const isLandlineDigits = (digits) => /^((00)?35814|014)/.test(digits || '');
             let waHref = '';
             if (waField && waField !== '-' && waField !== 'false' && waField !== '0') {
                 if (waField.startsWith('http')) {
-                    waHref = waField;
+                    const urlDigits = waField.replace(/[^0-9]/g, '');
+                    if (!isLandlineDigits(urlDigits)) waHref = waField;
                 } else if (waField === 'true') {
                     const waNum = (company.puhelin || '').replace(/[^0-9]/g, '');
-                    if (waNum) waHref = `https://wa.me/${waNum}`;
+                    if (waNum && !isLandlineDigits(waNum)) waHref = `https://wa.me/${waNum}`;
                 } else {
                     const waNum = waField.replace(/[^0-9]/g, '');
-                    if (waNum) waHref = `https://wa.me/${waNum}`;
+                    if (waNum && !isLandlineDigits(waNum)) waHref = `https://wa.me/${waNum}`;
                 }
             } else if (company.puhelin && company.puhelin !== '-') {
                 const waNum = company.puhelin.replace(/[^0-9]/g, '');
-                if (waNum) waHref = `https://wa.me/${waNum}`;
+                if (waNum && !isLandlineDigits(waNum)) waHref = `https://wa.me/${waNum}`;
             }
 
             if (waHref) {

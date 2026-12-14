@@ -195,12 +195,14 @@
         if (statusEl) statusEl.textContent = 'Päivitetään tietoja...';
 
         const [placesRaw, postsRaw, kohdeEvRaw, kseRaw, visitRaw, compRaw, routesRaw] = await Promise.allSettled([
-            sbFetch('/rest/v1/places?select=*&limit=200'),
+            sbFetch('/rest/v1/places?select=*&status=neq.deleted&limit=200'),
             sbFetch('/rest/v1/posts?select=id,type,title,description,place_id,municipality,status,visibility,created_at&type=in.(INFO,knowledge,article)&order=created_at.desc&limit=40'),
             sbFetch('/rest/v1/posts?type=in.(event,offer)&status=in.(published,APPROVED)&visibility=eq.public&select=id,type,title,description,place_id,target_id,event_start_at,offer_end_at,municipality,created_at&order=created_at.desc&limit=50'),
             fetch(KSE_URL).then(r => r.ok ? r.json() : null).catch(() => null),
             fetch('../tapahtumat_geo.json').then(r => r.ok ? r.json() : []).catch(() => []),
-            fetch('../companies_data.json').then(r => r.ok ? r.json() : []).catch(() => []),
+            fetch('https://www.mediazoo.fi/laukaainfo-web/get_companies.php?t=' + Date.now())
+                .then(r => r.ok ? r.json() : Promise.reject())
+                .catch(() => fetch('../companies_data.json').then(r => r.ok ? r.json() : []).catch(() => [])),
             sbFetch('/rest/v1/routes?select=id,title,description,distance_meters,category,route_geojson&visibility=eq.public&limit=100')
         ]);
 
@@ -231,7 +233,7 @@
 
         if (placesRaw.status === 'fulfilled' && placesRaw.value.length) {
             state.places = placesRaw.value
-                .filter(p => p && (p.name || p.canonical_name))
+                .filter(p => p && p.status !== 'deleted' && (p.name || p.canonical_name))
                 .map(p => {
                     const pid = p.place_id || p.id;
                     const slugParam = p.canonical_name ? `&name=${encodeURIComponent(p.canonical_name)}` : '';
