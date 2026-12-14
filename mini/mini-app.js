@@ -369,7 +369,60 @@
                 });
             });
         }
-        if (mergedEvents.length) state.events = mergedEvents;
+        if (mergedEvents.length) {
+            const groupedMap = new Map();
+            const formatFiDateRange = (minTs, maxTs) => {
+                if (!minTs) return '';
+                const d1 = new Date(minTs);
+                if (!maxTs || maxTs <= minTs) return d1.toLocaleDateString('fi-FI');
+                const d2 = new Date(maxTs);
+                if (d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate()) {
+                    return d1.toLocaleDateString('fi-FI');
+                }
+                if (d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth()) {
+                    return `${d1.getDate()}.–${d2.getDate()}.${d2.getMonth() + 1}.${d2.getFullYear()}`;
+                }
+                if (d1.getFullYear() === d2.getFullYear()) {
+                    return `${d1.getDate()}.${d1.getMonth() + 1}.–${d2.getDate()}.${d2.getMonth() + 1}.${d2.getFullYear()}`;
+                }
+                return `${d1.toLocaleDateString('fi-FI')}–${d2.toLocaleDateString('fi-FI')}`;
+            };
+
+            mergedEvents.forEach(ev => {
+                const key = `${ev.badge || ''}|${(ev.title || '').trim().toLowerCase()}|${(ev.area || '').trim().toLowerCase()}`;
+                const existing = groupedMap.get(key);
+                if (!existing) {
+                    groupedMap.set(key, {
+                        ...ev,
+                        _minTs: ev.startTs || null,
+                        _maxTs: ev.startTs || null,
+                        _count: 1
+                    });
+                } else {
+                    existing._count += 1;
+                    if (ev.startTs) {
+                        if (!existing._minTs || ev.startTs < existing._minTs) {
+                            existing._minTs = ev.startTs;
+                            existing.startTs = ev.startTs;
+                        }
+                        if (!existing._maxTs || ev.startTs > existing._maxTs) {
+                            existing._maxTs = ev.startTs;
+                        }
+                    }
+                    if (!existing.desc && ev.desc) existing.desc = ev.desc;
+                    if (!existing.lat && ev.lat) { existing.lat = ev.lat; existing.lon = ev.lon; }
+                }
+            });
+
+            state.events = Array.from(groupedMap.values())
+                .map(ev => {
+                    const rangeText = formatFiDateRange(ev._minTs, ev._maxTs);
+                    const dateStr = ev._count > 1 && rangeText ? `${rangeText} (${ev._count} pv)` : (rangeText || ev.dateStr);
+                    const { _minTs, _maxTs, _count, ...clean } = ev;
+                    return { ...clean, dateStr };
+                })
+                .sort((a, b) => (a.startTs ?? Number.MAX_SAFE_INTEGER) - (b.startTs ?? Number.MAX_SAFE_INTEGER));
+        }
 
         const compList = (compRaw.status === 'fulfilled' && compRaw.value)
             ? (Array.isArray(compRaw.value) ? compRaw.value : (Array.isArray(compRaw.value.results) ? compRaw.value.results : []))
@@ -444,6 +497,7 @@
                 <div class="mini-card-body">
                     <div class="mini-card-meta">
                         <span class="badge ${esc(item.badgeClass || '')}">${esc(item.badge || '')}</span>
+                        ${item.dateStr ? `<span>🗓️ ${esc(item.dateStr)}</span>` : ''}
                         ${item.area ? `<span>📍 ${esc(item.area)}</span>` : ''}
                         ${distText ? `<span>• ${esc(distText)}</span>` : ''}
                     </div>
