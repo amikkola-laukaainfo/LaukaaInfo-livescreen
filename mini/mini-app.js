@@ -197,7 +197,7 @@
         const [placesRaw, postsRaw, kohdeEvRaw, kseRaw, visitRaw, compRaw, routesRaw] = await Promise.allSettled([
             sbFetch('/rest/v1/places?select=*&status=neq.deleted&limit=200'),
             sbFetch('/rest/v1/posts?select=id,type,title,description,place_id,municipality,status,visibility,created_at&type=in.(INFO,knowledge,article)&order=created_at.desc&limit=40'),
-            sbFetch('/rest/v1/posts?type=in.(event,offer)&status=in.(published,APPROVED)&visibility=eq.public&select=id,type,title,description,place_id,target_id,event_start_at,offer_end_at,municipality,created_at&order=created_at.desc&limit=50'),
+            sbFetch('/rest/v1/posts?type=in.(event,offer)&status=in.(published,APPROVED)&visibility=eq.public&select=id,type,title,description,place_id,target_id,event_start_at,event_end_at,offer_end_at,expires_at,valid_until,municipality,created_at&order=created_at.desc&limit=50'),
             fetch(KSE_URL).then(r => r.ok ? r.json() : null).catch(() => null),
             fetch('../tapahtumat_geo.json').then(r => r.ok ? r.json() : []).catch(() => []),
             fetch('https://www.mediazoo.fi/laukaainfo-web/get_companies.php?t=' + Date.now())
@@ -285,12 +285,18 @@
             return new Date(year, month, day, hours, mins).getTime();
         }
 
+        const thirtyDaysAgoTs = nowTs - 30 * 86400000;
         if (kohdeEvRaw.status === 'fulfilled' && kohdeEvRaw.value.length) {
             kohdeEvRaw.value.forEach(p => {
                 if (!p || !p.title) return;
                 const isOffer = p.type === 'offer';
                 const ts = p.event_start_at ? new Date(p.event_start_at).getTime() : null;
-                if (ts && ts < yesterdayTs) return;
+                const endRaw = p.offer_end_at || p.event_end_at || p.expires_at || p.valid_until;
+                const endTs = endRaw ? new Date(endRaw).getTime() : null;
+                const createdTs = p.created_at ? new Date(p.created_at).getTime() : null;
+                if (endTs && endTs < yesterdayTs) return;
+                if (ts && ts < yesterdayTs && (!endTs || endTs < yesterdayTs)) return;
+                if (!ts && !endTs && createdTs && createdTs < thirtyDaysAgoTs) return;
                 const pl = p.place_id ? placeCoordsMap[p.place_id] : null;
                 mergedEvents.push({
                     id: 'event:kohde-' + p.id,
@@ -343,7 +349,7 @@
             visitRaw.value.slice(0, 60).forEach((ev, idx) => {
                 if (!ev || !ev.nimi) return;
                 const visitTs = parseVisitDateFi(ev.aika);
-                if (visitTs && visitTs < yesterdayTs) return; // Suodatetaan menneet tapahtumat
+                if (!visitTs || visitTs < yesterdayTs) return; // Ohitetaan päiväämättömät ja menneet tapahtumat
                 const lat = ev.lat != null ? Number(ev.lat) : null;
                 const lon = ev.lng != null ? Number(ev.lng) : null;
                 const validCoord = lat != null && lon != null && distKm(62.414, 25.952, lat, lon) <= 100;
