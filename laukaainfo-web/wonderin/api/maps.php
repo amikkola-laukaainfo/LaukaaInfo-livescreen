@@ -73,8 +73,18 @@ if ($action === 'update_settings') {
     $update = [];
     if (!empty($body['title']))       $update['title']       = trim($body['title']);
     if (isset($body['description']))  $update['description'] = trim($body['description']);
+    if (isset($body['map_mode'])) {
+        $mm = strtoupper(trim((string)$body['map_mode']));
+        if (in_array($mm, ['GEO', 'SVG_GRAPH'], true)) $update['map_mode'] = $mm;
+    }
+    if (array_key_exists('svg_graph_data', $body)) {
+        $update['svg_graph_data'] = is_array($body['svg_graph_data']) ? $body['svg_graph_data'] : null;
+    }
     if (empty($update)) json_response(['ok'=>false,'error'=>'Ei muutoksia.'],400);
-    supabase_request('PATCH', '/rest/v1/routes?id=eq.' . urlencode($map_id), $update, $jwt);
+    $res = supabase_request('PATCH', '/rest/v1/routes?id=eq.' . urlencode($map_id), $update, $jwt);
+    if ($res['status'] >= 300) {
+        json_response(['ok' => false, 'error' => 'Tallennusvirhe (HTTP ' . $res['status'] . ').'], 500);
+    }
     json_response(['ok' => true]);
 }
 

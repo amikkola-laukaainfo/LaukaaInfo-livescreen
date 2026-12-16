@@ -16,7 +16,7 @@ $token = $_GET['token'] ?? '';
 if ($token) {
     $res = supabase_request('GET',
         '/rest/v1/routes?share_token=eq.' . urlencode($token)
-        . '&experience_type=eq.MEMORY&select=id,title,description,view_expires_at,share_token',
+        . '&experience_type=eq.MEMORY&select=id,title,description,view_expires_at,share_token,map_mode,svg_graph_data',
         null, null, true
     );
     if ($res['status'] === 200 && !empty($res['data'])) {
@@ -31,26 +31,32 @@ if ($token) {
     }
 }
 
-// ── Pääsy ID:llä (jos kartta on julkinen tai sessio on aktiivinen) ──────────────
-$map_id_param = $_GET['id'] ?? '';
+// ── Pääsy ID:llä tai share_tokenilla (jos kartta on julkinen tai sessio on aktiivinen)
+$map_id_param = trim((string)($_GET['id'] ?? ''));
 if (!$map && !$error) {
     $target_id = $map_id_param ?: ($_SESSION['viewer_map_id'] ?? '');
     if ($target_id) {
+        $is_uuid = (bool)preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $target_id);
+        $filter  = $is_uuid ? ('id=eq.' . urlencode($target_id)) : ('share_token=eq.' . urlencode($target_id));
         $res = supabase_request('GET',
-            '/rest/v1/routes?id=eq.' . urlencode($target_id)
-            . '&experience_type=eq.MEMORY&select=id,title,description,view_expires_at,share_token,visibility',
+            '/rest/v1/routes?' . $filter
+            . '&experience_type=eq.MEMORY&select=id,title,description,view_expires_at,share_token,visibility,map_mode,svg_graph_data',
             null, null, true
         );
         if ($res['status'] === 200 && !empty($res['data'])) {
             $found = $res['data'][0];
-            $has_session = (!empty($_SESSION['viewer_map_id']) && $_SESSION['viewer_map_id'] === $target_id);
-            if ($has_session || ($found['visibility'] ?? '') === 'public') {
+            $has_session = (!empty($_SESSION['viewer_map_id']) && $_SESSION['viewer_map_id'] === $found['id']);
+            if ($has_session || ($found['visibility'] ?? '') === 'public' || !$is_uuid) {
                 $map = $found;
                 if ($map['view_expires_at'] && strtotime($map['view_expires_at']) < time()) {
                     $error = 'Katseluaika on päättynyt.';
                     $map   = null;
                 }
+            } elseif ($map_id_param) {
+                $error = 'Tähän kohdekarttaan ei ole katseluoikeutta.';
             }
+        } elseif ($map_id_param) {
+            $error = 'Kohdekarttaa ei löydy tai se on poistettu.';
         }
     }
 }
@@ -73,8 +79,18 @@ if ($owner && $map && !$error && !$force_view) {
     }
 }
 
-// ── Hae paikat + muistot jos kartta löytyi ────────────────────────────────────
+// ── Hae paikat, aihekokonaisuudet ja muistot jos kartta löytyi ────────────────
+$all_collections = [];
 if ($map) {
+    $col_res = supabase_request('GET',
+        '/rest/v1/memory_collections?route_id=eq.' . urlencode($map['id'])
+        . '&visibility=eq.public&select=*&order=sort_order.asc,created_at.asc',
+        null, null, true
+    );
+    if ($col_res['status'] === 200 && is_array($col_res['data'])) {
+        $all_collections = $col_res['data'];
+    }
+
     $ep_res = supabase_request('GET',
         '/rest/v1/memory_places?route_id=eq.' . urlencode($map['id']) . '&select=*&order=sort_order.asc,created_at.asc',
         null, null, true
@@ -83,24 +99,101 @@ if ($map) {
 
     foreach ($raw_places as $p) {
         $p['title'] = $p['name'] ?? ''; // normalisoi
+        $p['is_placeless'] = false;
+        $p['collections'] = array_values(array_filter($all_collections, fn($c) => ($c['place_id'] ?? null) === $p['id']));
         $mr = supabase_request('GET',
             '/rest/v1/memories?place_id=eq.' . urlencode($p['id'])
-            . '&select=*&order=created_at.asc',
+            . '&select=*&order=sort_order.asc,created_at.asc',
             null, null, true
         );
         $p['memories'] = ($mr['status'] === 200 && is_array($mr['data'])) ? $mr['data'] : [];
         $places[] = $p;
     }
+
+    // Paikattomat aihekokonaisuudet samanarvoisina sisältökohteina
+    $placeless_cols = array_values(array_filter($all_collections, fn($c) => empty($c['place_id'])));
+    foreach ($placeless_cols as $pc) {
+        $cmr = supabase_request('GET',
+            '/rest/v1/memories?collection_id=eq.' . urlencode($pc['id'])
+            . '&select=*&order=sort_order.asc,created_at.asc',
+            null, null, true
+        );
+        $places[] = [
+            'id'           => $pc['id'],
+            'title'        => $pc['title'],
+            'name'         => $pc['title'],
+            'description'  => $pc['description'] ?? '',
+            'lat'          => null,
+            'lng'          => null,
+            'is_placeless' => true,
+            'collections'  => [],
+            'memories'     => ($cmr['status'] === 200 && is_array($cmr['data'])) ? $cmr['data'] : [],
+        ];
+    }
+}
+
+// ── Hae karttojen väliset linkit (memory_map_links) ──────────────────────────
+$map_links = [];
+if ($map) {
+    $ml_res = supabase_request('GET',
+        '/rest/v1/memory_map_links?source_route_id=eq.' . urlencode($map['id'])
+        . '&select=*&order=sort_order.asc,created_at.asc',
+        null, null, true
+    );
+    if ($ml_res['status'] === 200 && is_array($ml_res['data'])) {
+        $owner_uid = $owner['id'] ?? null;
+        $target_cache = [];
+        foreach ($ml_res['data'] as $lnk) {
+            $tid = $lnk['target_route_id'] ?? '';
+            if ($tid && !array_key_exists($tid, $target_cache)) {
+                $tr = supabase_request('GET',
+                    '/rest/v1/routes?id=eq.' . urlencode($tid)
+                    . '&experience_type=eq.MEMORY&select=id,title,visibility,owner_id',
+                    null, null, true
+                );
+                $target_cache[$tid] = ($tr['status'] === 200 && !empty($tr['data'])) ? $tr['data'][0] : null;
+            }
+            $trow = $tid ? ($target_cache[$tid] ?? null) : null;
+            $t_accessible = $trow && (
+                ($trow['visibility'] ?? '') === 'public'
+                || ($owner_uid && ($trow['owner_id'] ?? null) === $owner_uid)
+            );
+            // Älä paljasta yksityisen kartan nimeä ulkopuoliselle
+            if (!$t_accessible) continue;
+            $lnk['target_title'] = $trow['title'] ?? '';
+            $map_links[] = $lnk;
+        }
+    }
 }
 
 $total_memories = array_sum(array_map(fn($p) => count($p['memories'] ?? []), $places));
+
+// ── Dynaaminen sanasto (GEO vs. SVG_GRAPH) ────────────────────────────────────
+$is_svg_graph = ($map && ($map['map_mode'] ?? 'GEO') === 'SVG_GRAPH');
+$svg_template = $is_svg_graph ? strtolower((string)($map['svg_graph_data']['template'] ?? 'mindmap')) : '';
+$vocab_map = [
+    'mindmap'   => ['singular' => 'aihe',  'plural' => 'aihetta',  'cap_plural' => 'Aihetta',  'in_this' => 'Tähän aiheeseen'],
+    'process'   => ['singular' => 'vaihe', 'plural' => 'vaihetta', 'cap_plural' => 'Vaihetta', 'in_this' => 'Tähän vaiheeseen'],
+    'radial'    => ['singular' => 'teema', 'plural' => 'teemaa',   'cap_plural' => 'Teemaa',   'in_this' => 'Tähän teemaan'],
+    'hierarchy' => ['singular' => 'kohde', 'plural' => 'kohdetta', 'cap_plural' => 'Kohdetta', 'in_this' => 'Tähän kohteeseen'],
+];
+$vocab = $is_svg_graph
+    ? ($vocab_map[$svg_template] ?? $vocab_map['mindmap'])
+    : [
+        'singular'   => 'paikka',
+        'plural'     => empty($all_collections) ? 'paikkaa' : 'kohdetta',
+        'cap_plural' => empty($all_collections) ? 'Paikkaa' : 'Kohdetta',
+        'in_this'    => 'Tähän kohteeseen',
+    ];
+$item_unit_plural = $is_svg_graph ? 'sisältöä' : 'muistoa';
+$item_unit_cap    = $is_svg_graph ? 'Sisältöä' : 'Muistoa';
 ?>
 <!DOCTYPE html>
 <html lang="fi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?= $map ? h($map['title']) . ' – Wonderin Muistokartta' : 'Muistokartta – Wonderin' ?></title>
+  <title><?= $map ? h($map['title']) . ($is_svg_graph ? ' – Wonderin' : ' – Wonderin Muistokartta') : 'Muistokartta – Wonderin' ?></title>
   <meta name="description" content="<?= $map ? h(mb_substr($map['description'] ?? 'Henkilökohtainen muistokartta.', 0, 140)) : 'Wonderin muistokartta' ?>">
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -202,6 +295,151 @@ $total_memories = array_sum(array_map(fn($p) => count($p['memories'] ?? []), $pl
       max-width: 180px; cursor: pointer;
     }
     .viewer-place { scroll-margin-top: 110px; }
+
+    /* ── SVG_GRAPH kaksiosainen näkymä (desktop + mobiili) ───────── */
+    .svg-split-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 14px 16px 28px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    .svg-graph-pane {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f6f5f0;
+      height: 46vh;
+      min-height: 300px;
+      max-height: 460px;
+    }
+    .svg-graph-pane #viewer-map {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      background: transparent;
+    }
+    .svg-graph-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 500;
+      display: flex;
+      gap: 6px;
+    }
+    .svg-graph-controls button {
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .svg-graph-controls button:hover { background: rgba(15, 23, 42, 0.95); }
+    .svg-graph-pane.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 8500;
+      height: 100vh !important;
+      max-height: none !important;
+      border-radius: 0;
+      border: none;
+    }
+    .svg-content-pane {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .svg-content-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .svg-content-header h2 {
+      font-size: 1.25rem;
+      margin: 4px 0 6px;
+    }
+    .svg-content-pane .viewer-wrap {
+      padding: 0;
+      margin: 0;
+      max-width: none;
+    }
+    .svg-content-pane .viewer-place {
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      margin: 0;
+      padding: 0;
+    }
+    .svg-content-pane .viewer-place-header {
+      display: none !important;
+    }
+    .svg-content-pane .viewer-place-body {
+      padding: 0 !important;
+      border-top: none !important;
+    }
+    .svg-node-pin {
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .svg-node-pin.is-active {
+      transform: scale(1.22);
+      filter: drop-shadow(0 0 10px rgba(232,184,75,0.95));
+    }
+    #wonderin-breadcrumb-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 18px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      font-size: .82rem;
+    }
+    .crumb-link {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .crumb-link:hover { text-decoration: underline; }
+    .svg-open-map-card {
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(232,184,75,0.45);
+      background: linear-gradient(135deg, rgba(232,184,75,0.14), rgba(212,134,58,0.08));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (min-width: 960px) {
+      .svg-split-layout {
+        grid-template-columns: minmax(0, 64%) minmax(320px, 36%);
+        align-items: stretch;
+        height: calc(100vh - 170px);
+        min-height: 520px;
+      }
+      .svg-graph-pane {
+        height: 100%;
+        max-height: none;
+      }
+      .svg-content-pane {
+        height: 100%;
+        overflow-y: auto;
+      }
+    }
   </style>
 </head>
 <body>
@@ -212,7 +450,7 @@ $total_memories = array_sum(array_map(fn($p) => count($p['memories'] ?? []), $pl
     <div class="topbar-logo">W</div>
     <div>
       <div class="topbar-title">Wonderin</div>
-      <div class="topbar-sub">Muistokartta</div>
+      <div class="topbar-sub"><?= $is_svg_graph ? 'Interaktiivinen esitys' : 'Muistokartta' ?></div>
     </div>
   </div>
   <div class="topbar-nav">
@@ -223,6 +461,9 @@ $total_memories = array_sum(array_map(fn($p) => count($p['memories'] ?? []), $pl
     <?php endif; ?>
   </div>
 </nav>
+
+<!-- Karttojen välinen murupolku -->
+<div id="wonderin-breadcrumb-bar"></div>
 
 <?php if ($error): ?>
 <!-- Virheviesti -->
@@ -262,8 +503,8 @@ $total_memories = array_sum(array_map(fn($p) => count($p['memories'] ?? []), $pl
   <p class="text-muted mt-8" style="max-width:500px;margin:8px auto 0;"><?= h($map['description']) ?></p>
   <?php endif; ?>
   <div class="viewer-stats">
-    <div class="viewer-stat"><div class="n"><?= count($places) ?></div><div class="l">Paikkaa</div></div>
-    <div class="viewer-stat"><div class="n"><?= $total_memories ?></div><div class="l">Muistoa</div></div>
+    <div class="viewer-stat"><div class="n"><?= count($places) ?></div><div class="l"><?= h($vocab['cap_plural']) ?></div></div>
+    <div class="viewer-stat"><div class="n"><?= $total_memories ?></div><div class="l"><?= h($item_unit_cap) ?></div></div>
     <?php
       $years = array_filter(array_merge(...array_map(fn($p)=>array_column($p['memories']??[],'memory_year'),$places)));
       if ($years): sort($years);
@@ -271,47 +512,117 @@ $total_memories = array_sum(array_map(fn($p) => count($p['memories'] ?? []), $pl
     <div class="viewer-stat"><div class="n"><?= h(min($years)) ?>–<?= h(max($years)) ?></div><div class="l">Vuodet</div></div>
     <?php endif; ?>
   </div>
+  <?php
+    $root_links = array_values(array_filter($map_links, fn($l) => empty($l['source_place_id'])));
+    if (!empty($root_links)):
+  ?>
+  <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px;">
+    <?php foreach ($root_links as $rl):
+      $tgtNode = $rl['target_place_id'] ?: ($rl['target_node_id'] ?? '');
+    ?>
+    <button type="button" class="btn btn-outline btn-sm"
+            onclick="openLinkedMap('<?= h($rl['target_route_id']) ?>', '<?= h($tgtNode) ?>')"
+            style="border-color:rgba(232,184,75,0.5);color:var(--gold);">
+      🔗 <?= h($rl['link_label'] ?: $rl['target_title']) ?> ↗
+    </button>
+    <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
 </div>
 
 <?php if ($places): ?>
 <!-- Navigointibaari -->
 <div id="place-nav">
-  <button class="btn btn-outline btn-sm" onclick="navigateTo(0)" title="Ensimmäinen paikka">⏮</button>
+  <button class="btn btn-outline btn-sm" onclick="navigateTo(0)" title="Ensimmäinen">⏮</button>
   <button class="btn btn-outline btn-sm" id="btn-prev" onclick="navigatePrev()">◄ Edellinen</button>
-  <div class="nav-label" id="nav-label"><?= h($places[0]['title'] ?? $places[0]['name'] ?? 'Paikka 1') ?></div>
-  <select id="place-jump" onchange="navigateTo(parseInt(this.value))" title="Hyppää paikkaan">
+  <div class="nav-label" id="nav-label"><?= h($places[0]['title'] ?? $places[0]['name'] ?? '') ?></div>
+  <select id="place-jump" onchange="navigateTo(parseInt(this.value))" title="Siirry kohteeseen">
     <?php foreach ($places as $pi => $p): ?>
-    <option value="<?= $pi ?>"><?= $pi+1 ?>. <?= h(mb_substr($p['title'] ?? $p['name'] ?? 'Paikka', 0, 30)) ?></option>
+    <option value="<?= $pi ?>"><?= $pi+1 ?>. <?= h(mb_substr($p['title'] ?? $p['name'] ?? '', 0, 30)) ?></option>
     <?php endforeach; ?>
   </select>
   <button class="btn btn-outline btn-sm" id="btn-next" onclick="navigateNext()">Seuraava ►</button>
 </div>
 
+<?php if ($is_svg_graph): ?>
+<div class="svg-split-layout">
+  <div class="svg-graph-pane" id="svg-graph-pane">
+    <div class="svg-graph-controls">
+      <button type="button" onclick="fitSvgGraph()" title="Sovita graafi ruudulle">⊡ Sovita</button>
+      <button type="button" id="btn-svg-fullscreen" onclick="toggleSvgFullscreen()">⛶ Koko näyttö</button>
+    </div>
+    <div id="viewer-map"></div>
+  </div>
+  <div class="svg-content-pane" id="svg-content-pane">
+    <div class="svg-content-header">
+      <div class="text-xs text-muted" id="svg-active-meta"></div>
+      <h2 id="svg-active-title"><?= h($places[0]['title'] ?? $places[0]['name'] ?? '') ?></h2>
+      <p class="text-sm text-muted" id="svg-active-desc" style="margin:6px 0 0;display:none;white-space:pre-line;line-height:1.55;"></p>
+    </div>
+    <div id="svg-open-map-slot"></div>
+<?php else: ?>
 <div id="viewer-map"></div>
 <?php endif; ?>
+<?php endif; ?>
 
-<!-- Paikat ja muistot -->
+<!-- Sisältökohteet -->
 <div class="viewer-wrap">
   <?php foreach ($places as $pi => $place): ?>
-  <div class="viewer-place">
+  <div class="viewer-place" id="viewer-place-<?= $pi ?>" style="<?= ($is_svg_graph && $pi !== 0) ? 'display:none;' : '' ?>">
     <div class="viewer-place-header" onclick="navigateTo(<?= $pi ?>)">
-      <div style="min-width:26px;height:26px;background:var(--gold);color:#1a1200;font-size:.8rem;font-weight:800;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><?= $pi+1 ?></div>
+      <div style="min-width:26px;height:26px;background:<?= !empty($place['is_placeless']) ? '#10b981' : 'var(--gold)' ?>;color:<?= !empty($place['is_placeless']) ? '#042f2e' : '#1a1200' ?>;font-size:.8rem;font-weight:800;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><?= !empty($place['is_placeless']) ? '🗂️' : ($pi+1) ?></div>
       <div style="flex:1;">
         <div class="place-name"><?= h($place['title'] ?? $place['name'] ?? 'Paikka') ?></div>
-        <?php if ($place['lat'] && $place['lng']): ?>
+        <?php if (!$is_svg_graph && !empty($place['lat']) && !empty($place['lng'])): ?>
         <div class="text-muted text-xs"><?= number_format((float)$place['lat'], 4) ?>, <?= number_format((float)$place['lng'], 4) ?></div>
+        <?php elseif (!empty($place['is_placeless']) && !empty($place['description'])): ?>
+        <div class="text-muted text-xs"><?= h($place['description']) ?></div>
         <?php endif; ?>
       </div>
-      <span class="badge badge-editable" style="font-size:.72rem;"><?= count($place['memories']) ?> muistoa</span>
+      <span class="badge badge-editable" style="font-size:.72rem;"><?= count($place['memories']) ?> <?= h($item_unit_plural) ?></span>
       <button class="place-toggle <?= $pi === 0 ? 'open' : '' ?>" id="toggle-<?= $pi ?>">▼</button>
     </div>
     <div class="viewer-place-body" id="place-body-<?= $pi ?>" <?= $pi === 0 ? '' : 'style="display:none;"' ?>>
+      <?php
+        $place_db_links = !$is_svg_graph
+          ? array_values(array_filter($map_links, fn($l) => ($l['source_place_id'] ?? null) === ($place['id'] ?? null)))
+          : [];
+        if (!empty($place_db_links)):
+      ?>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <?php foreach ($place_db_links as $pl):
+          $tgtNode = $pl['target_place_id'] ?: ($pl['target_node_id'] ?? '');
+        ?>
+        <div class="svg-open-map-card" style="margin-bottom:0;">
+          <div>
+            <div style="font-weight:700;font-size:.9rem;color:var(--gold);">🔗 <?= h($pl['link_label'] ?: $pl['target_title']) ?></div>
+            <div class="text-xs text-muted">Linkitetty kartta: <?= h($pl['target_title']) ?></div>
+          </div>
+          <button type="button" class="btn btn-gold btn-sm" onclick="openLinkedMap('<?= h($pl['target_route_id']) ?>', '<?= h($tgtNode) ?>')">Avaa kartta ↗</button>
+        </div>
+        <?php endforeach; ?>
+      </div>
+      <?php endif; ?>
+      <?php if (!empty($place['collections'])): ?>
+      <div class="viewer-topic-bar" id="topic-bar-<?= $pi ?>" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+        <button type="button" class="btn btn-gold btn-sm topic-pill active" data-col="" onclick="filterViewerCollection(<?= $pi ?>, '')">
+          Kaikki (<?= count($place['memories']) ?>)
+        </button>
+        <?php foreach ($place['collections'] as $col):
+          $col_cnt = count(array_filter($place['memories'], fn($m) => ($m['collection_id'] ?? null) === $col['id']));
+        ?>
+        <button type="button" class="btn btn-outline btn-sm topic-pill" data-col="<?= h($col['id']) ?>" onclick="filterViewerCollection(<?= $pi ?>, '<?= h($col['id']) ?>')">
+          🗂️ <?= h($col['title']) ?> (<?= $col_cnt ?>)
+        </button>
+        <?php endforeach; ?>
+      </div>
+      <?php endif; ?>
       <?php if (empty($place['memories'])): ?>
-        <p class="text-muted text-sm">Ei muistoja tässä paikassa.</p>
+        <p class="text-muted text-sm svg-empty-msg" id="empty-msg-<?= $pi ?>"><?= $is_svg_graph ? (h($vocab['in_this']) . ' ei ole vielä lisätty sisältöä.') : 'Ei muistoja tässä kohteessa.' ?></p>
       <?php else: ?>
         <div class="memory-timeline">
           <?php foreach ($place['memories'] as $mi => $m): ?>
-          <div class="memory-card">
+          <div class="memory-card" data-collection-id="<?= h($m['collection_id'] ?? '') ?>">
             <?php $my = $m['year'] ?? ($m['memory_year'] ?? ''); if (!empty($my)): ?>
             <div class="memory-year">📅 <?= h($my) ?></div>
             <?php endif; ?>
@@ -425,17 +736,26 @@ $total_memories = array_sum(array_map(fn($p) => count($p['memories'] ?? []), $pl
 
   <?php if (empty($places)): ?>
   <div style="text-align:center;padding:60px 20px;">
-    <p class="text-muted">Muistokartalla ei ole vielä paikkoja tai muistoja.</p>
+    <p class="text-muted"><?= $is_svg_graph ? 'Esityksessä ei ole vielä sisältöä.' : 'Muistokartalla ei ole vielä paikkoja tai muistoja.' ?></p>
   </div>
   <?php endif; ?>
 
+  <?php if (!$is_svg_graph): ?>
   <!-- Footer -->
   <div class="divider mt-32 mb-16"></div>
   <div style="text-align:center;" class="text-muted text-sm">
     <p>Muistokartta on luotu <strong>Wonderin</strong>-palvelulla · <a href="https://mediazoo.fi" target="_blank" class="text-gold">Mediazoo.fi</a></p>
     <p class="mt-4">Katseluoikeus: <?= $map['view_expires_at'] ? date('d.m.Y', strtotime($map['view_expires_at'])) : 'jatkuva' ?></p>
   </div>
+  <?php endif; ?>
 </div>
+<?php if ($is_svg_graph && $places): ?>
+  </div><!-- /.svg-content-pane -->
+</div><!-- /.svg-split-layout -->
+<div style="text-align:center;padding:8px 16px 24px;" class="text-muted text-sm">
+  <p>Toteutettu <strong>Wonderin</strong>-alustalla · <a href="https://mediazoo.fi" target="_blank" class="text-gold">Mediazoo.fi</a></p>
+</div>
+<?php endif; ?>
 
 <!-- Lightbox (kuva + video) -->
 <div id="lightbox-overlay" onclick="closeLightbox(event)">
@@ -477,7 +797,101 @@ $total_memories = array_sum(array_map(fn($p) => count($p['memories'] ?? []), $pl
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+const MAP_TITLE = <?= json_encode($map['title'] ?? 'Esitys') ?>;
 const PLACES = <?= json_encode($places) ?>;
+const MAP_MODE = <?= json_encode($map['map_mode'] ?? 'GEO') ?>;
+const SVG_GRAPH_DATA = <?= json_encode($map['svg_graph_data'] ?? null) ?>;
+const MAP_LINKS = <?= json_encode($map_links ?? []) ?>;
+const ITEM_UNIT_PLURAL = <?= json_encode($item_unit_plural) ?>;
+let svgBounds = null;
+
+// ── Murupolku ja karttojen väliset linkit (open_map) ──────────────────────────
+const TRAIL_KEY = 'wonderin_nav_trail';
+function getNavTrail() {
+  try {
+    const raw = sessionStorage.getItem(TRAIL_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+function setNavTrail(arr) {
+  try { sessionStorage.setItem(TRAIL_KEY, JSON.stringify(arr)); } catch {}
+}
+function renderBreadcrumbBar() {
+  const bar = document.getElementById('wonderin-breadcrumb-bar');
+  if (!bar) return;
+  const trail = getNavTrail();
+  if (!trail.length) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  const prev = trail[trail.length - 1];
+  const crumbsHtml = trail.map((item, idx) =>
+    `<a href="#" class="crumb-link" onclick="jumpToTrail(${idx});return false;">${item.title || 'Kartta'}</a>`
+  ).join(' <span class="text-muted">→</span> ');
+  bar.innerHTML = `
+    <button type="button" class="btn btn-outline btn-sm" onclick="goBackTrail()" style="padding:3px 10px;font-size:.78rem;">← Palaa ylemmälle tasolle</button>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      ${crumbsHtml} <span class="text-muted">→</span> <strong>${MAP_TITLE}</strong>
+    </div>`;
+}
+function goBackTrail() {
+  const trail = getNavTrail();
+  if (!trail.length) return;
+  const prev = trail.pop();
+  setNavTrail(trail);
+  window.location.href = prev.url;
+}
+function jumpToTrail(idx) {
+  const trail = getNavTrail();
+  if (idx < 0 || idx >= trail.length) return;
+  const target = trail[idx];
+  setNavTrail(trail.slice(0, idx));
+  window.location.href = target.url;
+}
+function openLinkedMap(mapId, targetNodeId) {
+  if (!mapId) return;
+  const trail = getNavTrail();
+  const cleanCurrent = window.location.href;
+  if (!trail.length || trail[trail.length - 1].url !== cleanCurrent) {
+    trail.push({ url: cleanCurrent, title: MAP_TITLE });
+    setNavTrail(trail);
+  }
+  const params = new URLSearchParams();
+  params.set('id', mapId);
+  if (targetNodeId) params.set('node', targetNodeId);
+  if (new URLSearchParams(window.location.search).get('view')) params.set('view', '1');
+  window.location.href = 'viewer.php?' + params.toString();
+}
+function getNodeActionForPlace(p) {
+  if (!SVG_GRAPH_DATA || !Array.isArray(SVG_GRAPH_DATA.nodes) || !p || !p.node_id) return null;
+  const node = SVG_GRAPH_DATA.nodes.find(n => n.id === p.node_id);
+  return (node && node.action && node.action.type === 'open_map' && node.action.map_id) ? node.action : null;
+}
+function getLinksForPlace(p) {
+  const result = [];
+  if (p && p.id && Array.isArray(MAP_LINKS)) {
+    MAP_LINKS.forEach(l => {
+      if (l.source_place_id === p.id) {
+        result.push({
+          map_id: l.target_route_id,
+          target_node_id: l.target_place_id || l.target_node_id || '',
+          label: l.link_label || l.target_title || 'Avaa kartta',
+          subtitle: l.target_title ? `Linkitetty kartta: ${l.target_title}` : 'Syventävä karttapohja',
+        });
+      }
+    });
+  }
+  const legacyAct = getNodeActionForPlace(p);
+  if (legacyAct && !result.some(r => r.map_id === legacyAct.map_id && r.target_node_id === (legacyAct.target_node_id || ''))) {
+    result.push({
+      map_id: legacyAct.map_id,
+      target_node_id: legacyAct.target_node_id || '',
+      label: 'Avaa kartta',
+      subtitle: 'Tämä aihe linkittyy omaan laajempaan kokonaisuuteensa.',
+    });
+  }
+  return result;
+}
+document.addEventListener('DOMContentLoaded', renderBreadcrumbBar);
 let viewerMap  = null;
 let placeMarkers = []; // indeksoitu samoin kuin PLACES
 let currentIdx   = 0;
@@ -649,57 +1063,207 @@ window.addEventListener('message', e => {
   }
 });
 
-// ── Leaflet-kartta ────────────────────────────────────────────────────────────
+// ── Leaflet-kartta (GEO tai SVG_GRAPH) ───────────────────────────────────────
+function getViewerSvgDimensions() {
+  const vb = (SVG_GRAPH_DATA && Array.isArray(SVG_GRAPH_DATA.viewBox) && SVG_GRAPH_DATA.viewBox.length === 4)
+    ? SVG_GRAPH_DATA.viewBox : [0, 0, 1200, 800];
+  return { width: Number(vb[2]) || 1200, height: Number(vb[3]) || 800 };
+}
+
+function getViewerPlaceCoords(p) {
+  if (MAP_MODE === 'SVG_GRAPH') {
+    if (p.canvas_x == null || p.canvas_y == null) return null;
+    const nodes = (SVG_GRAPH_DATA && Array.isArray(SVG_GRAPH_DATA.nodes)) ? SVG_GRAPH_DATA.nodes : [];
+    const node = p.node_id ? nodes.find(n => n.id === p.node_id) : null;
+    if (p.node_id && nodes.length > 0 && !node) return null;
+    const { height } = getViewerSvgDimensions();
+    const nw = Number(node?.width) || 146;
+    const nh = Number(node?.height) || 46;
+    const edgeX = Number(p.canvas_x) + (nw / 2) - 4;
+    const edgeY = Number(p.canvas_y) - (nh / 2) + 4;
+    return [height - edgeY, edgeX];
+  }
+  if (!p.lat || !p.lng) return null;
+  return [Number(p.lat), Number(p.lng)];
+}
+
 (function initViewerMap() {
   if (!PLACES.length) return;
-  const geoPlaces = PLACES.filter(p => p.lat && p.lng);
-  if (!geoPlaces.length) { document.getElementById('viewer-map').style.display = 'none'; return; }
+  const isSvg = (MAP_MODE === 'SVG_GRAPH' && SVG_GRAPH_DATA && SVG_GRAPH_DATA.svg);
 
-  const center = [PLACES[0].lat || geoPlaces[0].lat, PLACES[0].lng || geoPlaces[0].lng];
-  viewerMap = L.map('viewer-map').setView(center, 12);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap contributors'
-  }).addTo(viewerMap);
+  if (isSvg) {
+    const { width, height } = getViewerSvgDimensions();
+    svgBounds = [[0, 0], [height, width]];
+    viewerMap = L.map('viewer-map', { crs: L.CRS.Simple, minZoom: -2, maxZoom: 3, attributionControl: false });
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(SVG_GRAPH_DATA.svg, 'image/svg+xml');
+    const svgEl = doc.documentElement;
+    if (svgEl && svgEl.tagName.toLowerCase() === 'svg') {
+      if (!svgEl.getAttribute('viewBox')) svgEl.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const bgRect = svgEl.querySelector('[data-role="background"]');
+      const bgColor = (bgRect && bgRect.getAttribute('fill')) || '#f6f5f0';
+      const paneEl = document.getElementById('svg-graph-pane');
+      const mapEl  = document.getElementById('viewer-map');
+      if (paneEl) paneEl.style.background = bgColor;
+      if (mapEl)  mapEl.style.background  = bgColor;
+      L.svgOverlay(svgEl, svgBounds, { interactive: false }).addTo(viewerMap);
+    }
+    viewerMap.fitBounds(svgBounds, { padding: [12, 12] });
+  } else {
+    const geoPlaces = PLACES.filter(p => p.lat && p.lng);
+    if (!geoPlaces.length) { document.getElementById('viewer-map').style.display = 'none'; return; }
+
+    const center = [PLACES[0].lat || geoPlaces[0].lat, PLACES[0].lng || geoPlaces[0].lng];
+    viewerMap = L.map('viewer-map').setView(center, 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(viewerMap);
+  }
 
   const bounds = [];
   PLACES.forEach((p, i) => {
-    if (!p.lat || !p.lng) { placeMarkers.push(null); return; }
+    const coords = getViewerPlaceCoords(p);
+    if (!coords) { placeMarkers.push(null); return; }
     const icon = L.divIcon({
       className: '',
-      html: `<div style="width:34px;height:34px;background:linear-gradient(135deg,#e8b84b,#d4863a);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;">
+      html: `<div class="${isSvg ? 'svg-node-pin' : ''}" data-pin-idx="${i}" style="width:34px;height:34px;background:linear-gradient(135deg,#e8b84b,#d4863a);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;">
                <span style="transform:rotate(45deg);font-size:.85rem;font-weight:800;">${i+1}</span></div>`,
       iconSize: [34,34], iconAnchor: [17,34]
     });
-    const marker = L.marker([p.lat, p.lng], { icon })
+    let popupHtml = `<strong>${p.title||p.name||''}</strong><br><small>${p.memories?.length||0} ${ITEM_UNIT_PLURAL}</small>`;
+    if (Array.isArray(p.collections) && p.collections.length > 0) {
+      popupHtml += `<div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">` +
+        p.collections.map(c => {
+          const cnt = (p.memories || []).filter(m => m.collection_id === c.id).length;
+          return `<a href="#" onclick="selectTopicFromMap(${i}, '${c.id}');return false;" style="font-size:.78rem;color:#b45309;font-weight:600;text-decoration:none;">🗂️ ${c.title} (${cnt}) →</a>`;
+        }).join('') + `</div>`;
+    }
+    const marker = L.marker(coords, { icon })
       .addTo(viewerMap)
-      .bindPopup(`<strong>${p.title||p.name||'Paikka'}</strong><br><small>${p.memories?.length||0} muistoa</small>`);
+      .bindPopup(popupHtml);
     marker.on('click', () => navigateTo(i));
     placeMarkers.push(marker);
-    bounds.push([p.lat, p.lng]);
+    bounds.push(coords);
   });
 
-  if (bounds.length > 1) viewerMap.fitBounds(bounds, { padding: [40, 40] });
+  if (!isSvg && bounds.length > 1) viewerMap.fitBounds(bounds, { padding: [40, 40] });
 })();
 
+function selectTopicFromMap(placeIdx, colId) {
+  navigateTo(placeIdx);
+  filterViewerCollection(placeIdx, colId);
+}
+
+function filterViewerCollection(placeIdx, colId) {
+  const bar = document.getElementById('topic-bar-' + placeIdx);
+  if (bar) {
+    bar.querySelectorAll('.topic-pill').forEach(btn => {
+      const active = (btn.getAttribute('data-col') || '') === (colId || '');
+      btn.classList.toggle('btn-gold', active);
+      btn.classList.toggle('btn-outline', !active);
+      btn.classList.toggle('active', active);
+    });
+  }
+  const body = document.getElementById('place-body-' + placeIdx);
+  if (!body) return;
+  body.querySelectorAll('.memory-card').forEach(card => {
+    const cid = card.getAttribute('data-collection-id') || '';
+    card.style.display = (!colId || cid === colId) ? '' : 'none';
+  });
+}
+
+function fitSvgGraph() {
+  if (viewerMap && svgBounds) {
+    viewerMap.invalidateSize();
+    viewerMap.fitBounds(svgBounds, { padding: [12, 12] });
+  }
+}
+
+function toggleSvgFullscreen() {
+  const pane = document.getElementById('svg-graph-pane');
+  const btn  = document.getElementById('btn-svg-fullscreen');
+  if (!pane) return;
+  const full = pane.classList.toggle('is-fullscreen');
+  document.body.style.overflow = full ? 'hidden' : '';
+  if (btn) btn.textContent = full ? '✕ Sulje koko näyttö' : '⛶ Koko näyttö';
+  setTimeout(fitSvgGraph, 120);
+}
+
 // ── Päänavigointifunktio ──────────────────────────────────────────────────────
-function navigateTo(idx) {
+function navigateTo(idx, isInitial = false) {
   if (idx < 0 || idx >= PLACES.length) return;
   currentIdx = idx;
 
   // Avaa kohde, sulje muut
   PLACES.forEach((_, i) => {
-    const body   = document.getElementById('place-body-' + i);
-    const toggle = document.getElementById('toggle-' + i);
-    if (!body) return;
-    const open = (i === idx);
-    body.style.display  = open ? '' : 'none';
+    const placeCard = document.getElementById('viewer-place-' + i);
+    const body      = document.getElementById('place-body-' + i);
+    const toggle    = document.getElementById('toggle-' + i);
+    const open      = (i === idx);
+    if (MAP_MODE === 'SVG_GRAPH' && placeCard) {
+      placeCard.style.display = open ? '' : 'none';
+    }
+    if (body) body.style.display = open ? '' : 'none';
     if (toggle) toggle.classList.toggle('open', open);
   });
 
   // Päivitä navigointibaari
   const p = PLACES[idx];
+  const pTitle = p.title || p.name || '';
   const label = document.getElementById('nav-label');
-  if (label) label.textContent = `${idx+1} / ${PLACES.length} – ${p.title || p.name || 'Paikka'}`;
+  if (label) label.textContent = `${idx+1} / ${PLACES.length} – ${pTitle}`;
+
+  if (MAP_MODE === 'SVG_GRAPH') {
+    const sTitle = document.getElementById('svg-active-title');
+    const sMeta  = document.getElementById('svg-active-meta');
+    const sDesc  = document.getElementById('svg-active-desc');
+    const sPane  = document.getElementById('svg-content-pane');
+    if (sTitle) sTitle.textContent = pTitle;
+    if (sMeta)  sMeta.textContent  = `${idx + 1} / ${PLACES.length} · ${p.memories?.length || 0} ${ITEM_UNIT_PLURAL}`;
+    if (sDesc) {
+      const svgNode = (SVG_GRAPH_DATA && Array.isArray(SVG_GRAPH_DATA.nodes) && p.node_id)
+        ? SVG_GRAPH_DATA.nodes.find(n => n.id === p.node_id)
+        : null;
+      const descText = (p.description && p.description.trim())
+        ? p.description
+        : ((svgNode && svgNode.description) ? svgNode.description : '');
+      sDesc.textContent = descText;
+      sDesc.style.display = descText ? '' : 'none';
+    }
+    const emptyEl = document.getElementById('empty-msg-' + idx);
+    if (emptyEl) {
+      const hasDesc = Boolean(sDesc && sDesc.style.display !== 'none');
+      emptyEl.style.display = (hasDesc || getLinksForPlace(p).length > 0) ? 'none' : '';
+    }
+    if (sPane) sPane.scrollTop = 0;
+
+    const actionSlot = document.getElementById('svg-open-map-slot');
+    if (actionSlot) {
+      const links = getLinksForPlace(p);
+      if (links.length > 0) {
+        actionSlot.innerHTML = links.map(act => {
+          const safeMapId = String(act.map_id).replace(/'/g, "\\'");
+          const safeNodeId = String(act.target_node_id || '').replace(/'/g, "\\'");
+          const safeLabel = String(act.label || 'Avaa kartta').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const safeSub = String(act.subtitle || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return `<div class="svg-open-map-card">
+            <div>
+              <div style="font-weight:700;font-size:.92rem;color:var(--gold);">🔗 ${safeLabel}</div>
+              <div class="text-xs text-muted">${safeSub}</div>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openLinkedMap('${safeMapId}', '${safeNodeId}')">Avaa kartta ↗</button>
+          </div>`;
+        }).join('');
+      } else {
+        actionSlot.innerHTML = '';
+      }
+    }
+
+    document.querySelectorAll('.svg-node-pin').forEach(el => {
+      el.classList.toggle('is-active', Number(el.getAttribute('data-pin-idx')) === idx);
+    });
+  }
 
   const jump = document.getElementById('place-jump');
   if (jump) jump.value = idx;
@@ -710,14 +1274,21 @@ function navigateTo(idx) {
   if (btnNext) btnNext.disabled = idx === PLACES.length - 1;
 
   // Kartta seuraa
-  if (viewerMap && p.lat && p.lng) {
-    viewerMap.flyTo([p.lat, p.lng], Math.max(viewerMap.getZoom(), 13), { duration: 0.8 });
-    if (placeMarkers[idx]) placeMarkers[idx].openPopup();
+  const coords = getViewerPlaceCoords(p);
+  if (viewerMap && coords) {
+    if (MAP_MODE === 'SVG_GRAPH') {
+      if (!isInitial) viewerMap.panTo(coords);
+    } else {
+      viewerMap.flyTo(coords, Math.max(viewerMap.getZoom(), 13), { duration: 0.8 });
+      if (placeMarkers[idx]) placeMarkers[idx].openPopup();
+    }
   }
 
-  // Vieritä paikkaan
-  const el = document.querySelector(`.viewer-place:nth-child(${idx + 1})`);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Vieritä paikkaan vain GEO-tilassa (ei alkuavauksessa SVG-tilassa)
+  if (MAP_MODE !== 'SVG_GRAPH') {
+    const el = document.querySelector(`.viewer-place:nth-child(${idx + 1})`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 function navigatePrev() { navigateTo(currentIdx - 1); }
@@ -725,14 +1296,24 @@ function navigateNext() { navigateTo(currentIdx + 1); }
 
 // Näppäimistöohjaus: nuolinäppäimet
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const pane = document.getElementById('svg-graph-pane');
+    if (pane && pane.classList.contains('is-fullscreen')) { toggleSvgFullscreen(); return; }
+  }
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); navigateNext(); }
   if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); navigatePrev(); }
   if (e.key === 'Home') { e.preventDefault(); navigateTo(0); }
 });
 
-// Näytä ensimmäinen paikka heti
-navigateTo(0);
+// Näytä aloituskohde (URL ?node=... tai ensimmäinen kohde)
+const initialNodeParam = new URLSearchParams(window.location.search).get('node');
+let initialIdx = 0;
+if (initialNodeParam) {
+  const foundIdx = PLACES.findIndex(p => p.node_id === initialNodeParam || p.id === initialNodeParam);
+  if (foundIdx >= 0) initialIdx = foundIdx;
+}
+navigateTo(initialIdx, true);
 </script>
 <?php endif; ?>
 </body>

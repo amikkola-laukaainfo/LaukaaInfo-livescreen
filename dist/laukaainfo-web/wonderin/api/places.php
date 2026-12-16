@@ -85,6 +85,9 @@ if ($action === 'create') {
         'description'=> trim($body['description'] ?? '') ?: null,
         'lat'        => is_numeric($body['lat'] ?? null) ? (float)$body['lat'] : null,
         'lng'        => is_numeric($body['lng'] ?? null) ? (float)$body['lng'] : null,
+        'node_id'    => trim((string)($body['node_id'] ?? '')) ?: null,
+        'canvas_x'   => is_numeric($body['canvas_x'] ?? null) ? (float)$body['canvas_x'] : null,
+        'canvas_y'   => is_numeric($body['canvas_y'] ?? null) ? (float)$body['canvas_y'] : null,
         'sort_order' => $order,
     ];
 
@@ -109,8 +112,11 @@ if ($action === 'update') {
     $update = [];
     if (isset($body['name']))        $update['name']        = trim($body['name']);
     if (isset($body['description'])) $update['description'] = trim($body['description']) ?: null;
-    if (isset($body['lat']))         $update['lat']         = is_numeric($body['lat']) ? (float)$body['lat'] : null;
-    if (isset($body['lng']))         $update['lng']         = is_numeric($body['lng']) ? (float)$body['lng'] : null;
+    if (array_key_exists('lat', $body))      $update['lat']      = is_numeric($body['lat']) ? (float)$body['lat'] : null;
+    if (array_key_exists('lng', $body))      $update['lng']      = is_numeric($body['lng']) ? (float)$body['lng'] : null;
+    if (array_key_exists('node_id', $body))  $update['node_id']  = trim((string)($body['node_id'] ?? '')) ?: null;
+    if (array_key_exists('canvas_x', $body)) $update['canvas_x'] = is_numeric($body['canvas_x']) ? (float)$body['canvas_x'] : null;
+    if (array_key_exists('canvas_y', $body)) $update['canvas_y'] = is_numeric($body['canvas_y']) ? (float)$body['canvas_y'] : null;
 
     if (empty($update)) json_response(['ok' => false, 'error' => 'Ei muutoksia.'], 400);
 
