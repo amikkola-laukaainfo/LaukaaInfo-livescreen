@@ -1,4 +1,4 @@
-const VERSION = '01532d16';
+const VERSION = '2e031f4f';
 const CACHE_NAME = `laukaainfo-${VERSION}`;
 const ASSETS = [
     './',
