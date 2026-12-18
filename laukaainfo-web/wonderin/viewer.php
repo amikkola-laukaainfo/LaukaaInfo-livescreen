@@ -559,6 +559,7 @@ $item_unit_cap    = $is_svg_graph ? 'Sisältöä' : 'Muistoa';
       <h2 id="svg-active-title"><?= h($places[0]['title'] ?? $places[0]['name'] ?? '') ?></h2>
       <p class="text-sm text-muted" id="svg-active-desc" style="margin:6px 0 0;display:none;white-space:pre-line;line-height:1.55;"></p>
     </div>
+    <div id="svg-learning-slot"></div>
     <div id="svg-open-map-slot"></div>
 <?php else: ?>
 <div id="viewer-map"></div>
@@ -890,6 +891,150 @@ function getLinksForPlace(p) {
     });
   }
   return result;
+}
+const LEARNING_ROLE_LABELS = {
+  topic: 'AIHE',
+  lesson: 'OPPI',
+  video: 'VIDEO',
+  exercise: 'HARJOITUS',
+  checklist: 'TARKISTUS',
+  quiz: 'TIETOVISA',
+  place: 'PAIKKA',
+  route: 'REITTI',
+  submap: 'ALIKARTTA',
+};
+const svgLearningChecks = {};
+const svgLearningQuiz = {};
+function escHtml(v) {
+  return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function toggleSvgCheck(nodeKey, itemIdx) {
+  const k = nodeKey + ':' + itemIdx;
+  svgLearningChecks[k] = !svgLearningChecks[k];
+  navigateTo(currentIdx);
+}
+function pickSvgQuiz(nodeKey, qIdx, optIdx) {
+  svgLearningQuiz[nodeKey + ':' + qIdx] = optIdx;
+  navigateTo(currentIdx);
+}
+function jumpToNodeId(nodeId) {
+  const targetIdx = PLACES.findIndex(pl => pl.node_id === nodeId);
+  if (targetIdx >= 0) navigateTo(targetIdx);
+}
+function getYtIdFromUrl(url) {
+  if (!url) return null;
+  const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+function findYtUrlInText(text) {
+  if (!text) return null;
+  const m = String(text).match(/https?:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?[^\s]+|shorts\/[^\s]+|embed\/[^\s]+)|youtu\.be\/[^\s]+)/i);
+  return m ? m[0].replace(/[),.;]+$/, '') : null;
+}
+function closeSvgVideoPopup() {
+  const el = document.getElementById('svg-video-popup');
+  if (el) el.remove();
+}
+function openSvgVideoPopup(url, title) {
+  closeSvgVideoPopup();
+  const ytId = getYtIdFromUrl(url);
+  const overlay = document.createElement('div');
+  overlay.id = 'svg-video-popup';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.84);display:flex;align-items:center;justify-content:center;padding:16px;';
+  overlay.onclick = closeSvgVideoPopup;
+  const box = document.createElement('div');
+  box.style.cssText = 'width:100%;max-width:860px;background:#0f172a;border:1px solid rgba(255,255,255,.15);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6);';
+  box.onclick = (e) => e.stopPropagation();
+  const head = `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.1);color:#f8fafc;font-size:.88rem;font-weight:700;"><span>${escHtml(title || 'Video')}</span><button type="button" onclick="closeSvgVideoPopup()" style="background:none;border:none;color:#cbd5e1;font-size:1.1rem;cursor:pointer;">✕</button></div>`;
+  const media = ytId
+    ? `<div style="position:relative;padding-top:56.25%;background:#000;"><iframe src="https://www.youtube-nocookie.com/embed/${escHtml(ytId)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe></div>`
+    : `<div style="background:#000;"><video src="${escHtml(url)}" controls autoplay style="width:100%;max-height:75vh;display:block;"></video></div>`;
+  box.innerHTML = head + media;
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+}
+function renderSvgLearningBlock(svgNode, p, idx) {
+  const parts = [];
+  const learning = (svgNode && svgNode.learning && typeof svgNode.learning === 'object') ? svgNode.learning : null;
+  const role = (svgNode && svgNode.learningRole) ? String(svgNode.learningRole) : '';
+  const roleBadge = LEARNING_ROLE_LABELS[role] || '';
+  const dur = learning && learning.durationMin ? Number(learning.durationMin) : 0;
+
+  if (roleBadge || dur > 0) {
+    parts.push(`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;">
+      ${roleBadge ? `<span style="background:#18181b;color:#fff;font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:999px;letter-spacing:.04em;">${escHtml(roleBadge)}</span>` : ''}
+      ${dur > 0 ? `<span style="font-size:.76rem;color:#94a3b8;">⏱ ${dur} min</span>` : ''}
+    </div>`);
+  }
+
+  const descForVideo = (p && p.description) ? p.description : (svgNode && svgNode.description ? svgNode.description : '');
+  const resolvedVideo = (learning && learning.videoUrl) ? learning.videoUrl : findYtUrlInText(descForVideo);
+  if (resolvedVideo) {
+    const safeUrl = String(resolvedVideo).replace(/'/g, "\\'");
+    const safeTitle = String((p && (p.title || p.name)) || (svgNode && svgNode.label) || 'Video').replace(/'/g, "\\'");
+    parts.push(`<div style="margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(59,130,246,.35);background:rgba(30,58,138,.22);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="font-size:.78rem;font-weight:700;color:#93c5fd;">🎬 Video-opastus</div>
+      <button type="button" class="btn btn-sm" style="background:#2563eb;color:#fff;border:none;cursor:pointer;" onclick="openSvgVideoPopup('${safeUrl}', '${safeTitle}')">Toista ▶</button>
+    </div>`);
+  }
+
+  const nodeKey = (svgNode && svgNode.id) ? String(svgNode.id) : ('idx-' + idx);
+  if (learning && Array.isArray(learning.checklist) && learning.checklist.length > 0) {
+    const itemsHtml = learning.checklist.map((item, cIdx) => {
+      const checked = Boolean(svgLearningChecks[nodeKey + ':' + cIdx]);
+      return `<button type="button" onclick="toggleSvgCheck('${escHtml(nodeKey)}', ${cIdx})" style="display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:8px;border:1px solid rgba(16,185,129,.25);background:${checked ? 'rgba(16,185,129,.18)' : 'rgba(15,23,42,.35)'};color:${checked ? '#94a3b8' : '#e2e8f0'};font-size:.8rem;cursor:pointer;margin-top:5px;">
+        <span>${checked ? '☑' : '☐'}</span>
+        <span style="${checked ? 'text-decoration:line-through;' : ''}">${escHtml(item)}</span>
+      </button>`;
+    }).join('');
+    parts.push(`<div style="margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(16,185,129,.35);background:rgba(6,78,59,.22);">
+      <div style="font-size:.78rem;font-weight:700;color:#6ee7b7;">✅ Tarkistuslista</div>
+      ${itemsHtml}
+    </div>`);
+  }
+
+  if (learning && Array.isArray(learning.quiz) && learning.quiz.length > 0) {
+    const qHtml = learning.quiz.map((q, qIdx) => {
+      const picked = svgLearningQuiz[nodeKey + ':' + qIdx];
+      const opts = Array.isArray(q.options) ? q.options : [];
+      const optsHtml = opts.map((opt, oIdx) => {
+        const isPicked = picked === oIdx;
+        const isRight = oIdx === Number(q.answerIndex || 0);
+        let bg = 'rgba(15,23,42,.45)', bd = 'rgba(148,163,184,.25)', col = '#e2e8f0';
+        if (picked !== undefined) {
+          if (isRight) { bg = 'rgba(16,185,129,.25)'; bd = 'rgba(16,185,129,.65)'; col = '#a7f3d0'; }
+          else if (isPicked) { bg = 'rgba(239,68,68,.22)'; bd = 'rgba(239,68,68,.6)'; col = '#fecaca'; }
+        }
+        return `<button type="button" onclick="pickSvgQuiz('${escHtml(nodeKey)}', ${qIdx}, ${oIdx})" style="display:block;width:100%;text-align:left;padding:6px 9px;border-radius:8px;border:1px solid ${bd};background:${bg};color:${col};font-size:.78rem;cursor:pointer;margin-top:4px;">${escHtml(opt)}</button>`;
+      }).join('');
+      return `<div style="margin-top:7px;">
+        <div style="font-size:.8rem;font-weight:600;color:#f1f5f9;">${escHtml(q.question || '')}</div>
+        ${optsHtml}
+      </div>`;
+    }).join('');
+    parts.push(`<div style="margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(168,85,247,.35);background:rgba(88,28,135,.2);">
+      <div style="font-size:.78rem;font-weight:700;color:#d8b4fe;">❓ Tietovisa</div>
+      ${qHtml}
+    </div>`);
+  }
+
+  const lPath = (SVG_GRAPH_DATA && Array.isArray(SVG_GRAPH_DATA.learningPath)) ? SVG_GRAPH_DATA.learningPath : [];
+  if (lPath.length > 1 && svgNode && svgNode.id) {
+    const pIdx = lPath.findIndex(s => s && s.nodeId === svgNode.id);
+    if (pIdx !== -1) {
+      const prevStep = pIdx > 0 ? lPath[pIdx - 1] : null;
+      const nextStep = pIdx < lPath.length - 1 ? lPath[pIdx + 1] : null;
+      parts.push(`<div style="margin:10px 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span style="font-size:.75rem;color:#cbd5e1;">Koulutuspolku: ${pIdx + 1} / ${lPath.length}</span>
+        <div style="display:flex;gap:6px;">
+          ${prevStep ? `<button type="button" class="btn btn-sm" onclick="jumpToNodeId('${escHtml(prevStep.nodeId)}')">← Edellinen</button>` : ''}
+          ${nextStep ? `<button type="button" class="btn btn-gold btn-sm" onclick="jumpToNodeId('${escHtml(nextStep.nodeId)}')">Seuraava →</button>` : ''}
+        </div>
+      </div>`);
+    }
+  }
+
+  return parts.join('');
 }
 document.addEventListener('DOMContentLoaded', renderBreadcrumbBar);
 let viewerMap  = null;
@@ -1232,9 +1377,20 @@ function navigateTo(idx, isInitial = false) {
       sDesc.style.display = descText ? '' : 'none';
     }
     const emptyEl = document.getElementById('empty-msg-' + idx);
+    const svgNode = (SVG_GRAPH_DATA && Array.isArray(SVG_GRAPH_DATA.nodes) && p.node_id)
+      ? SVG_GRAPH_DATA.nodes.find(n => n.id === p.node_id)
+      : null;
+
+    const learningSlot = document.getElementById('svg-learning-slot');
+    let hasLearningContent = false;
+    if (learningSlot) {
+      learningSlot.innerHTML = renderSvgLearningBlock(svgNode, p, idx);
+      hasLearningContent = Boolean(learningSlot.innerHTML.trim());
+    }
+
     if (emptyEl) {
       const hasDesc = Boolean(sDesc && sDesc.style.display !== 'none');
-      emptyEl.style.display = (hasDesc || getLinksForPlace(p).length > 0) ? 'none' : '';
+      emptyEl.style.display = (hasDesc || hasLearningContent || getLinksForPlace(p).length > 0) ? 'none' : '';
     }
     if (sPane) sPane.scrollTop = 0;
 
