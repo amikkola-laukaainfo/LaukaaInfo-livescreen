@@ -323,17 +323,20 @@ function loadSiteNavScript() {
             resolve();
             return;
         }
-        const ref = document.querySelector('script[src*="script.js"]');
+        const ref = document.querySelector('script[src*="script."]');
         let base = '';
+        let hashPart = '';
         if (ref) {
             const src = ref.getAttribute('src') || '';
             const m = src.match(/^((?:\.\.\/)*)/);
             if (m) base = m[1];
+            const hm = src.match(/script\.([0-9a-f]{6,12})\.js/i);
+            if (hm) hashPart = '.' + hm[1];
         } else if (/\/yritys\//i.test(window.location.pathname)) {
             base = '../';
         }
         const el = document.createElement('script');
-        el.src = `${base}site-nav.js?v=20260522`;
+        el.src = `${base}site-nav${hashPart}.js?v=20260522`;
         el.onload = () => {
             if (typeof window.initSiteMapsNavigation === 'function') {
                 window.initSiteMapsNavigation();
@@ -353,17 +356,20 @@ function loadNavSyncScript() {
             resolve();
             return;
         }
-        const ref = document.querySelector('script[src*="script.js"]');
+        const ref = document.querySelector('script[src*="script."]');
         let base = '';
+        let hashPart = '';
         if (ref) {
             const src = ref.getAttribute('src') || '';
             const m = src.match(/^((?:\.\.\/)*)/);
             if (m) base = m[1];
+            const hm = src.match(/script\.([0-9a-f]{6,12})\.js/i);
+            if (hm) hashPart = '.' + hm[1];
         } else if (/\/yritys\//i.test(window.location.pathname)) {
             base = '../';
         }
         const el = document.createElement('script');
-        el.src = `${base}nav-sync.js?v=20260526`;
+        el.src = `${base}nav-sync${hashPart}.js?v=20260526`;
         el.onload = () => {
             if (typeof window.syncNavigation === 'function') {
                 window.syncNavigation();
@@ -3367,10 +3373,7 @@ function initShareGenerator(companies) {
     let feedAdvertisers = [];
     async function fetchFeedAdvertisers() {
         try {
-            let res = await fetch('https://www.mediazoo.fi/laukaainfo-web/advertisers_cache.csv');
-            if (!res.ok) {
-                res = await fetch('https://docs.google.com/spreadsheets/d/e/2PACX-1vSV1-67oQMZmF0talwT6HXNg01NP0YA5XCNpKJsrTQ2RHQNQhEL6dySYicrfM1pnIU6Z41UqpzQdtdz/pub?output=csv');
-            }
+            const res = await fetch('https://docs.google.com/spreadsheets/d/e/2PACX-1vSV1-67oQMZmF0talwT6HXNg01NP0YA5XCNpKJsrTQ2RHQNQhEL6dySYicrfM1pnIU6Z41UqpzQdtdz/pub?output=csv');
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const csvText = await res.text();
             const lines = csvText.split(/\r?\n/);

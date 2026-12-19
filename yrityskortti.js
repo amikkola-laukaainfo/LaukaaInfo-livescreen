@@ -389,7 +389,7 @@
                 if (!url || typeof url !== 'string') return url;
                 const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
                 if (match && url.includes('drive.google.com')) {
-                    return baseUrl + 'get_image.php?id=' + match[1];
+                    return 'https://drive.google.com/thumbnail?id=' + match[1] + '&sz=w1200';
                 }
                 return url;
             }
