@@ -1551,7 +1551,10 @@ async function saveMemory() {
   // ── Google Kuvat -jakolinkin automaattinen ratkaisu ─────────────────────────
   if (murl && (murl.includes('photos.app.goo.gl') || murl.includes('photos.google.com'))) {
     toast('🔍 Ratkaistaan Google Kuvat -linkkiä…', 'info');
-    const resolveRes = await apiGet(`api/resolve_url.php?url=${encodeURIComponent(murl)}`);
+    let resolveRes = await fetch(`https://gotolocal.net/api/resolve-url?url=${encodeURIComponent(murl)}`).then(r => r.json()).catch(() => null);
+    if (!resolveRes || !resolveRes.ok || !resolveRes.image_url) {
+      resolveRes = await apiGet(`api/resolve_url.php?url=${encodeURIComponent(murl)}`);
+    }
     if (resolveRes && resolveRes.ok && resolveRes.image_url) {
       murl  = resolveRes.image_url;
       mtype = 'IMAGE';
@@ -1707,12 +1710,17 @@ async function convertGooglePhotosLink() {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Muunnetaan…'; }
   try {
     let resolved = '';
-    const r1 = await apiGet(`api/resolve_url.php?url=${encodeURIComponent(url)}`);
-    if (r1 && r1.ok && r1.image_url) {
-      resolved = r1.image_url;
+    const r0 = await fetch(`https://gotolocal.net/api/resolve-url?url=${encodeURIComponent(url)}`).then(r => r.json()).catch(() => null);
+    if (r0 && (r0.ok || r0.success) && (r0.image_url || r0.directUrl)) {
+      resolved = r0.image_url || r0.directUrl;
     } else {
-      const r2 = await fetch(`resolve-gphoto.php?url=${encodeURIComponent(url)}`).then(r => r.json()).catch(() => null);
-      if (r2 && r2.success && r2.imageUrl) resolved = r2.imageUrl;
+      const r1 = await apiGet(`api/resolve_url.php?url=${encodeURIComponent(url)}`);
+      if (r1 && r1.ok && r1.image_url) {
+        resolved = r1.image_url;
+      } else {
+        const r2 = await fetch(`resolve-gphoto.php?url=${encodeURIComponent(url)}`).then(r => r.json()).catch(() => null);
+        if (r2 && r2.success && (r2.directUrl || r2.imageUrl)) resolved = r2.directUrl || r2.imageUrl;
+      }
     }
     if (resolved) {
       input.value = resolved;

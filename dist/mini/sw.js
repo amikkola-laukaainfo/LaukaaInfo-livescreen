@@ -1,4 +1,4 @@
-const VERSION = '4a183a36';
+const VERSION = 'f97c0233';
 const CACHE_NAME = `laukaainfo-mini-${VERSION}`;
 const APP_SHELL = [
     '/mini/',
