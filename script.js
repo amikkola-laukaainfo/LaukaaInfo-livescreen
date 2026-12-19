@@ -1245,10 +1245,9 @@ async function fetchRSSFeed(url, container, emptyMessage, encoding = 'utf-8') {
     const typeLabel = isEvent ? i18n.t('label_event') : i18n.t('label_news');
     const typeClass = isEvent ? 'event' : 'news';
 
-    // Proxies...
-    // Use only the server‑side PHP proxy to avoid CORS issues
+    // Proxies: ensisijaisesti oma Cloudflare Worker -proxy (CORS-turvallinen)
     const proxies = [
-        `https://www.mediazoo.fi/laukaainfo-web/proxy.php?url=${encodeURIComponent(url)}&encoding=${encoding}`,
+        `https://gotolocal.net/api/rss-proxy?url=${encodeURIComponent(url)}&encoding=${encoding}`,
         `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
         `https://thingproxy.freeboard.io/fetch/${url}`
     ];
@@ -1263,9 +1262,9 @@ async function fetchRSSFeed(url, container, emptyMessage, encoding = 'utf-8') {
 
             const buffer = await response.arrayBuffer();
 
-            // TÄRKEÄÄ: Jos käytetään omaa proxy.php:tä, se on jo kääntänyt sisällön UTF-8:ksi.
+            // TÄRKEÄÄ: Jos käytetään omaa proxy.php:tä tai Cloudflare Workeria, se on jo kääntänyt sisällön UTF-8:ksi.
             // Jos käytetään muita proxyja, TextDecoder käyttää alkuperäistä encoding-parametria.
-            const decoding = proxyUrl.includes('proxy.php') ? 'utf-8' : encoding;
+            const decoding = (proxyUrl.includes('proxy.php') || proxyUrl.includes('/api/rss-proxy')) ? 'utf-8' : encoding;
             const decoder = new TextDecoder(decoding);
             let text = decoder.decode(buffer);
 
@@ -1633,7 +1632,7 @@ async function loadCompanyData() {
     }
 
     window.companyDataPromise = (async () => {
-        const dataSourceUrl = 'https://www.mediazoo.fi/laukaainfo-web/get_companies.php';
+        const dataSourceUrl = 'https://gotolocal.net/api/companies';
         console.log('Yritetään hakea yritystietoja:', dataSourceUrl);
 
         try {
@@ -1709,7 +1708,7 @@ async function loadCompanyData() {
             try {
                 let searchExtras = null;
                 try {
-                    const extrasRes = await fetch('https://www.mediazoo.fi/laukaainfo-web/search_extras.php?t=' + Date.now());
+                    const extrasRes = await fetch('https://gotolocal.net/api/search-extras?t=' + Date.now());
                     if (extrasRes.ok) {
                         searchExtras = await extrasRes.json();
                     } else {
@@ -2987,7 +2986,7 @@ async function updateSpotlight(company) {
     const isSlim = !company.puhelin && !company.email && (!company.media || company.media.length <= 1);
     if (isSlim && company.id && company.id !== 'welcome') {
         try {
-            const dataSourceUrl = 'https://www.mediazoo.fi/laukaainfo-web/get_companies.php';
+            const dataSourceUrl = 'https://gotolocal.net/api/companies';
             let fullData = null;
             const fullCached = sessionStorage.getItem('laukaainfo_full_' + company.id);
             
