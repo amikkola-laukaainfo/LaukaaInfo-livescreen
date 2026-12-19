@@ -257,7 +257,7 @@
 
             // Käytetään palvelimen proxyä, joka hoitaa CORS-ongelmat ja datan muunnoksen
             // Haetaan vain kyseisen yrityksen tiedot (Security & Performance)
-            const dataSourceUrl = 'https://www.mediazoo.fi/laukaainfo-web/get_companies.php';
+            const dataSourceUrl = 'https://gotolocal.net/api/companies';
             let actualId = id;
 
             // Jos ID ei ala "company-", etsitään oikea ID "Slim"-datasta
@@ -330,25 +330,11 @@
             
             const companies = Array.isArray(json) ? json : (json.results || []);
 
-            // --- Ladataan yksittäisen yrityksen rikastusdata palvelimelta ---
+            // Ladataan yksittäisen yrityksen rikastusdata paikallisesta profiling/enriched-data-clean.json -tiedostosta
             try {
                 let enrichedResults = null;
                 const cleanId = String(actualId).replace('company-', '');
 
-                // 1. Ensisijaisesti kokeillaan PHP-rajapintaa (mediazoo.fi)
-                try {
-                    const enrichedRes = await fetch(`https://www.mediazoo.fi/laukaainfo-web/get_enriched_data.php?id=${encodeURIComponent(actualId)}&t=${Date.now()}`);
-                    if (enrichedRes.ok) {
-                        const enrichedData = await enrichedRes.json();
-                        if (enrichedData && enrichedData.results) {
-                            enrichedResults = enrichedData.results;
-                        }
-                    }
-                } catch (e1) {
-                    console.warn('PHP get_enriched_data haku epäonnistui:', e1);
-                }
-
-                // 2. Jos PHP-rajapinta ei palauttanut tulosta (tai yritys on uusi), ladataan laukaainfo.fi:n oma profiling/enriched-data-clean.json
                 if (!enrichedResults) {
                     try {
                         const isDist = window.location.pathname.includes('/yritys/');
@@ -3095,7 +3081,7 @@
             let items = [];
 
             const proxyEndpoints = [
-                `https://www.mediazoo.fi/laukaainfo-web/proxy.php?url=${encodeURIComponent(targetUrl)}`,
+                `https://gotolocal.net/api/rss-proxy?url=${encodeURIComponent(targetUrl)}`,
                 `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
                 `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(targetUrl)}&t=${Date.now()}`
             ];

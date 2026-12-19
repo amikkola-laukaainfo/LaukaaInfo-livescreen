@@ -159,7 +159,7 @@
 
     async function loadData(category, tagParam) {
         try {
-            const dataSourceUrl = 'https://www.mediazoo.fi/laukaainfo-web/get_companies.php';
+            const dataSourceUrl = 'https://gotolocal.net/api/companies';
             const response = await fetch(dataSourceUrl + '?t=' + Date.now());
             const json = await response.json();
             // New response format: {results: [...], total: N, page: N, limit: N}
