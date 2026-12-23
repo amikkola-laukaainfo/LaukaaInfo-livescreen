@@ -2164,19 +2164,26 @@
             // Haetaan myös hyväksytyt kohdekorttipäivitykset (pending_places)
             let approvedPlaces = [];
             try {
+                const uuidOnlyIds = candidateIds.filter(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id)));
                 let ppQuery = sb
                     .from('pending_places')
                     .select('id, name, short_description, hero_image_url, updated_at, created_at, status, place_id')
                     .eq('status', 'approved')
                     .order('updated_at', { ascending: false })
                     .limit(3);
-                if (orgName && String(orgName).trim()) {
-                    ppQuery = ppQuery.or(`place_id.in.(${inList}),name.ilike.${String(orgName).trim().replace(/,/g, '')}`);
+                if (uuidOnlyIds.length > 0 && orgName && String(orgName).trim()) {
+                    ppQuery = ppQuery.or(`place_id.in.(${uuidOnlyIds.join(',')}),name.ilike.${String(orgName).trim().replace(/,/g, '')}`);
+                } else if (uuidOnlyIds.length > 0) {
+                    ppQuery = ppQuery.in('place_id', uuidOnlyIds);
+                } else if (orgName && String(orgName).trim()) {
+                    ppQuery = ppQuery.ilike('name', String(orgName).trim());
                 } else {
-                    ppQuery = ppQuery.in('place_id', candidateIds);
+                    ppQuery = null;
                 }
-                const { data: ppRows } = await ppQuery;
-                if (Array.isArray(ppRows)) approvedPlaces = ppRows;
+                if (ppQuery) {
+                    const { data: ppRows } = await ppQuery;
+                    if (Array.isArray(ppRows)) approvedPlaces = ppRows;
+                }
             } catch (_) {}
 
             if ((!posts || posts.length === 0) && approvedPlaces.length === 0) return;
@@ -2662,15 +2669,44 @@
         const id = String(companyId);
         const idWithPrefix = id.startsWith('company-') ? id : 'company-' + id;
 
+        // 1. Ensisijaisesti Supabasen get_public_companies -RPC (tai window.allCompanies)
         try {
-            // 1. Kokeillaan ensin company_profiling_data.json (nopea, koko tiedosto)
+            if (Array.isArray(window.allCompanies)) {
+                const memHit = window.allCompanies.find(c => String(c.id) === idWithPrefix || String(c.id) === id);
+                if (memHit && memHit.profiling && memHit.profiling.ai_and_seo) {
+                    return memHit.profiling.ai_and_seo;
+                }
+            }
+            const sbUrl = window.SUPABASE_URL || 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
+            const sbKey = window.SUPABASE_ANON_KEY || 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
+            const rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/get_public_companies`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+                body: JSON.stringify({ p_business_profiles_enabled: true })
+            });
+            if (rpcRes.ok) {
+                const rows = await rpcRes.json();
+                const hit = Array.isArray(rows)
+                    ? rows.find(r => String(r.id) === idWithPrefix || String(r.id) === id)
+                    : null;
+                if (hit && hit.profiling_data && hit.profiling_data.ai_and_seo) {
+                    console.log('[AI&SEO] Löydetty Supabasesta (get_public_companies):', idWithPrefix);
+                    return hit.profiling_data.ai_and_seo;
+                }
+            }
+        } catch (sbErr) {
+            console.warn('[AI&SEO] Supabase-haku epäonnistui, kokeillaan JSON-varapolkua:', sbErr);
+        }
+
+        try {
+            // 2. Varapolku: company_profiling_data.json
             const cpRes = await fetch(prefix + 'company_profiling_data.json?t=' + Date.now());
             if (cpRes.ok) {
                 const cpData = await cpRes.json();
                 const profiles = cpData.profiles || cpData;
                 const hit = profiles[idWithPrefix] || profiles[id] || null;
                 if (hit && hit.ai_and_seo) {
-                    console.log('[AI&SEO] Löydetty company_profiling_data.json:', idWithPrefix);
+                    console.log('[AI&SEO] ⚠️ Varapolku company_profiling_data.json:', idWithPrefix);
                     return hit.ai_and_seo;
                 }
             }
