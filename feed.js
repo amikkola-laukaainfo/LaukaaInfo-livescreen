@@ -610,6 +610,16 @@ const LkiFeed = (() => {
               }
               if (!bizName) {
                 try {
+                  const sbCompRes = await fetch(`https://duxluwyqxvbmkkjzuzkz.supabase.co/rest/v1/companies?id=in.(${encodeURIComponent(`company-${cleanBizNum},${activeBusiness}`)})&select=id,nimi,name&apikey=${SB_KEY}`);
+                  if (sbCompRes.ok) {
+                    const sbList = await sbCompRes.json();
+                    bizName = findInList(sbList);
+                  }
+                } catch (_) {}
+              }
+              if (!bizName) {
+                try {
+                  console.warn('[feed.js] ⚠️ Siirrytään companies_data.json / get_companies.php -varapolkuun');
                   const localRes = await fetch('companies_data.json');
                   if (localRes.ok) {
                     const localJson = await localRes.json();

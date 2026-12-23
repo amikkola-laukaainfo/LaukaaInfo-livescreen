@@ -43,22 +43,52 @@ class NetworkBuilder {
                 } catch(e) {}
             }
 
-            // Fetch company data and profiling (BOM-safe)
-            const [liveData, tempData, profilingData, taxonomyData] = await Promise.all([
-                this.fetchJson('live_companies.json'),
-                this.fetchJson('temp_companies.json'),
-                this.fetchJson('company_profiling_data.json'),
-                this.fetchJson('taxonomy.json').catch(() => null)
-            ]);
+            // Ensisijaisesti yhteinen loadCompanyData() / Supabase get_public_companies, varapolkuna JSON
+            let sbCompanies = null;
+            if (typeof window.loadCompanyData === 'function') {
+                sbCompanies = await window.loadCompanyData();
+            } else {
+                try {
+                    const sbUrl = window.SUPABASE_URL || 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
+                    const sbKey = window.SUPABASE_ANON_KEY || 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
+                    const rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/get_public_companies`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+                        body: JSON.stringify({ p_business_profiles_enabled: true })
+                    });
+                    if (rpcRes.ok) {
+                        const rows = await rpcRes.json();
+                        if (Array.isArray(rows) && rows.length > 0 && typeof mapSupabaseCompanyToFrontend === 'function') {
+                            sbCompanies = rows.map(r => mapSupabaseCompanyToFrontend(r, 'https://www.mediazoo.fi/laukaainfo-web/'));
+                        }
+                    }
+                } catch (_) {}
+            }
 
-            const companyMap = {};
-            [...(tempData.results || []), ...(liveData.results || [])].forEach(c => {
-                companyMap[c.id] = c;
-            });
-            this.companies = Object.values(companyMap);
-            
-            this.profiling = profilingData.profiles;
-            this.taxonomy = taxonomyData;
+            if (Array.isArray(sbCompanies) && sbCompanies.length > 0) {
+                this.companies = sbCompanies;
+                this.profiling = {};
+                sbCompanies.forEach(c => {
+                    if (c.profiling) this.profiling[c.id] = c.profiling;
+                });
+                this.taxonomy = await this.fetchJson('taxonomy.json').catch(() => null);
+            } else {
+                console.warn('[networkBuilder.js] ⚠️ Siirrytään live_companies.json / company_profiling_data.json -varapolkuun');
+                const [liveData, tempData, profilingData, taxonomyData] = await Promise.all([
+                    this.fetchJson('live_companies.json'),
+                    this.fetchJson('temp_companies.json'),
+                    this.fetchJson('company_profiling_data.json'),
+                    this.fetchJson('taxonomy.json').catch(() => null)
+                ]);
+
+                const companyMap = {};
+                [...(tempData.results || []), ...(liveData.results || [])].forEach(c => {
+                    companyMap[c.id] = c;
+                });
+                this.companies = Object.values(companyMap);
+                this.profiling = profilingData.profiles;
+                this.taxonomy = taxonomyData;
+            }
 
             console.log('NetworkBuilder: Data loaded', this.companies.length, 'companies');
             

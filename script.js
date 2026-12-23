@@ -1629,8 +1629,116 @@ function handleInitialHashScroll() {
 }
 
 /**
- * Yritysdata ja katalogi
+ * Yritysdata ja katalogi (keskitetty Supabase-lataus + JSON-varapolku)
  */
+function mapSupabaseCompanyToFrontend(row, mediaBaseUrl) {
+    const pd = (row.profiling_data && typeof row.profiling_data === 'object') ? row.profiling_data : {};
+    const some = (row.some_links && typeof row.some_links === 'object') ? row.some_links : {};
+    const serviceArea = (pd.core && pd.core.service_area && typeof pd.core.service_area === 'object')
+        ? pd.core.service_area
+        : {};
+
+    const rawMedia = Array.isArray(row.media) ? row.media : [];
+    const media = rawMedia
+        .filter(m => m && m.url)
+        .map(m => {
+            let url = String(m.url);
+            if (!url.startsWith('http') && !url.startsWith('//')) {
+                url = mediaBaseUrl + url;
+            }
+            return { type: m.type === 'video' ? 'video' : 'image', url };
+        });
+
+    let logo = row.logo_url ? String(row.logo_url) : '';
+    if (logo && !logo.startsWith('http') && !logo.startsWith('//') && logo !== '-') {
+        logo = mediaBaseUrl + logo;
+    }
+
+    const images = media.filter(m => m.type === 'image').map(m => m.url);
+    const videos = media.filter(m => m.type === 'video').map(m => m.url);
+
+    const isPaid = Boolean(row.is_paid) || (row.subscription_tier >= 2);
+    const isExpired = Boolean(row.is_expired);
+    const isActiveProfile = row.is_active_profile !== false;
+    const pkg = isPaid ? 'maksu' : (isActiveProfile && !isExpired ? 'perus' : 'perustiedot');
+    const tyyppi = isPaid ? 'maksu' : (isActiveProfile && !isExpired ? 'ilmainen' : 'perustiedot');
+
+    const mappedMode = serviceArea.mode === 'SERVICE_AREA'
+        ? 'SERVICE_AREA'
+        : (serviceArea.mode === 'TOIMIPISTE' ? 'LOCAL' : (serviceArea.mode || 'LOCAL'));
+
+    const latStr = row.lat != null ? String(row.lat) : '';
+    const lonStr = row.lon != null ? String(row.lon) : '';
+
+    const companyObj = {
+        id: String(row.id),
+        nimi: row.nimi || 'Nimetön',
+        name: row.nimi || 'Nimetön',
+        category: row.kategoria || 'Muu',
+        kategoria: row.kategoria || 'Muu',
+        package: pkg,
+        tyyppi: tyyppi,
+        subscription_tier: row.subscription_tier || 1,
+        mainoslause: row.mainoslause || '',
+        esittely: row.esittely || '',
+        description: row.esittely || '',
+        osoite: row.osoite || '',
+        puhelin: row.puhelin || '',
+        email: row.email || '',
+        nettisivu: row.nettisivu || '',
+        karttalinkki: (latStr && lonStr) ? `https://www.google.com/maps?q=${latStr},${lonStr}` : '',
+        lat: latStr,
+        lon: lonStr,
+        location: { lat: latStr, lng: lonStr },
+        media,
+        images,
+        videos,
+        logo,
+        facebook: some.facebook || '',
+        instagram: some.instagram || '',
+        linkedin: some.linkedin || '',
+        tiktok: some.tiktok || '',
+        whatsapp: some.whatsapp || '',
+        mainoslinkit: some.mainoslinkit || '',
+        rss: some.rss || '',
+        google_reviews_url: some.google_reviews_url || '',
+        karusellipaino: typeof row.karusellipaino === 'number' ? row.karusellipaino : 0,
+        is_expired: isExpired,
+        visibility_status: row.visibility_status || (isActiveProfile ? 'ON' : 'OFF'),
+        is_paid: isPaid,
+        is_active_profile: isActiveProfile,
+        tags: (row.tags || '').toLowerCase(),
+        palvelutapa: row.palvelutapa || '',
+        alue_slug: (row.alue_slug || '').toLowerCase(),
+        kunta_slug: (row.kunta_slug || 'laukaa').toLowerCase(),
+        service_mode: mappedMode,
+        service_radius: serviceArea.radius_km != null && serviceArea.radius_km > 0 ? String(serviceArea.radius_km) : '',
+        service_note: serviceArea.note || '',
+        featured_partner: row.featured_partner ? 'yes' : '',
+        featured_order: row.featured_order != null ? String(row.featured_order) : '',
+        featured_until: row.featured_until || ''
+    };
+
+    if (Object.keys(pd).length > 0) {
+        companyObj.profiling = {
+            name: companyObj.nimi,
+            visibility_status: companyObj.visibility_status,
+            tags: row.tags || pd.tags || '',
+            quick_facts: pd.quick_facts || [],
+            tips_title: pd.tips_title,
+            tips: pd.tips,
+            core: pd.core || {},
+            capabilities: pd.capabilities || {},
+            categories: pd.categories || {},
+            ai_and_seo: pd.ai_and_seo,
+            mixonet: pd.mixonet,
+            meta: pd.meta
+        };
+    }
+
+    return companyObj;
+}
+
 async function loadCompanyData() {
     window.loadCompanyData = loadCompanyData; // Ensure it's globally accessible
     if (window.companyDataPromise) {
@@ -1638,77 +1746,111 @@ async function loadCompanyData() {
     }
 
     window.companyDataPromise = (async () => {
-        const dataSourceUrl = 'https://gotolocal.net/api/companies';
-        console.log('Yritetään hakea yritystietoja:', dataSourceUrl);
+        const sbUrl = window.SUPABASE_URL || 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
+        const sbKey = window.SUPABASE_ANON_KEY || 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
+        const mediaBaseUrl = 'https://www.mediazoo.fi/laukaainfo-web/';
+        const CACHE_KEY = 'laukaainfo_companies_sb_v1';
+        const CACHE_TIME_KEY = 'laukaainfo_companies_sb_v1_time';
 
         try {
-            let json = null;
-            const cached = sessionStorage.getItem('laukaainfo_companies_slim');
-            const cacheTime = sessionStorage.getItem('laukaainfo_companies_slim_time');
-            
-            if (cached && cacheTime && (Date.now() - parseInt(cacheTime) < 1800000)) { // 30 min cache
+            let companiesList = null;
+            const cached = sessionStorage.getItem(CACHE_KEY);
+            const cacheTime = sessionStorage.getItem(CACHE_TIME_KEY);
+
+            if (cached && cacheTime && (Date.now() - parseInt(cacheTime, 10) < 1800000)) {
                 try {
-                    json = JSON.parse(cached);
-                    console.log(i18n.t('log_cache_used'));
+                    const parsed = JSON.parse(cached);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        companiesList = parsed;
+                        console.log('[loadCompanyData] Käytetään välimuistia (' + companiesList.length + ' yritystä)');
+                    }
                 } catch (e) {
-                    console.warn('Välimuistidatan parsiminen epäonnistui:', e);
+                    console.warn('[loadCompanyData] Välimuistin parsiminen epäonnistui:', e);
                 }
             }
 
-            if (!json) {
+            if (!companiesList) {
+                let businessProfilesEnabled = true;
                 try {
-                    const response = await fetch(dataSourceUrl + '?t=' + Date.now());
-                    console.log('Vastaus saatu:', response.status);
-                    if (!response.ok) throw new Error('HTTP Error: ' + response.status);
-                    json = await response.json();
-                    sessionStorage.setItem('laukaainfo_companies_slim', JSON.stringify(json));
-                    sessionStorage.setItem('laukaainfo_companies_slim_time', Date.now().toString());
-                } catch (networkError) {
-                    console.warn('Verkkovirhe tai rate limit (429) rajapinnassa, käytetään paikallista varadataa:', networkError);
                     const isSubdir = window.location.pathname.includes('/yritys/');
                     const prefix = isSubdir ? '../' : './';
+                    const settingsRes = await fetch(prefix + 'settings.json?t=' + Date.now());
+                    if (settingsRes.ok) {
+                        const sJson = await settingsRes.json();
+                        if (typeof sJson.business_profiles_enabled === 'boolean') {
+                            businessProfilesEnabled = sJson.business_profiles_enabled;
+                        }
+                    }
+                } catch (_) {}
+
+                try {
+                    const rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/get_public_companies`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            apikey: sbKey,
+                            Authorization: `Bearer ${sbKey}`
+                        },
+                        body: JSON.stringify({
+                            p_business_profiles_enabled: businessProfilesEnabled
+                        })
+                    });
+                    if (!rpcRes.ok) throw new Error(`Supabase RPC HTTP ${rpcRes.status}`);
+                    const rows = await rpcRes.json();
+                    if (!Array.isArray(rows) || rows.length === 0) {
+                        throw new Error('Supabase palautti tyhjän yrityslistan');
+                    }
+                    companiesList = rows.map(r => mapSupabaseCompanyToFrontend(r, mediaBaseUrl));
+                    try {
+                        sessionStorage.setItem(CACHE_KEY, JSON.stringify(companiesList));
+                        sessionStorage.setItem(CACHE_TIME_KEY, Date.now().toString());
+                    } catch (_) {}
+                    console.log('[loadCompanyData] Ladattu Supabasesta (get_public_companies):', companiesList.length);
+                } catch (sbErr) {
+                    console.warn('[loadCompanyData] ⚠️ Supabase-lataus epäonnistui, siirrytään JSON-varapolkuun:', sbErr?.message || sbErr);
+                    const isSubdir = window.location.pathname.includes('/yritys/');
+                    const prefix = isSubdir ? '../' : './';
+                    let fallbackJson = null;
                     try {
                         const localRes = await fetch(prefix + 'companies_data.json');
-                        if (localRes.ok) {
-                            json = await localRes.json();
-                        } else {
-                            throw new Error('Local fallback file not found (404)');
-                        }
-                    } catch (fallbackError) {
-                        console.error('Myös paikallisen varadatan lataus epäonnistui:', fallbackError);
+                        if (localRes.ok) fallbackJson = await localRes.json();
+                    } catch (_) {}
+                    if (!fallbackJson) {
+                        try {
+                            const liveRes = await fetch(prefix + 'live_companies.json');
+                            if (liveRes.ok) fallbackJson = await liveRes.json();
+                        } catch (_) {}
+                    }
+                    if (fallbackJson) {
+                        const rawArr = Array.isArray(fallbackJson) ? fallbackJson : (fallbackJson.results || []);
+                        rawArr.forEach(company => {
+                            if (company.media) {
+                                company.media.forEach(item => {
+                                    if (item.url && !item.url.startsWith('http') && !item.url.startsWith('//')) {
+                                        item.url = mediaBaseUrl + item.url;
+                                    }
+                                });
+                            }
+                            if (company.logo && !company.logo.startsWith('http') && !company.logo.startsWith('//') && company.logo !== '-') {
+                                company.logo = mediaBaseUrl + company.logo;
+                            }
+                            company.tags = (company.tags || '').toLowerCase();
+                            company.alue_slug = (company.alue_slug || '').toLowerCase();
+                            company.kunta_slug = (company.kunta_slug || '').toLowerCase();
+                        });
+                        companiesList = rawArr;
+                        console.warn('[loadCompanyData] ⚠️ Käytetään JSON-varadataa (' + companiesList.length + ' yritystä)');
                     }
                 }
             }
 
-            if (!json) {
-                console.error('Yritystietoja ei saatu ladattua mistään lähteestä.');
+            if (!companiesList) {
+                console.error('[loadCompanyData] Yritystietoja ei saatu ladattua mistään lähteestä.');
                 window.allCompanies = [];
                 return [];
             }
 
-            // New response format: {results: [...], total: N, page: N, limit: N}
-            window.allCompanies = Array.isArray(json) ? json : (json.results || []);
-            console.log('Yrityksiä ladattu:', window.allCompanies.length);
-
-            // Normalize URLs
-            const baseUrl = dataSourceUrl.substring(0, dataSourceUrl.lastIndexOf('/') + 1);
-            window.allCompanies.forEach(company => {
-                if (company.media) {
-                    company.media.forEach(item => {
-                        if (item.url && !item.url.startsWith('http') && !item.url.startsWith('//')) {
-                            item.url = baseUrl + item.url;
-                        }
-                    });
-                }
-                if (company.logo && !company.logo.startsWith('http') && !company.logo.startsWith('//') && company.logo !== '-') {
-                    company.logo = baseUrl + company.logo;
-                }
-
-                // Process tags and slugs (stored in allCompanies)
-                company.tags = (company.tags || '').toLowerCase();
-                company.alue_slug = (company.alue_slug || '').toLowerCase();
-                company.kunta_slug = (company.kunta_slug || '').toLowerCase();
-            });
+            window.allCompanies = companiesList;
 
             // Hae lisätiedot haulle (rowid-pohjainen)
             try {
@@ -1766,7 +1908,7 @@ async function loadCompanyData() {
                         });
 
                         window.allCompanies.forEach(company => {
-                            if (combinedProfiles[company.id]) {
+                            if (!company.profiling && combinedProfiles[company.id]) {
                                 company.profiling = combinedProfiles[company.id];
                             }
                         });
@@ -1783,7 +1925,7 @@ async function loadCompanyData() {
                         const profilingData = await oldRes.json();
                         if (profilingData && profilingData.profiles) {
                             window.allCompanies.forEach(company => {
-                                if (profilingData.profiles[company.id]) {
+                                if (!company.profiling && profilingData.profiles[company.id]) {
                                     company.profiling = profilingData.profiles[company.id];
                                 }
                             });

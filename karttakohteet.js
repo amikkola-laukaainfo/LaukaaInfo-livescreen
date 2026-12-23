@@ -108,21 +108,45 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.warn('Supabase places lataus epäonnistui:', e);
     }
 
-    // 3.5 Load Companies
+    // 3.5 Load Companies (ensisijaisesti yhteinen loadCompanyData / Supabase RPC, varapolkuna live_companies.json)
     try {
-        const cacheBuster = new Date().getTime();
-        const res = await fetch('live_companies.json?v=' + cacheBuster);
-        if (res.ok) {
-            const yData = await res.json();
-            if (yData.results) {
-                const seenCompIds = new Set();
-                allCompanies = yData.results.filter(c => {
-                    if (!c.lat || !c.lon || !c.id) return false;
-                    if (seenCompIds.has(c.id)) return false;
-                    seenCompIds.add(c.id);
-                    return true;
+        let compList = null;
+        if (typeof window.loadCompanyData === 'function') {
+            compList = await window.loadCompanyData();
+        } else {
+            try {
+                const sbUrl = window.SUPABASE_URL || 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
+                const sbKey = window.SUPABASE_ANON_KEY || 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
+                const rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/get_public_companies`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+                    body: JSON.stringify({ p_business_profiles_enabled: true })
                 });
+                if (rpcRes.ok) {
+                    const rows = await rpcRes.json();
+                    if (Array.isArray(rows) && rows.length > 0) compList = rows;
+                }
+            } catch (_) {}
+        }
+
+        if (!compList) {
+            console.warn('[karttakohteet.js] ⚠️ Siirrytään live_companies.json -varapolkuun');
+            const cacheBuster = new Date().getTime();
+            const res = await fetch('live_companies.json?v=' + cacheBuster);
+            if (res.ok) {
+                const yData = await res.json();
+                compList = yData.results || [];
             }
+        }
+
+        if (Array.isArray(compList)) {
+            const seenCompIds = new Set();
+            allCompanies = compList.filter(c => {
+                if (!c.lat || !c.lon || !c.id) return false;
+                if (seenCompIds.has(c.id)) return false;
+                seenCompIds.add(c.id);
+                return true;
+            });
         }
     } catch(e) {
         console.warn('Yritysten lataus epäonnistui:', e);

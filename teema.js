@@ -581,10 +581,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         const cacheBuster = new Date().getTime();
         
-        // Hae data JSON-tiedostoista ja taksonomia rinnakkain
-        const [placesRes, companiesRes, taxonomyRes] = await Promise.all([
+        // Hae paikat, taksonomia ja yritykset (yritykset ensisijaisesti Supabasesta)
+        const [placesRes, taxonomyRes] = await Promise.all([
             fetch('kohdekortit/kohteet.json?v=' + cacheBuster),
-            fetch('live_companies.json?v=' + cacheBuster),
             fetch('theme_taxonomy.json?v=' + cacheBuster)
         ]);
 
@@ -608,9 +607,32 @@ document.addEventListener('DOMContentLoaded', async () => {
             const pData = await placesRes.json();
             allPlaces = Array.isArray(pData) ? pData : (pData.results || []);
         }
-        if (companiesRes.ok) {
-            const cData = await companiesRes.json();
-            allCompanies = Array.isArray(cData) ? cData : (cData.results || []);
+
+        try {
+            if (typeof window.loadCompanyData === 'function') {
+                allCompanies = await window.loadCompanyData();
+            } else {
+                const rpcRes = await fetch(`${AI_SUPABASE_URL}/rest/v1/rpc/get_public_companies`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', apikey: AI_SUPABASE_ANON, Authorization: `Bearer ${AI_SUPABASE_ANON}` },
+                    body: JSON.stringify({ p_business_profiles_enabled: true })
+                });
+                if (rpcRes.ok) {
+                    const rows = await rpcRes.json();
+                    if (Array.isArray(rows) && rows.length > 0) allCompanies = rows;
+                }
+            }
+        } catch (sbCompErr) {
+            console.warn('[teema.js] ⚠️ Yritysten Supabase-lataus epäonnistui:', sbCompErr);
+        }
+
+        if (!Array.isArray(allCompanies) || allCompanies.length === 0) {
+            console.warn('[teema.js] ⚠️ Siirrytään live_companies.json -varapolkuun');
+            const companiesRes = await fetch('live_companies.json?v=' + cacheBuster);
+            if (companiesRes.ok) {
+                const cData = await companiesRes.json();
+                allCompanies = Array.isArray(cData) ? cData : (cData.results || []);
+            }
         }
         
         // JOS place_id ON ANNETTU, KÄYTETÄÄN KONTEKSTUAALISTA HAKUA

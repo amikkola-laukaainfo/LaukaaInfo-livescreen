@@ -241,39 +241,71 @@ document.addEventListener('DOMContentLoaded', async () => {
         let tarjoukset = [];
         let yritykset = [];
         try {
-            const [kohteetRes, tarjouksetRes, yrityksetRes, tempRes] = await Promise.all([
+            const [kohteetRes, tarjouksetRes] = await Promise.all([
                 fetch('kohdekortit/kohteet.json?v=' + cacheBuster),
-                fetch('kohdekortit/tarjoukset.json?v=' + cacheBuster),
-                fetch('live_companies.json?v=' + cacheBuster),
-                fetch('temp_companies.json?v=' + cacheBuster)
+                fetch('kohdekortit/tarjoukset.json?v=' + cacheBuster)
             ]);
             
             if (kohteetRes.ok) kohteet = await kohteetRes.json();
             if (tarjouksetRes.ok) tarjoukset = await tarjouksetRes.json();
             
             const seenCompanyIds = new Set();
-            if (yrityksetRes.ok) {
-                const yData = await yrityksetRes.json();
-                if (yData.results) {
-                    yData.results.forEach(c => {
-                        if (c.id && !seenCompanyIds.has(c.id)) {
-                            seenCompanyIds.add(c.id);
-                            normalizeCompanyMedia(c);
-                            yritykset.push(c);
-                        }
+            let sbLoaded = false;
+            try {
+                let sbRows = null;
+                if (typeof window.loadCompanyData === 'function') {
+                    sbRows = await window.loadCompanyData();
+                } else {
+                    const sbUrl = window.SUPABASE_URL || 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
+                    const sbKey = window.SUPABASE_ANON_KEY || 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
+                    const rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/get_public_companies`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+                        body: JSON.stringify({ p_business_profiles_enabled: true })
                     });
+                    if (rpcRes.ok) sbRows = await rpcRes.json();
                 }
-            }
-            if (tempRes.ok) {
-                const tData = await tempRes.json();
-                if (tData.results) {
-                    tData.results.forEach(c => {
+                if (Array.isArray(sbRows) && sbRows.length > 0) {
+                    sbRows.forEach(c => {
                         if (c.id && !seenCompanyIds.has(c.id)) {
                             seenCompanyIds.add(c.id);
                             normalizeCompanyMedia(c);
                             yritykset.push(c);
                         }
                     });
+                    sbLoaded = true;
+                }
+            } catch (_) {}
+
+            if (!sbLoaded) {
+                console.warn('[tietoa-paikasta.js] ⚠️ Siirrytään live_companies.json / temp_companies.json -varapolkuun');
+                const [yrityksetRes, tempRes] = await Promise.all([
+                    fetch('live_companies.json?v=' + cacheBuster),
+                    fetch('temp_companies.json?v=' + cacheBuster)
+                ]);
+                if (yrityksetRes.ok) {
+                    const yData = await yrityksetRes.json();
+                    if (yData.results) {
+                        yData.results.forEach(c => {
+                            if (c.id && !seenCompanyIds.has(c.id)) {
+                                seenCompanyIds.add(c.id);
+                                normalizeCompanyMedia(c);
+                                yritykset.push(c);
+                            }
+                        });
+                    }
+                }
+                if (tempRes.ok) {
+                    const tData = await tempRes.json();
+                    if (tData.results) {
+                        tData.results.forEach(c => {
+                            if (c.id && !seenCompanyIds.has(c.id)) {
+                                seenCompanyIds.add(c.id);
+                                normalizeCompanyMedia(c);
+                                yritykset.push(c);
+                            }
+                        });
+                    }
                 }
             }
         } catch (e) {

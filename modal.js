@@ -3,7 +3,7 @@
  * Handles rich media display, tiered packages, and lead generation CTAs.
  */
 
-window.LkiModal = (function() {
+window.LkiModal = (function () {
     let modalOverlay = null;
     let swiperInstance = null;
 
@@ -74,14 +74,14 @@ window.LkiModal = (function() {
 
         // Näytetään heti ne tiedot mitä meillä on (Slim-data)
         renderContent(company);
-        
+
         // Show modal early for better UX
         modalOverlay.classList.add('active');
         document.body.style.overflow = 'hidden';
 
         // Jos kriittiset tiedot puuttuvat (Slim-data), ladataan ne lennosta
         const isSlim = !company.puhelin && !company.email && (!company.media || company.media.length <= 1);
-        
+
         // Käytetään yrityksen omaa rowid:tä, ei feedin item-id:tä
         const companyLookupId = company.business_id || company.business_rowid || company.id;
 
@@ -97,84 +97,117 @@ window.LkiModal = (function() {
             descEl.appendChild(loadingDot);
 
             try {
-                const dataSourceUrl = 'https://www.mediazoo.fi/laukaainfo-web/get_companies.php';
-                const response = await fetch(`${dataSourceUrl}?id=${encodeURIComponent(companyLookupId)}&t=${Date.now()}`);
-                const data = await response.json();
-                
-                if (data.results && data.results[0]) {
-                    const fullData = data.results[0];
-                    
-                    // Normalisoidaan URL:t (kuten init-vaiheessa)
-                    const baseUrl = dataSourceUrl.substring(0, dataSourceUrl.lastIndexOf('/') + 1);
-                    if (fullData.media) {
-                        fullData.media.forEach(item => {
-                            if (item.url && !item.url.startsWith('http') && !item.url.startsWith('//')) {
-                                item.url = baseUrl + item.url;
-                            }
-                        });
-                    }
-                    if (fullData.logo && !fullData.logo.startsWith('http') && !fullData.logo.startsWith('//') && fullData.logo !== '-') {
-                        fullData.logo = baseUrl + fullData.logo;
-                    }
+                let fullData = null;
+                // 1. Ensisijaisesti Supabasesta (get_public_companies) tai muistissa olevasta window.allCompanies-listasta
+                const sbUrl = window.SUPABASE_URL || 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
+                const sbKey = window.SUPABASE_ANON_KEY || 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
+                const normalizedLookup = String(companyLookupId).startsWith('company-')
+                    ? String(companyLookupId)
+                    : `company-${companyLookupId}`;
 
-                    // Päivitetään yrityksen objekti (niin että se säilyy muistissa seuraavaa klikkausta varten)
+                if (Array.isArray(window.allCompanies)) {
+                    const hit = window.allCompanies.find(c => String(c.id) === normalizedLookup || String(c.id) === String(companyLookupId));
+                    if (hit && hit.esittely) {
+                        fullData = hit;
+                    }
+                }
+
+                if (!fullData) {
+                    const rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/get_public_companies`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            apikey: sbKey,
+                            Authorization: `Bearer ${sbKey}`
+                        },
+                        body: JSON.stringify({ p_business_profiles_enabled: true })
+                    });
+                    if (rpcRes.ok) {
+                        const rows = await rpcRes.json();
+                        const hit = Array.isArray(rows)
+                            ? rows.find(r => String(r.id) === normalizedLookup || String(r.id) === String(companyLookupId))
+                            : null;
+                        if (hit && typeof mapSupabaseCompanyToFrontend === 'function') {
+                            fullData = mapSupabaseCompanyToFrontend(hit, 'https://www.mediazoo.fi/laukaainfo-web/');
+                        }
+                    }
+                }
+
+                if (!fullData) {
+                    console.warn('[modal.js] ⚠️ Siirrytään get_companies.php-varapolkuun kohteelle:', companyLookupId);
+                    const dataSourceUrl = 'https://www.mediazoo.fi/laukaainfo-web/get_companies.php';
+                    const response = await fetch(`${dataSourceUrl}?id=${encodeURIComponent(companyLookupId)}&t=${Date.now()}`);
+                    const data = await response.json();
+                    if (data.results && data.results[0]) {
+                        fullData = data.results[0];
+                        const baseUrl = dataSourceUrl.substring(0, dataSourceUrl.lastIndexOf('/') + 1);
+                        if (fullData.media) {
+                            fullData.media.forEach(item => {
+                                if (item.url && !item.url.startsWith('http') && !item.url.startsWith('//')) {
+                                    item.url = baseUrl + item.url;
+                                }
+                            });
+                        }
+                        if (fullData.logo && !fullData.logo.startsWith('http') && !fullData.logo.startsWith('//') && fullData.logo !== '-') {
+                            fullData.logo = baseUrl + fullData.logo;
+                        }
+                    }
+                }
+
+                if (fullData) {
                     Object.assign(company, fullData);
-                    
-                    // Renderöidään uudelleen täysillä tiedoilla (poistaa myös loading-tekstin)
                     renderContent(company);
                 } else {
-                    // Ei tuloksia — poistetaan latausteksti manuaalisesti
                     loadingDot.remove();
                 }
             } catch (error) {
                 console.error("Virhe ladattaessa lisätietoja:", error);
-                // Poistetaan latausteksti myös virhetilanteessa
                 loadingDot.remove();
             }
         }
     }
 
     const ENCOUNTER_CATEGORIES = {
-        'search':     { title: 'Etsin',               emoji: '🔍', color: '#a855f7' },
-        'offer':      { title: 'Tarjoan',             emoji: '🟢', color: '#22c55e' },
-        'sell':       { title: 'Myyn',                emoji: '🛒', color: '#eab308' },
-        'give':       { title: 'Annan',               emoji: '🎁', color: '#14b8a6' },
-        'notice':     { title: 'Ilmoitan',            emoji: '📢', color: '#ef4444' },
-        'idea':       { title: 'Idea',                emoji: '💡', color: '#f97316' },
+        'search': { title: 'Etsin', emoji: '🔍', color: '#a855f7' },
+        'offer': { title: 'Tarjoan', emoji: '🟢', color: '#22c55e' },
+        'sell': { title: 'Myyn', emoji: '🛒', color: '#eab308' },
+        'give': { title: 'Annan', emoji: '🎁', color: '#14b8a6' },
+        'notice': { title: 'Ilmoitan', emoji: '📢', color: '#ef4444' },
+        'idea': { title: 'Idea', emoji: '💡', color: '#f97316' },
         'lost_found': { title: 'Kadonnut / löytynyt', emoji: '🎒', color: '#f59e0b' },
     };
 
     const SUB_CATEGORY_LABELS = {
-        'service':       'Palvelua',
-        'item':          'Tavaraa',
-        'space':         'Tilaa tai paikkaa',
-        'work':          'Työtä tai tekijää',
+        'service': 'Palvelua',
+        'item': 'Tavaraa',
+        'space': 'Tilaa tai paikkaa',
+        'work': 'Työtä tai tekijää',
         'collaboration': 'Yhteistyötä',
-        'event_staff':   'Tapahtumaan osallistujia',
-        'skill':         'Osaamista',
-        'transport':     'Kyytiä',
-        'help':          'Apua',
-        'lost':          'Kadonnut',
-        'found':         'Löytynyt',
-        'other':         'Muuta',
+        'event_staff': 'Tapahtumaan osallistujia',
+        'skill': 'Osaamista',
+        'transport': 'Kyytiä',
+        'help': 'Apua',
+        'lost': 'Kadonnut',
+        'found': 'Löytynyt',
+        'other': 'Muuta',
     };
 
     const LEGACY_MAP = {
-        'service_request': { cat: 'search',     sub: 'service' },
-        'need_help':       { cat: 'search',     sub: 'service' },
-        'offer_service':   { cat: 'offer',      sub: 'service' },
-        'offer_skills':    { cat: 'offer',      sub: 'skill' },
-        'b2b_request':     { cat: 'search',     sub: 'collaboration' },
-        'gig':             { cat: 'search',     sub: 'work' },
-        'volunteer':       { cat: 'offer',      sub: 'help' },
-        'b2b_collab':      { cat: 'search',     sub: 'collaboration' },
-        'event_staff':     { cat: 'search',     sub: 'event_staff' },
-        'space_rental':    { cat: 'search',     sub: 'space' },
-        'work_and_gigs':   { cat: 'search',     sub: 'work' },
-        'local_notice':    { cat: 'notice',     sub: null },
-        'lost_and_found':  { cat: 'lost_found', sub: null },
-        'community':       { cat: 'notice',     sub: null },
-        'high_value':      { cat: 'sell',       sub: null },
+        'service_request': { cat: 'search', sub: 'service' },
+        'need_help': { cat: 'search', sub: 'service' },
+        'offer_service': { cat: 'offer', sub: 'service' },
+        'offer_skills': { cat: 'offer', sub: 'skill' },
+        'b2b_request': { cat: 'search', sub: 'collaboration' },
+        'gig': { cat: 'search', sub: 'work' },
+        'volunteer': { cat: 'offer', sub: 'help' },
+        'b2b_collab': { cat: 'search', sub: 'collaboration' },
+        'event_staff': { cat: 'search', sub: 'event_staff' },
+        'space_rental': { cat: 'search', sub: 'space' },
+        'work_and_gigs': { cat: 'search', sub: 'work' },
+        'local_notice': { cat: 'notice', sub: null },
+        'lost_and_found': { cat: 'lost_found', sub: null },
+        'community': { cat: 'notice', sub: null },
+        'high_value': { cat: 'sell', sub: null },
     };
 
     function resolveEncounterCategory(type, subCategory = null) {
@@ -199,10 +232,10 @@ window.LkiModal = (function() {
         if (item.sub_category !== undefined && item.sub_category !== null) return true;
         if (item.price_info !== undefined && item.price_info !== null && item.price_info !== '') return true;
         const encounterTypes = ['search', 'offer', 'sell', 'give', 'notice', 'idea', 'lost_found',
-                                'service_request', 'need_help', 'offer_service', 'offer_skills',
-                                'b2b_request', 'gig', 'volunteer', 'work_and_gigs',
-                                'space_rental', 'b2b_collab', 'event_staff', 'high_value',
-                                'local_notice', 'lost_and_found', 'community', 'encounter'];
+            'service_request', 'need_help', 'offer_service', 'offer_skills',
+            'b2b_request', 'gig', 'volunteer', 'work_and_gigs',
+            'space_rental', 'b2b_collab', 'event_staff', 'high_value',
+            'local_notice', 'lost_and_found', 'community', 'encounter'];
         if (item.type && encounterTypes.includes(item.type.toLowerCase())) return true;
         return false;
     }
@@ -211,7 +244,7 @@ window.LkiModal = (function() {
         const isEncounter = isEncounterItem(company);
         const tier = (company.package || company.taso || 'perus').toLowerCase();
         const container = document.getElementById('lki-modal-container');
-        
+
         // Badge & Title & Category
         const badgeContainer = document.getElementById('lki-modal-badge-container');
         if (isEncounter) {
@@ -224,7 +257,7 @@ window.LkiModal = (function() {
         } else {
             // Tier styles
             container.className = 'lki-modal-container ' + tier;
-            
+
             // Badge
             if (tier === 'premium') {
                 badgeContainer.innerHTML = '<span class="lki-badge premium">PREMIUM JYVÄSKYLÄ / LAUKAA</span>';
@@ -242,23 +275,23 @@ window.LkiModal = (function() {
             document.getElementById('lki-modal-title').textContent = company.nimi;
             document.getElementById('lki-modal-category').textContent = company.kategoria || company.category || '';
         }
-        
+
         // Use full description if available, otherwise fallback to mainoslause
         const rawDescription = company.esittely || company.description || company.mainoslause || '';
         let cleanDesc = rawDescription.replace(/@@/g, '');
-        
+
         // Escape HTML for safety, then linkify URLs
         const tempDiv = document.createElement('div');
         tempDiv.textContent = cleanDesc;
         let escapedDesc = tempDiv.innerHTML;
-        
+
         const urlRegex = /(https?:\/\/[^\s<]+[^\s<.,;:!?'"])/g;
-        const linkedDesc = escapedDesc.replace(urlRegex, function(url) {
+        const linkedDesc = escapedDesc.replace(urlRegex, function (url) {
             return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: var(--primary-blue); text-decoration: underline;">${url}</a>`;
         });
-        
+
         document.getElementById('lki-modal-description').innerHTML = linkedDesc;
-        
+
         const toCleanStr = (val) => {
             if (typeof val === 'string' && val.trim() && val.trim() !== '[object Object]') return val.trim();
             if (val && typeof val === 'object') {
@@ -274,7 +307,7 @@ window.LkiModal = (function() {
             || toCleanStr(company.location)
             || 'Laukaa';
         document.getElementById('lki-modal-address').textContent = locName;
-        
+
         const phone = company.contact_phone || company.puhelin || company.phone || '';
         const phoneItem = document.getElementById('lki-modal-phone-item');
         if (phone && phone !== '-') {
@@ -305,7 +338,7 @@ window.LkiModal = (function() {
             ? rawPvtapa.map(t => String(t).trim().toLowerCase())
             : rawPvtapa.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
         const combinedWays = [...new Set([...tags, ...pvtapa])];
-        
+
         let waysIcons = '';
         let waysLabels = [];
         if (combinedWays.includes('toimipiste')) { waysIcons += '🏢 '; waysLabels.push('Toimipiste'); }
@@ -329,7 +362,7 @@ window.LkiModal = (function() {
                 </div>
             `;
             const wayDiv = document.createElement('div');
-            wayDiv.className = 'lki-info-way'; 
+            wayDiv.className = 'lki-info-way';
             wayDiv.innerHTML = waysMarkup;
             infoGrid.appendChild(wayDiv);
         }
@@ -403,7 +436,7 @@ window.LkiModal = (function() {
             let shareUrl = '';
             const baseUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
             const isFeedItem = company.publish_at || company.type === 'event' || company.type === 'notice' || company.type === 'story' || company.type === 'offer' || company.type === 'video' || company.type === 'pikkuilmoitus';
-            
+
             if (isFeedItem && company.id) {
                 shareUrl = `${baseUrl}?item=${encodeURIComponent(company.id)}&feed=open`;
             } else {
@@ -452,7 +485,7 @@ window.LkiModal = (function() {
         if (!modalOverlay) return;
         modalOverlay.classList.remove('active');
         document.body.style.overflow = '';
-        
+
         // Stop videos in swiper
         const iframes = modalOverlay.querySelectorAll('iframe');
         iframes.forEach(f => {
@@ -460,7 +493,7 @@ window.LkiModal = (function() {
             f.src = '';
             f.src = src;
         });
-        
+
         const videos = modalOverlay.querySelectorAll('video');
         videos.forEach(v => v.pause());
     }
@@ -471,12 +504,12 @@ window.LkiModal = (function() {
 
         // Combine media from multiple fields
         let mediaItems = [];
-        
+
         // 1. Existing media array
         if (Array.isArray(company.media)) {
             mediaItems = mediaItems.concat(company.media);
         }
-        
+
         // 2. Dedicated images/videos arrays (from the new get_companies.php)
         if (Array.isArray(company.images)) {
             company.images.forEach(url => {
@@ -590,7 +623,7 @@ window.LkiModal = (function() {
     function renderCTAs(company, tier) {
         const footer = document.getElementById('lki-modal-footer');
         footer.innerHTML = '';
-        
+
         // Add a "Hide" button for mobile
         const hideBtn = document.createElement('button');
         hideBtn.className = 'lki-footer-hide-btn';
@@ -641,12 +674,12 @@ window.LkiModal = (function() {
         // Company Card Link - only if companyName is available
         if (companyName && companyName.trim()) {
             const slug = slugify(companyName);
-            const isInDist = window.location.pathname.includes('/dist/') || 
-                             window.location.hostname === 'laukaainfo.fi' || 
-                             window.location.hostname.includes('github.io');
+            const isInDist = window.location.pathname.includes('/dist/') ||
+                window.location.hostname === 'laukaainfo.fi' ||
+                window.location.hostname.includes('github.io');
             const distPrefix = isInDist ? '' : 'dist/';
-            
-            const cardUrl = isPremium 
+
+            const cardUrl = isPremium
                 ? `${distPrefix}yritys/${slug}.html`
                 : `yrityskortti.html?id=${slug}`;
 
