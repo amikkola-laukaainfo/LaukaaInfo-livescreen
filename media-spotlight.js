@@ -26,14 +26,34 @@
         console.error('Media Spotlight - Supabase feed fetch error:', e);
     }
 
-    // 2️⃣ Load companies data
+    // 2️⃣ Load companies data (ensisijaisesti Supabasen get_public_companies RPC / loadCompanyData, varalla companies_data.json)
     let companies = [];
     try {
-        const resp = await fetch('companies_data.json');
-        const json = await resp.json();
-        companies = json.companies || json.results || [];
-    } catch (e) {
-        console.error('Media Spotlight – companies fetch error:', e);
+        if (typeof window.loadCompanyData === 'function') {
+            companies = await window.loadCompanyData();
+        } else {
+            const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_companies`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
+                body: JSON.stringify({ p_business_profiles_enabled: true })
+            });
+            if (rpcRes.ok) {
+                const rows = await rpcRes.json();
+                if (Array.isArray(rows) && rows.length > 0) companies = rows;
+            }
+        }
+    } catch (sbErr) {
+        console.warn('Media Spotlight - Supabase companies fetch notice:', sbErr);
+    }
+    if (!Array.isArray(companies) || companies.length === 0) {
+        try {
+            console.warn('Media Spotlight – ⚠️ siirrytään companies_data.json -varapolkuun');
+            const resp = await fetch('companies_data.json');
+            const json = await resp.json();
+            companies = json.companies || json.results || [];
+        } catch (e) {
+            console.error('Media Spotlight – companies fetch error:', e);
+        }
     }
 
     // 3️⃣ Helper to create a slide
