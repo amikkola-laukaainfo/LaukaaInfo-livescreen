@@ -20,8 +20,15 @@ function getNeedsConfig() {
     return PS() ? PS().getNeedsConfig() : (window.NEEDS_CONFIG || NEEDS_CONFIG);
 }
 
-function initPikahaku() {
-    const config = getNeedsConfig();
+async function initPikahaku() {
+    let config = getNeedsConfig();
+    if (window.ServiceNeedsClient && typeof window.ServiceNeedsClient.loadServiceNeedsFromSupabase === 'function') {
+        try {
+            config = await window.ServiceNeedsClient.loadServiceNeedsFromSupabase('laukaainfo');
+        } catch (e) {
+            console.warn('Pikahaku: Supabase-lataus epäonnistui, käytetään varadataa', e);
+        }
+    }
     if (!config) return;
 
     populateNeedSelect(config);

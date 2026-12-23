@@ -1175,6 +1175,7 @@
     <script src="supabase-config.js"></script>
     <script src="placeContext.js"></script>
     <script src="needs_config.js?v=20260507"></script>
+    <script src="serviceNeedsClient.js?v=20261223"></script>
     <script src="searchEngine.js"></script>
     <script src="palvelu-selections.js?v=20260521"></script>
     <script src="script.js"></script>
@@ -1304,7 +1305,13 @@
         }
 
         async function initPalvelu() {
-            
+            if (window.ServiceNeedsClient && typeof window.ServiceNeedsClient.loadServiceNeedsFromSupabase === 'function') {
+                try {
+                    await window.ServiceNeedsClient.loadServiceNeedsFromSupabase('laukaainfo');
+                } catch (e) {
+                    console.warn('Palvelu: Supabase-lataus epäonnistui, käytetään varadataa', e);
+                }
+            }
             const config = window.NEEDS_CONFIG || (typeof NEEDS_CONFIG !== 'undefined' ? NEEDS_CONFIG : null);
             if (!config) {
                 return;
