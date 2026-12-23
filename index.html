@@ -846,9 +846,17 @@
         if (el) trackPartnerClick(el.dataset.partnerClick, el.dataset.partnerType || 'featured');
     });
 
+    const PINNED_ACTIVE_PARTNER_IDS = {
+        'company-276': 1, // Vuonteen Helmi
+        'company-317': 2  // Kebab & Pizzeria Newroz
+    };
+
     // --- Kumppanien renderöinti ---
     function isFeaturedPartner(c) {
         if (!c || c.is_expired) return false;
+        if (Object.prototype.hasOwnProperty.call(PINNED_ACTIVE_PARTNER_IDS, c.id)) {
+            return true;
+        }
         const fp = String(c.featured_partner || '').toLowerCase().trim();
         if (fp !== 'yes') return false;
         // Päättymispäivä: jos kenttä löytyy ja on mennyt, ei näytetä
@@ -862,7 +870,11 @@
 
     function partnerOrder(c) {
         const n = parseInt(c.featured_order, 10);
-        return Number.isNaN(n) ? 99 : n;
+        if (!Number.isNaN(n)) return n;
+        if (Object.prototype.hasOwnProperty.call(PINNED_ACTIVE_PARTNER_IDS, c.id)) {
+            return PINNED_ACTIVE_PARTNER_IDS[c.id];
+        }
+        return 99;
     }
 
     function escHtml(s) {
