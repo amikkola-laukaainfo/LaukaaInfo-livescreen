@@ -1786,7 +1786,7 @@
                 }
             }
 
-            // Call central search engine
+            // Call central search engine (paikallinen varapolku + kapasiteetti/suodattimet)
             const searchResult = processSearchResults(
                 window.allCompanies,
                 flatSelections,
@@ -1799,6 +1799,65 @@
             );
 
             matchingGroupsData = searchResult.groups;
+
+            // Rikastetaan ja yhdistetään Supabasen live-hakutulokset (search_service_needs RPC)
+            if (window.ServiceNeedsClient && typeof window.ServiceNeedsClient.searchServiceNeedsRpc === 'function' && flatSelections.length > 0) {
+                try {
+                    const placeId = window.currentPlaceSearchContext?.placeId || null;
+                    const companyById = new Map((window.allCompanies || []).map(c => [String(c.id), c]));
+
+                    const rpcPromises = flatSelections
+                        .filter(opt => !opt.hide_results && Array.isArray(opt.tags) && opt.tags.length > 0)
+                        .map(async (opt) => {
+                            const hits = await window.ServiceNeedsClient.searchServiceNeedsRpc({
+                                contextId: 'laukaainfo',
+                                tagIds: opt.tags,
+                                placeId,
+                                limit: 40
+                            });
+                            return { opt, hits };
+                        });
+
+                    const rpcResults = await Promise.all(rpcPromises);
+                    for (const { opt, hits } of rpcResults) {
+                        if (!Array.isArray(hits) || hits.length === 0) continue;
+                        let group = matchingGroupsData.find(g =>
+                            g.opt === opt ||
+                            (g.opt?.id && opt.id && g.opt.id === opt.id) ||
+                            (i18n.getText(g.opt?.label) === i18n.getText(opt.label))
+                        );
+                        if (!group) {
+                            group = { opt, companies: [] };
+                            matchingGroupsData.push(group);
+                        }
+                        const existingIds = new Set(group.companies.map(c => String(c.id)));
+                        for (const hit of hits) {
+                            const cid = String(hit.company_id);
+                            if (existingIds.has(cid)) continue;
+                            const localComp = companyById.get(cid);
+                            if (localComp) {
+                                group.companies.push({ ...localComp, _supabaseScore: hit.score });
+                            } else {
+                                group.companies.push({
+                                    id: cid,
+                                    nimi: hit.company_name,
+                                    name: hit.company_name,
+                                    kategoria: hit.category || '',
+                                    alue_slug: hit.area_slug || '',
+                                    mainoslause: hit.teaser || '',
+                                    logo: hit.logo_url || '',
+                                    subscription_tier: hit.subscription_tier || 1,
+                                    _supabaseScore: hit.score
+                                });
+                            }
+                            existingIds.add(cid);
+                        }
+                    }
+                } catch (rpcErr) {
+                    console.warn('palvelu.html: Supabase search_service_needs rikastus ohitettu:', rpcErr);
+                }
+            }
+
             globalProfilingKey = getProfilingKeyForNeed(currentNeedId);
             
             // Set global requested capacity from selections
