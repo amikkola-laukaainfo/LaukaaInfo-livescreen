@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wonderin Reitit – Paikalliset elämys- ja tarinareitit | GoToLocal.net</title>
+  <meta name="description" content="Tutustu ajankohtaisiin Wonderin-reitteihin: GPS-opastetut luonto-, historia- ja kyläreitit kartalla ja ääniopastuksella." />
+  <meta property="og:title" content="Wonderin Reitit – Paikalliset elämys- ja tarinareitit" />
+  <meta property="og:description" content="Selaa avoimia Wonderin-reittejä ja lähde matkaan suoraan selaimessa tai sovelluksessa." />
+  <meta property="og:image" content="https://wonderin.gotolocal.net/og-image.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --amber-soft: #fffbeb;
+      --amber-text: #b45309;
+      --amber-border: #fde68a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Nav (GoToLocal style) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      line-height: 1.1;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #eff6ff 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 20px 34px;
+    }
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: 1fr; }
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent-border);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .hero p {
+      margin: 0 0 18px;
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+    .hero-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .hero-highlights { grid-template-columns: 1fr; }
+    }
+    .highlight-box {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .highlight-box strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .highlight-box span {
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+    }
+    .hero-card h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .hero-card p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hero-card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: var(--surface-soft); }
+
+    /* Main catalog */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .controls-top {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .search-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+    .select-filter {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { background: var(--surface-soft); color: var(--text); }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.1);
+      border-color: #cbd5e1;
+    }
+    .card-media {
+      position: relative;
+      height: 185px;
+      background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+      overflow: hidden;
+    }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+    .badge-free {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent-border);
+    }
+    .badge-code {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+    .card-meta-top {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .card-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+    .card-footer {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-stats {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--subtle);
+      display: flex;
+      gap: 10px;
+    }
+    .card-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 9px;
+      background: var(--text);
+      color: #ffffff;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .card-btn:hover { background: var(--accent); }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 20px;
+      font-size: 13px;
+      color: var(--subtle);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <img src="/wonderin-icon-squircle-512.png" alt="Wonderin" />
+        <span>
+          <span class="brand-sub">GoToLocal.net × Wonderin</span>
+          Wonderin Reitit
+        </span>
+      </a>
+      <nav class="nav-actions">
+        <a href="https://gotolocal.net" class="nav-link">GoToLocal.net</a>
+        <a href="https://laukaainfo.fi/wonderin/store/" target="_blank" rel="noopener noreferrer" class="nav-link">Wonderin Store</a>
+        <a href="/?create=1" class="nav-link">Luo oma reitti</a>
+        <a href="/" class="btn-primary">Avaa Wonderin-sovellus →</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">📍 Ajankohtaiset julkiset elämys- ja tarinareitit</div>
+        <h1>Kulje tarinoiden, paikkojen ja maisemien mukana</h1>
+        <p>
+          Wonderin tuo paikalliset reitit, luontopolut ja historialliset kohteet eloon kartalla ja ääniopastuksella.
+          Valitse alta avoin reitti ja avaa se suoraan selaimessa ilman erillistä asennusta.
+        </p>
+        <div class="hero-highlights">
+          <div class="highlight-box">
+            <strong>🗺️ GPS &amp; kartta</strong>
+            <span>Pisteet avautuvat maastossa tai etänä.</span>
+          </div>
+          <div class="highlight-box">
+            <strong>🎧 Ääniopastus</strong>
+            <span>Kuuntele tarinat ja taustat kulkiessasi.</span>
+          </div>
+          <div class="highlight-box">
+            <strong>📱 Heti selaimessa</strong>
+            <span>Toimii puhelimella ja tietokoneella.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h2>Onko sinulla tapahtuma- tai koulutuskoodi?</h2>
+        <p>
+          Yksityiset muistokartat, koulutuskokonaisuudet ja maksulliset tapahtumareitit eivät näy julkisessa listassa, vaan ne avataan omalla koodilla Wonderin-sovelluksessa.
+        </p>
+        <div class="hero-card-actions">
+          <a href="/" class="btn-primary">Avaa koodilla Wonderinissa</a>
+          <a href="https://laukaainfo.fi/wonderin/store/" target="_blank" rel="noopener noreferrer" class="btn-outline">Wonderin Store →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="controls">
+      <div class="controls-top">
+        <div class="search-wrap">
+          <input
+            id="search-input"
+            type="search"
+            class="search-input"
+            placeholder="Hae reittiä nimellä, aiheella tai paikkakunnalla..."
+          />
+        </div>
+        <select id="place-select" class="select-filter" aria-label="Suodata paikkakunnalla">
+          <option value="ALL">Kaikki paikkakunnat</option>
+        </select>
+        <select id="access-select" class="select-filter" aria-label="Suodata saatavuudella">
+          <option value="ALL">Kaikki sisällöt</option>
+          <option value="FREE">Vain avoimet</option>
+          <option value="PAID">Maksulliset / Koodilla</option>
+        </select>
+        <select id="sort-select" class="select-filter" aria-label="Järjestys">
+          <option value="newest">Uusimmat ensin</option>
+          <option value="shortest">Lyhin matka</option>
+          <option value="longest">Pisin matka</option>
+          <option value="title">Aakkosjärjestys</option>
+        </select>
+      </div>
+      <div id="category-chips" class="chips"></div>
+    </div>
+
+    <div class="status-bar">
+      <span id="results-count">Haetaan ajankohtaisia reittejä...</span>
+      <span id="last-updated"></span>
+    </div>
+
+    <div id="routes-grid" class="grid"></div>
+  </main>
+
+  <footer>
+    Wonderin &amp; GoToLocal.net · Paikallisia reittejä, kohteita ja tarinoita ·
+    <a href="https://gotolocal.net" style="color: var(--accent); font-weight: 600;">gotolocal.net</a>
+  </footer>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
+
+      const gridEl = document.getElementById('routes-grid');
+      const countEl = document.getElementById('results-count');
+      const updatedEl = document.getElementById('last-updated');
+      const searchEl = document.getElementById('search-input');
+      const placeEl = document.getElementById('place-select');
+      const accessEl = document.getElementById('access-select');
+      const sortEl = document.getElementById('sort-select');
+      const chipsEl = document.getElementById('category-chips');
+
+      let allRoutes = [];
+      let placeNamesById = {};
+      let selectedCategory = 'ALL';
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatKm(meters) {
+        const m = Number(meters || 0);
+        if (!m) return '—';
+        if (m < 1000) return Math.round(m) + ' m';
+        return (m / 1000).toFixed(1).replace('.', ',') + ' km';
+      }
+
+      function formatDuration(meters) {
+        const m = Number(meters || 0);
+        if (m > 0) return Math.max(10, Math.round(m / 65)) + ' min';
+        return '';
+      }
+
+      function resolveImage(r) {
+        const raw = r.cover_image || '';
+        if (!raw) return '/og-image.png';
+        if (/^https?:\/\//i.test(raw)) return raw;
+        return 'https://ik.imagekit.io/vowzx8znjs/reitix/images/' + raw.replace(/^\/+/, '');
+      }
+
+      function isPaidRoute(r) {
+        return String(r.commercial_type || '').toUpperCase() === 'PAID' || r.access_type === 'CODE' || Boolean(r.commercial_webshop_enabled);
+      }
+
+      async function sbGet(path) {
+        const resp = await fetch(SUPABASE_URL + path, {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+            Accept: 'application/json',
+          },
+        });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      }
+
+      function renderChips() {
+        const counts = {};
+        for (const r of allRoutes) {
+          const cat = (r.category || 'Elämysreitti').trim();
+          counts[cat] = (counts[cat] || 0) + 1;
+        }
+        const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+        const buttons = ['<button type="button" class="chip ' + (selectedCategory === 'ALL' ? 'active' : '') + '" data-cat="ALL">Kaikki (' + allRoutes.length + ')</button>'];
+        for (const c of cats) {
+          buttons.push(
+            '<button type="button" class="chip ' + (selectedCategory === c ? 'active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + ' (' + counts[c] + ')</button>'
+          );
+        }
+        chipsEl.innerHTML = buttons.join('');
+        chipsEl.querySelectorAll('.chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedCategory = btn.getAttribute('data-cat') || 'ALL';
+            renderChips();
+            renderRoutes();
+          });
+        });
+      }
+
+      function populatePlaces() {
+        const usedIds = new Set(allRoutes.map((r) => r.place_id).filter(Boolean));
+        const options = ['<option value="ALL">Kaikki paikkakunnat</option>'];
+        Array.from(usedIds)
+          .sort((a, b) => (placeNamesById[a] || a).localeCompare(placeNamesById[b] || b, 'fi'))
+          .forEach((pid) => {
+            options.push('<option value="' + esc(pid) + '">' + esc(placeNamesById[pid] || pid) + '</option>');
+          });
+        placeEl.innerHTML = options.join('');
+      }
+
+      function renderRoutes() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const placeFilter = placeEl.value || 'ALL';
+        const accessFilter = accessEl.value || 'ALL';
+        const sortBy = sortEl.value || 'newest';
+
+        let list = allRoutes.filter((r) => {
+          const cat = (r.category || 'Elämysreitti').trim();
+          const isPaid = isPaidRoute(r);
+          if (selectedCategory !== 'ALL' && cat !== selectedCategory) return false;
+          if (placeFilter !== 'ALL' && r.place_id !== placeFilter) return false;
+          if (accessFilter === 'FREE' && isPaid) return false;
+          if (accessFilter === 'PAID' && !isPaid) return false;
+          if (q) {
+            const placeName = placeNamesById[r.place_id] || '';
+            const hay = (r.title + ' ' + (r.description || '') + ' ' + cat + ' ' + placeName).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (sortBy === 'shortest') return (a.distance_meters || 0) - (b.distance_meters || 0);
+          if (sortBy === 'longest') return (b.distance_meters || 0) - (a.distance_meters || 0);
+          if (sortBy === 'title') return (a.title || '').localeCompare(b.title || '', 'fi');
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+
+        countEl.textContent = 'Näytetään ' + list.length + ' / ' + allRoutes.length + ' julkista reittiä';
+
+        if (list.length === 0) {
+          gridEl.innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">Hakuehdoilla ei löytynyt reittejä. Kokeile tyhjentää hakusana tai vaihtaa kategoriaa.</div>';
+          return;
+        }
+
+        gridEl.innerHTML = list.map((r) => {
+          const placeName = placeNamesById[r.place_id] || '';
+          const cat = r.category || 'Elämysreitti';
+          const isPaid = isPaidRoute(r);
+          const dur = formatDuration(r.distance_meters);
+          const openUrl = '/?id=' + encodeURIComponent(r.id);
+          const storeUrl = 'https://laukaainfo.fi/wonderin/store/';
+
+          return (
+            '<article class="card">' +
+              '<div class="card-media">' +
+                '<img src="' + esc(resolveImage(r)) + '" alt="' + esc(r.title) + '" loading="lazy" onerror="this.src=\'/og-image.png\'" />' +
+                '<div class="card-badges">' +
+                  '<span class="badge">' + esc(cat) + '</span>' +
+                  (isPaid
+                    ? '<span class="badge badge-code">Maksullinen / Koodilla</span>'
+                    : '<span class="badge badge-free">Avoin reitti</span>') +
+                '</div>' +
+              '</div>' +
+              '<div class="card-body">' +
+                (placeName ? '<div class="card-meta-top">📍 ' + esc(placeName) + '</div>' : '') +
+                '<h3 class="card-title">' + esc(r.title) + '</h3>' +
+                '<p class="card-desc">' + esc(r.description || 'Interaktiivinen Wonderin-reitti kartalla ja ääniopastuksella.') + '</p>' +
+                '<div class="card-footer">' +
+                  '<div class="card-stats">' +
+                    '<span>🥾 ' + esc(formatKm(r.distance_meters)) + '</span>' +
+                    (dur ? '<span>⏱ ' + esc(dur) + '</span>' : '') +
+                  '</div>' +
+                  (isPaid
+                    ? '<div style="display:flex;gap:6px;align-items:center;">' +
+                        '<a href="' + openUrl + '" class="btn-outline" style="padding:6px 10px;font-size:12px;">Avaa</a>' +
+                        '<a href="' + storeUrl + '" target="_blank" rel="noopener noreferrer" class="card-btn" style="background:#b45309;">Hanki (Store) →</a>' +
+                      '</div>'
+                    : '<a href="' + openUrl + '" class="card-btn">Avaa reitti →</a>') +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      async function init() {
+        try {
+          const [routesData, placesData] = await Promise.all([
+            sbGet('/rest/v1/routes?visibility=eq.public&experience_type=in.(ROUTE,STORYMAP)&select=id,title,description,category,distance_meters,cover_image,place_id,experience_type,access_type,commercial_type,commercial_webshop_enabled,created_at&order=created_at.desc'),
+            sbGet('/rest/v1/places?select=id,name').catch(() => []),
+          ]);
+
+          if (Array.isArray(placesData)) {
+            for (const p of placesData) {
+              if (p && p.id) placeNamesById[p.id] = p.name || p.id;
+            }
+          }
+
+          allRoutes = Array.isArray(routesData) ? routesData : [];
+          updatedEl.textContent = 'Päivitetty: ' + new Date().toLocaleDateString('fi-FI');
+          renderChips();
+          populatePlaces();
+          renderRoutes();
+        } catch (err) {
+          countEl.textContent = 'Reittien haku epäonnistui.';
+          gridEl.innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">Reittejä ei voitu hakea juuri nyt. Yritä päivittää sivu hetken kuluttua.</div>';
+        }
+      }
+
+      searchEl.addEventListener('input', renderRoutes);
+      placeEl.addEventListener('change', renderRoutes);
+      accessEl.addEventListener('change', renderRoutes);
+      sortEl.addEventListener('change', renderRoutes);
+      init();
+    })();
+  </script>
+</body>
+</html>
+
