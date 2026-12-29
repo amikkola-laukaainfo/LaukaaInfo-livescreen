@@ -1881,6 +1881,7 @@ async function renderPlace(place, relatedItems, aiProfileData, aiFaqData, allSou
             const accSection = document.getElementById('place-sources-accordion-section');
             const accList = document.getElementById('place-sources-accordion-list');
             const accBadge = document.getElementById('place-sources-count-badge');
+            const escSrc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             if (accSection && accList) {
                 const grouped = new Map();
                 externalLinks.forEach(link => {
@@ -1898,13 +1899,13 @@ async function renderPlace(place, relatedItems, aiProfileData, aiFaqData, allSou
                 accList.innerHTML = sortedGroups.map(([groupType, links]) => {
                     const meta = typeLabels[groupType] || typeLabels.OTHER;
                     const itemsHtml = links.map(link => `
-                        <a href="${safeHtml(link.url)}" target="_blank" rel="noopener noreferrer"
+                        <a href="${escSrc(link.url)}" target="_blank" rel="noopener noreferrer"
                            style="display:flex;align-items:center;gap:0.75rem;padding:0.7rem 0.9rem;border-radius:10px;border:1px solid #e2e8f0;text-decoration:none;color:#1e293b;background:#f8fafc;transition:background 0.15s;"
                            onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='#f8fafc'">
                             <span class="iconify" data-icon="${meta.icon}" style="font-size:1.25rem;color:${meta.color};flex-shrink:0;"></span>
                             <span style="flex:1;min-width:0;">
-                                <span style="display:block;font-weight:700;font-size:0.92rem;color:#0f172a;">${safeHtml(link.title)}</span>
-                                <span style="display:block;font-size:0.75rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${safeHtml(link.url)}</span>
+                                <span style="display:block;font-weight:700;font-size:0.92rem;color:#0f172a;">${escSrc(link.title)}</span>
+                                <span style="display:block;font-size:0.75rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escSrc(link.url)}</span>
                             </span>
                             <span class="iconify" data-icon="material-symbols:open-in-new" style="font-size:1rem;color:#94a3b8;flex-shrink:0;"></span>
                         </a>
@@ -1914,7 +1915,7 @@ async function renderPlace(place, relatedItems, aiProfileData, aiFaqData, allSou
                         <div>
                             <h3 style="font-size:0.85rem;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.04em;margin:0 0 0.5rem;display:flex;align-items:center;gap:0.4rem;">
                                 <span class="iconify" data-icon="${meta.icon}" style="color:${meta.color};font-size:1rem;"></span>
-                                ${safeHtml(meta.label)}
+                                ${escSrc(meta.label)}
                             </h3>
                             <div style="display:flex;flex-direction:column;gap:0.45rem;">
                                 ${itemsHtml}
