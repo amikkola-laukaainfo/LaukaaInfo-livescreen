@@ -561,12 +561,33 @@
       });
 
       // ── Supabase Auth ───────────────────────────────────────────────────────
-      function updateAuthUi(session) {
+      async function verifyAdminAccess(session) {
+        if (!session || !session.user) return false;
+        const { data, error } = await sb.rpc('is_place_source_admin');
+        if (!error && typeof data === 'boolean') return data;
+        // Fallback: tarkistetaan suoraan user_roles-taulusta
+        const { data: roles } = await sb
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', session.user.id);
+        return Array.isArray(roles) && roles.some(r =>
+          ['admin', 'moderator', 'super_admin'].includes(String(r.role || '').toLowerCase())
+        );
+      }
+
+      async function updateAuthUi(session) {
         if (session && session.user) {
-          loginCard.classList.add('hidden');
-          mainCard.classList.remove('hidden');
+          const isAdmin = await verifyAdminAccess(session);
           btnLogout.classList.remove('hidden');
           userEmailLabel.textContent = session.user.email || 'Kirjautunut';
+          if (!isAdmin) {
+            loginCard.classList.add('hidden');
+            mainCard.classList.add('hidden');
+            showBanner('Tililläsi ei ole ylläpito-oikeuksia (admin/moderator-rooli puuttuu).', 'error');
+            return;
+          }
+          loginCard.classList.add('hidden');
+          mainCard.classList.remove('hidden');
         } else {
           loginCard.classList.remove('hidden');
           mainCard.classList.add('hidden');

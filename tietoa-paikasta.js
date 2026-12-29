@@ -1863,15 +1863,72 @@ async function renderPlace(place, relatedItems, aiProfileData, aiFaqData, allSou
 
         if (externalLinks.length > 0) {
             const typeLabels = {
-                OFFICIAL: { label: 'Virallinen sivusto', icon: 'material-symbols:language', color: '#0284c7' },
-                CATALOG: { label: 'Tietokanta / Luettelo', icon: 'material-symbols:menu-book', color: '#7c3aed' },
-                BOOKING: { label: 'Varauspalvelu', icon: 'material-symbols:calendar-month', color: '#059669' },
-                SOCIAL: { label: 'Sosiaalinen media', icon: 'material-symbols:share', color: '#db2777' },
-                MAP: { label: 'Karttapalvelu', icon: 'material-symbols:map', color: '#d97706' },
-                EVENTS: { label: 'Tapahtumat', icon: 'material-symbols:event', color: '#dc2626' },
-                MENU: { label: 'Menu / Hinnasto', icon: 'material-symbols:restaurant-menu', color: '#65a30d' },
-                OTHER: { label: 'Lisätietoja', icon: 'material-symbols:open-in-new', color: '#475569' },
+                FINNA: { label: 'Kuvat ja arkistoaineistot', icon: 'material-symbols:photo-library-outline', color: '#0284c7', order: 1 },
+                MUSEOVIRASTO: { label: 'Museoviraston aineistot', icon: 'material-symbols:account-balance', color: '#7c3aed', order: 2 },
+                YOUTUBE: { label: 'Videot', icon: 'material-symbols:play-circle-outline', color: '#dc2626', order: 3 },
+                OFFICIAL: { label: 'Viralliset verkkosivut', icon: 'material-symbols:language', color: '#0284c7', order: 4 },
+                ARTICLE: { label: 'Artikkelit ja julkaisut', icon: 'material-symbols:article-outline', color: '#0f766e', order: 5 },
+                CATALOG: { label: 'Tietokanta / Luettelo', icon: 'material-symbols:menu-book', color: '#7c3aed', order: 6 },
+                BOOKING: { label: 'Varauspalvelu', icon: 'material-symbols:calendar-month', color: '#059669', order: 7 },
+                SOCIAL: { label: 'Sosiaalinen media', icon: 'material-symbols:share', color: '#db2777', order: 8 },
+                MAP: { label: 'Karttapalvelu', icon: 'material-symbols:map', color: '#d97706', order: 9 },
+                EVENTS: { label: 'Tapahtumat', icon: 'material-symbols:event', color: '#dc2626', order: 10 },
+                MENU: { label: 'Menu / Hinnasto', icon: 'material-symbols:restaurant-menu', color: '#65a30d', order: 11 },
+                OTHER: { label: 'Muut lähteet', icon: 'material-symbols:open-in-new', color: '#475569', order: 12 },
             };
+
+            // Renderöidään näkyvä haitariosio "Lisää tietoa tästä paikasta"
+            const accSection = document.getElementById('place-sources-accordion-section');
+            const accList = document.getElementById('place-sources-accordion-list');
+            const accBadge = document.getElementById('place-sources-count-badge');
+            if (accSection && accList) {
+                const grouped = new Map();
+                externalLinks.forEach(link => {
+                    const key = typeLabels[link.type] ? link.type : 'OTHER';
+                    if (!grouped.has(key)) grouped.set(key, []);
+                    grouped.get(key).push(link);
+                });
+
+                const sortedGroups = Array.from(grouped.entries()).sort((a, b) => {
+                    const orderA = (typeLabels[a[0]] || typeLabels.OTHER).order;
+                    const orderB = (typeLabels[b[0]] || typeLabels.OTHER).order;
+                    return orderA - orderB;
+                });
+
+                accList.innerHTML = sortedGroups.map(([groupType, links]) => {
+                    const meta = typeLabels[groupType] || typeLabels.OTHER;
+                    const itemsHtml = links.map(link => `
+                        <a href="${safeHtml(link.url)}" target="_blank" rel="noopener noreferrer"
+                           style="display:flex;align-items:center;gap:0.75rem;padding:0.7rem 0.9rem;border-radius:10px;border:1px solid #e2e8f0;text-decoration:none;color:#1e293b;background:#f8fafc;transition:background 0.15s;"
+                           onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='#f8fafc'">
+                            <span class="iconify" data-icon="${meta.icon}" style="font-size:1.25rem;color:${meta.color};flex-shrink:0;"></span>
+                            <span style="flex:1;min-width:0;">
+                                <span style="display:block;font-weight:700;font-size:0.92rem;color:#0f172a;">${safeHtml(link.title)}</span>
+                                <span style="display:block;font-size:0.75rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${safeHtml(link.url)}</span>
+                            </span>
+                            <span class="iconify" data-icon="material-symbols:open-in-new" style="font-size:1rem;color:#94a3b8;flex-shrink:0;"></span>
+                        </a>
+                    `).join('');
+
+                    return `
+                        <div>
+                            <h3 style="font-size:0.85rem;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.04em;margin:0 0 0.5rem;display:flex;align-items:center;gap:0.4rem;">
+                                <span class="iconify" data-icon="${meta.icon}" style="color:${meta.color};font-size:1rem;"></span>
+                                ${safeHtml(meta.label)}
+                            </h3>
+                            <div style="display:flex;flex-direction:column;gap:0.45rem;">
+                                ${itemsHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                if (accBadge) {
+                    accBadge.textContent = `${externalLinks.length}`;
+                    accBadge.style.display = 'inline-block';
+                }
+                accSection.style.display = 'block';
+            }
 
             // Luo popup-paneeli
             const panel = document.createElement('div');
