@@ -292,6 +292,15 @@
         <button id="btn-save" class="btn btn-primary" type="submit">Tallenna lähde paikalle</button>
       </form>
     </section>
+
+    <!-- Valitun paikan olemassa olevat lähteet + poisto -->
+    <section id="existing-sources-card" class="card hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:0.95rem;">Paikan nykyiset lähteet</h2>
+        <span id="existing-sources-count" class="badge">0</span>
+      </div>
+      <div id="existing-sources-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
   </div>
 
   <script>
@@ -328,6 +337,9 @@
       const sourceNoteInput = document.getElementById('source-note');
       const btnSave = document.getElementById('btn-save');
       const typeGrid = document.getElementById('type-grid');
+      const existingSourcesCard = document.getElementById('existing-sources-card');
+      const existingSourcesList = document.getElementById('existing-sources-list');
+      const existingSourcesCount = document.getElementById('existing-sources-count');
 
       let selectedPlace = null;
       let selectedType = 'FINNA';
@@ -428,14 +440,71 @@
         selectedPlaceBox.classList.remove('hidden');
         placeSearchWrap.classList.add('hidden');
         placeResultsEl.classList.add('hidden');
+        loadExistingSources(selectedPlace.id);
       }
 
       btnClearPlace.addEventListener('click', () => {
         selectedPlace = null;
         selectedPlaceBox.classList.add('hidden');
         placeSearchWrap.classList.remove('hidden');
+        existingSourcesCard.classList.add('hidden');
+        existingSourcesList.innerHTML = '';
         placeSearchInput.focus();
       });
+
+      async function loadExistingSources(placeId) {
+        if (!placeId) return;
+        existingSourcesCard.classList.remove('hidden');
+        existingSourcesList.innerHTML = '<div style="font-size:0.85rem;color:var(--muted);">Ladataan lähteitä...</div>';
+
+        const { data, error } = await sb
+          .from('place_sources')
+          .select('id, source_type, title, url, created_at')
+          .eq('place_id', placeId)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          existingSourcesList.innerHTML = `<div style="font-size:0.85rem;color:var(--error-text);">Lataus epäonnistui: ${escapeHtml(error.message)}</div>`;
+          return;
+        }
+
+        const urlRows = (data || []).filter(r => r.url && /^https?:\/\//i.test(String(r.url).trim()));
+        existingSourcesCount.textContent = String(urlRows.length);
+
+        if (urlRows.length === 0) {
+          existingSourcesList.innerHTML = '<div style="font-size:0.85rem;color:var(--muted);">Ei vielä tallennettuja linkkilähteitä tälle paikalle.</div>';
+          return;
+        }
+
+        existingSourcesList.innerHTML = '';
+        urlRows.forEach(row => {
+          const item = document.createElement('div');
+          item.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;';
+          item.innerHTML = `
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:0.7rem;font-weight:700;color:#0369a1;text-transform:uppercase;">${escapeHtml(row.source_type || 'OTHER')}</div>
+              <div style="font-size:0.88rem;font-weight:700;color:#0f172a;word-break:break-word;">${escapeHtml(row.title || 'Lähde')}</div>
+              <a href="${escapeHtml(row.url)}" target="_blank" rel="noopener noreferrer" style="display:block;font-size:0.75rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(row.url)}</a>
+            </div>
+            <button type="button" class="btn btn-secondary" style="background:#fee2e2;color:#991b1b;padding:7px 10px;font-size:0.78rem;flex-shrink:0;">Poista</button>
+          `;
+          item.querySelector('button').addEventListener('click', () => deleteSourceById(row.id, row.title || row.url));
+          existingSourcesList.appendChild(item);
+        });
+      }
+
+      async function deleteSourceById(sourceId, label) {
+        if (!sourceId) return;
+        if (!confirm(`Poistetaanko lähde "${label}"?`)) return;
+        hideBanner();
+        const { error } = await sb.from('place_sources').delete().eq('id', sourceId);
+        if (error) {
+          showBanner(`Poisto epäonnistui: ${escapeHtml(error.message)}`, 'error');
+          return;
+        }
+        showBanner(`Lähde poistettu: <strong>${escapeHtml(label)}</strong>`, 'success');
+        if (selectedPlace) loadExistingSources(selectedPlace.id);
+      }
 
       placeSearchInput.addEventListener('input', () => {
         const q = placeSearchInput.value.trim();
@@ -536,16 +605,32 @@
             priority: 10
           };
 
-          const { error } = await sb.from('place_sources').insert(payload);
+          const { data: inserted, error } = await sb
+            .from('place_sources')
+            .insert(payload)
+            .select('id')
+            .single();
           if (error) throw error;
 
           const placeUrl = `/tietoa-paikasta.html?id=${encodeURIComponent(selectedPlace.id)}`;
           showBanner(
             `<strong>Lähde tallennettu!</strong><br>` +
             `Paikka: <strong>${escapeHtml(selectedPlace.name)}</strong> (${escapeHtml(selectedType)})<br>` +
-            `<a href="${placeUrl}" style="color:inherit;font-weight:700;text-decoration:underline;display:inline-block;margin-top:6px;">Avaa paikkasivu →</a>`,
+            `<div style="display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap;">` +
+            `<a href="${placeUrl}" style="color:inherit;font-weight:700;text-decoration:underline;">Avaa paikkasivu →</a>` +
+            (inserted?.id ? `<button type="button" id="btn-undo-insert" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:4px 10px;font-size:0.8rem;font-weight:700;cursor:pointer;">Poista tämä lisäys</button>` : '') +
+            `</div>`,
             'success'
           );
+
+          if (inserted?.id) {
+            const undoBtn = document.getElementById('btn-undo-insert');
+            if (undoBtn) {
+              undoBtn.addEventListener('click', () => deleteSourceById(inserted.id, rawTitle));
+            }
+          }
+
+          loadExistingSources(selectedPlace.id);
 
           // Tyhjennetään linkkikentät seuraavaa varten, mutta pidetään halutessa paikka valittuna
           sourceUrlInput.value = '';
