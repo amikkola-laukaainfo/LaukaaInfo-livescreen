@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0284c7">
+  <title>LaukaaInfo – Lisää lähde</title>
+  <link rel="manifest" href="/manifest-lahde.json">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      padding-bottom: 48px;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 8px 4px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    input[type="text"],
+    input[type="url"],
+    input[type="email"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px; /* estää iOS/Android-zoomauksen */
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      width: auto;
+    }
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .type-pill {
+      padding: 9px 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .type-pill.active {
+      background: #e0f2fe;
+      border-color: var(--primary);
+      color: #0369a1;
+    }
+    .place-results {
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-top: -8px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .place-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .place-item:last-child { border-bottom: none; }
+    .place-item:hover { background: #f8fafc; }
+    .place-item-name { font-weight: 700; font-size: 0.92rem; }
+    .place-item-meta { font-size: 0.75rem; color: var(--muted); }
+    .selected-place {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f0f9ff;
+      border: 1px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .selected-place strong { display: block; font-size: 0.95rem; color: #0c4a6e; }
+    .selected-place span { font-size: 0.75rem; color: #0369a1; }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .alert-success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+    .alert-error {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+    .user-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔗 Lisää lähde <span class="badge">Core PWA</span></h1>
+      <button id="btn-logout" class="btn btn-secondary hidden" type="button">Kirjaudu ulos</button>
+    </header>
+
+    <div id="status-banner" class="alert hidden"></div>
+
+    <!-- Kirjautumisnäkymä -->
+    <section id="login-card" class="card hidden">
+      <h2 style="margin:0 0 6px;font-size:1.05rem;">Admin-kirjautuminen</h2>
+      <p style="margin:0 0 14px;font-size:0.85rem;color:var(--muted);">
+        Kirjaudu Supabase-tunnuksellasi. Sessio säilyy puhelimessa.
+      </p>
+      <form id="login-form">
+        <label for="login-email">Sähköposti</label>
+        <input id="login-email" type="email" autocomplete="email" required placeholder="admin@mediazoo.fi">
+        <label for="login-password">Salasana</label>
+        <input id="login-password" type="password" autocomplete="current-password" required placeholder="••••••••">
+        <button id="btn-login" class="btn btn-primary" type="submit">Kirjaudu sisään</button>
+      </form>
+    </section>
+
+    <!-- Päänäkymä: lähteen lisäys -->
+    <section id="main-card" class="card hidden">
+      <div class="user-bar">
+        <span id="user-email-label"></span>
+        <span id="share-indicator" class="badge hidden">Jaettu linkki</span>
+      </div>
+
+      <!-- 1. Paikan haku ja valinta -->
+      <label for="place-search">1. Valitse paikka *</label>
+      <div id="selected-place-box" class="selected-place hidden">
+        <div>
+          <strong id="selected-place-name"></strong>
+          <span id="selected-place-meta"></span>
+        </div>
+        <button id="btn-clear-place" class="btn btn-secondary" type="button">Vaihda</button>
+      </div>
+      <div id="place-search-wrap">
+        <input id="place-search" type="text" placeholder="Hae paikkaa nimellä (esim. Saraakallio, Lievestuore)..." autocomplete="off">
+        <div id="place-results" class="place-results hidden"></div>
+      </div>
+
+      <form id="source-form">
+        <!-- 2. URL -->
+        <label for="source-url">2. Lähteen URL *</label>
+        <input id="source-url" type="url" required placeholder="https://...">
+
+        <!-- 3. Lähteen tyyppi -->
+        <label>3. Lähteen tyyppi</label>
+        <div class="type-grid" id="type-grid">
+          <div class="type-pill active" data-type="FINNA">Finna</div>
+          <div class="type-pill" data-type="MUSEOVIRASTO">Museovirasto</div>
+          <div class="type-pill" data-type="YOUTUBE">YouTube</div>
+          <div class="type-pill" data-type="OFFICIAL">Virallinen</div>
+          <div class="type-pill" data-type="ARTICLE">Artikkeli</div>
+          <div class="type-pill" data-type="OTHER">Muu</div>
+        </div>
+
+        <!-- 4. Otsikko -->
+        <label for="source-title">4. Otsikko *</label>
+        <input id="source-title" type="text" required placeholder="Esim. Saraakallion kalliomaalaukset – Finna">
+
+        <!-- 5. Oma huomio -->
+        <label for="source-note">5. Oma huomio / kuvaus (valinnainen)</label>
+        <textarea id="source-note" placeholder="Lyhyt muistiinpano siitä, mitä tästä lähteestä löytyy..."></textarea>
+
+        <button id="btn-save" class="btn btn-primary" type="submit">Tallenna lähde paikalle</button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://duxluwyqxvbmkkjzuzkz.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_HgfWyipuSO7gvsVUR1smNQ_aXox2OPu';
+
+      // Käytetään normaalia Supabase-clientia ilman kovakoodattua Authorization-otsikkoa,
+      // jotta kirjautuneen käyttäjän JWT-sessio välittyy RLS:lle oikein.
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      // Rekisteröidään Service Worker PWA-asennusta ja Share Targetia varten
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw-lahde.js').catch(() => {});
+      }
+
+      const loginCard = document.getElementById('login-card');
+      const mainCard = document.getElementById('main-card');
+      const btnLogout = document.getElementById('btn-logout');
+      const statusBanner = document.getElementById('status-banner');
+      const userEmailLabel = document.getElementById('user-email-label');
+      const shareIndicator = document.getElementById('share-indicator');
+
+      const placeSearchInput = document.getElementById('place-search');
+      const placeResultsEl = document.getElementById('place-results');
+      const placeSearchWrap = document.getElementById('place-search-wrap');
+      const selectedPlaceBox = document.getElementById('selected-place-box');
+      const selectedPlaceName = document.getElementById('selected-place-name');
+      const selectedPlaceMeta = document.getElementById('selected-place-meta');
+      const btnClearPlace = document.getElementById('btn-clear-place');
+
+      const sourceUrlInput = document.getElementById('source-url');
+      const sourceTitleInput = document.getElementById('source-title');
+      const sourceNoteInput = document.getElementById('source-note');
+      const btnSave = document.getElementById('btn-save');
+      const typeGrid = document.getElementById('type-grid');
+
+      let selectedPlace = null;
+      let selectedType = 'FINNA';
+      let searchTimer = null;
+
+      function showBanner(html, type) {
+        statusBanner.innerHTML = html;
+        statusBanner.className = 'alert ' + (type === 'success' ? 'alert-success' : 'alert-error');
+        statusBanner.classList.remove('hidden');
+      }
+
+      function hideBanner() {
+        statusBanner.classList.add('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ── Web Share Target -parametrien luku ──────────────────────────────────
+      function applyShareParams() {
+        const params = new URLSearchParams(window.location.search);
+        const sharedUrl = params.get('url') || '';
+        const sharedTitle = params.get('title') || '';
+        const sharedText = params.get('text') || '';
+        const preselectPlaceId = params.get('place_id') || '';
+
+        let finalUrl = sharedUrl.trim();
+        let finalNote = sharedText.trim();
+
+        // Androidin jotkin sovellukset lähettävät URL:n text-kentässä
+        if (!finalUrl && finalNote) {
+          const match = finalNote.match(/https?:\/\/[^\s]+/i);
+          if (match) {
+            finalUrl = match[0];
+            finalNote = finalNote.replace(match[0], '').trim();
+          }
+        }
+
+        if (finalUrl) {
+          sourceUrlInput.value = finalUrl;
+          shareIndicator.classList.remove('hidden');
+          guessTypeFromUrl(finalUrl);
+        }
+        if (sharedTitle && !sourceTitleInput.value) {
+          sourceTitleInput.value = sharedTitle.trim();
+        }
+        if (finalNote && !sourceNoteInput.value) {
+          sourceNoteInput.value = finalNote;
+        }
+        if (preselectPlaceId) {
+          loadPlaceById(preselectPlaceId);
+        }
+      }
+
+      function guessTypeFromUrl(url) {
+        const u = url.toLowerCase();
+        if (u.includes('finna.fi')) setType('FINNA');
+        else if (u.includes('museovirasto') || u.includes('kyppi.fi')) setType('MUSEOVIRASTO');
+        else if (u.includes('youtube.com') || u.includes('youtu.be')) setType('YOUTUBE');
+        else if (u.includes('laukaa.fi') || u.includes('wikipedia.org')) setType('OFFICIAL');
+      }
+
+      function setType(type) {
+        selectedType = type;
+        typeGrid.querySelectorAll('.type-pill').forEach(el => {
+          el.classList.toggle('active', el.dataset.type === type);
+        });
+      }
+
+      typeGrid.addEventListener('click', (e) => {
+        const pill = e.target.closest('.type-pill');
+        if (pill && pill.dataset.type) setType(pill.dataset.type);
+      });
+
+      // ── Paikan haku ja valinta ──────────────────────────────────────────────
+      async function loadPlaceById(placeId) {
+        const { data } = await sb
+          .from('places')
+          .select('id, place_id, name, canonical_name, type')
+          .or(`id.eq.${placeId},place_id.eq.${placeId}`)
+          .limit(1);
+        if (data && data[0]) selectPlace(data[0]);
+      }
+
+      function selectPlace(place) {
+        selectedPlace = {
+          id: place.place_id || place.id,
+          name: place.name || place.canonical_name || 'Nimetön paikka',
+          type: place.type || ''
+        };
+        selectedPlaceName.textContent = selectedPlace.name;
+        selectedPlaceMeta.textContent = selectedPlace.type ? `Tyyppi: ${selectedPlace.type}` : 'Paikka valittu';
+        selectedPlaceBox.classList.remove('hidden');
+        placeSearchWrap.classList.add('hidden');
+        placeResultsEl.classList.add('hidden');
+      }
+
+      btnClearPlace.addEventListener('click', () => {
+        selectedPlace = null;
+        selectedPlaceBox.classList.add('hidden');
+        placeSearchWrap.classList.remove('hidden');
+        placeSearchInput.focus();
+      });
+
+      placeSearchInput.addEventListener('input', () => {
+        const q = placeSearchInput.value.trim();
+        clearTimeout(searchTimer);
+        if (q.length < 2) {
+          placeResultsEl.classList.add('hidden');
+          placeResultsEl.innerHTML = '';
+          return;
+        }
+        searchTimer = setTimeout(() => searchPlaces(q), 220);
+      });
+
+      async function searchPlaces(query) {
+        const { data, error } = await sb
+          .from('places')
+          .select('id, place_id, name, canonical_name, type')
+          .neq('status', 'deleted')
+          .neq('status', 'DELETED')
+          .or(`name.ilike.%${query}%,canonical_name.ilike.%${query}%`)
+          .order('importance', { ascending: false, nullsFirst: false })
+          .limit(12);
+
+        if (error) {
+          placeResultsEl.innerHTML = `<div class="place-item"><span class="place-item-meta">Haku epäonnistui: ${escapeHtml(error.message)}</span></div>`;
+          placeResultsEl.classList.remove('hidden');
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          placeResultsEl.innerHTML = '<div class="place-item"><span class="place-item-meta">Ei hakutuloksia</span></div>';
+          placeResultsEl.classList.remove('hidden');
+          return;
+        }
+
+        placeResultsEl.innerHTML = '';
+        data.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'place-item';
+          row.innerHTML = `
+            <div>
+              <div class="place-item-name">${escapeHtml(p.name || p.canonical_name)}</div>
+              <div class="place-item-meta">${escapeHtml(p.type || '')}</div>
+            </div>
+            <span style="color:var(--primary);font-weight:700;font-size:0.85rem;">Valitse</span>
+          `;
+          row.addEventListener('click', () => selectPlace(p));
+          placeResultsEl.appendChild(row);
+        });
+        placeResultsEl.classList.remove('hidden');
+      }
+
+      // ── Tallennus place_sources-tauluun ─────────────────────────────────────
+      document.getElementById('source-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideBanner();
+
+        if (!selectedPlace) {
+          showBanner('Valitse ensin paikka ennen tallennusta.', 'error');
+          placeSearchInput.focus();
+          return;
+        }
+
+        const url = sourceUrlInput.value.trim();
+        const rawTitle = sourceTitleInput.value.trim();
+        const note = sourceNoteInput.value.trim();
+
+        if (!/^https?:\/\//i.test(url)) {
+          showBanner('Anna kelvollinen http://- tai https://-osoite.', 'error');
+          return;
+        }
+        if (!rawTitle) {
+          showBanner('Anna lähteelle otsikko.', 'error');
+          return;
+        }
+
+        // Varmistetaan aktiivinen käyttäjäsessio ennen tallennusta
+        const { data: sessionData } = await sb.auth.getSession();
+        if (!sessionData || !sessionData.session) {
+          showBanner('Kirjautuminen puuttuu tai on vanhentunut. Kirjaudu uudelleen.', 'error');
+          updateAuthUi(null);
+          return;
+        }
+
+        btnSave.disabled = true;
+        btnSave.textContent = 'Tallennetaan...';
+
+        try {
+          // Nykyisessä place_sources-taulussa on sarakkeet:
+          // place_id, source_type, title, url, priority
+          // Jos käyttäjä antoi huomion, liitetään se otsikkoon (ilman migraatiota).
+          const finalTitle = note ? `${rawTitle} — ${note}` : rawTitle;
+
+          const payload = {
+            place_id: selectedPlace.id,
+            source_type: selectedType,
+            title: finalTitle,
+            url: url,
+            priority: 10
+          };
+
+          const { error } = await sb.from('place_sources').insert(payload);
+          if (error) throw error;
+
+          const placeUrl = `/tietoa-paikasta.html?id=${encodeURIComponent(selectedPlace.id)}`;
+          showBanner(
+            `<strong>Lähde tallennettu!</strong><br>` +
+            `Paikka: <strong>${escapeHtml(selectedPlace.name)}</strong> (${escapeHtml(selectedType)})<br>` +
+            `<a href="${placeUrl}" style="color:inherit;font-weight:700;text-decoration:underline;display:inline-block;margin-top:6px;">Avaa paikkasivu →</a>`,
+            'success'
+          );
+
+          // Tyhjennetään linkkikentät seuraavaa varten, mutta pidetään halutessa paikka valittuna
+          sourceUrlInput.value = '';
+          sourceTitleInput.value = '';
+          sourceNoteInput.value = '';
+          shareIndicator.classList.add('hidden');
+        } catch (err) {
+          showBanner(`Tallennus epäonnistui: ${escapeHtml(err.message || 'Tuntematon virhe')}`, 'error');
+        } finally {
+          btnSave.disabled = false;
+          btnSave.textContent = 'Tallenna lähde paikalle';
+        }
+      });
+
+      // ── Supabase Auth ───────────────────────────────────────────────────────
+      function updateAuthUi(session) {
+        if (session && session.user) {
+          loginCard.classList.add('hidden');
+          mainCard.classList.remove('hidden');
+          btnLogout.classList.remove('hidden');
+          userEmailLabel.textContent = session.user.email || 'Kirjautunut';
+        } else {
+          loginCard.classList.remove('hidden');
+          mainCard.classList.add('hidden');
+          btnLogout.classList.add('hidden');
+          userEmailLabel.textContent = '';
+        }
+      }
+
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideBanner();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const btnLogin = document.getElementById('btn-login');
+        btnLogin.disabled = true;
+        btnLogin.textContent = 'Kirjaudutaan...';
+        try {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          updateAuthUi(data.session);
+        } catch (err) {
+          showBanner(`Kirjautuminen epäonnistui: ${escapeHtml(err.message)}`, 'error');
+        } finally {
+          btnLogin.disabled = false;
+          btnLogin.textContent = 'Kirjaudu sisään';
+        }
+      });
+
+      btnLogout.addEventListener('click', async () => {
+        await sb.auth.signOut();
+        updateAuthUi(null);
+      });
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        updateAuthUi(session);
+      });
+
+      (async () => {
+        applyShareParams();
+        const { data } = await sb.auth.getSession();
+        updateAuthUi(data?.session || null);
+      })();
+    })();
+  </script>
+</body>
+</html>
+
