@@ -579,8 +579,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                         otherRelatedItems = otherRelatedItems.filter(item => {
                             const obs = supaObsMap.get(String(item.id));
                             if (obs) {
-                                const st = String(obs.status || '').toLowerCase();
-                                if (st === 'rejected' || st === 'hidden' || st === 'invalid' || st === 'deleted') {
+                                const st = String(obs.status || '').toLowerCase().trim();
+                                if (st !== 'approved') {
                                     return false;
                                 }
                                 if (obs.title) {
@@ -3232,7 +3232,7 @@ async function loadEncountersForPlace(place) {
             }
         }
         
-        // Moderointisuodatus: Poistetaan allItems-listasta kaikki joiden status on rejected/hidden Supabasen observations-taulussa
+        // Moderointisuodatus: Poistetaan allItems-listasta kaikki Supabasen observations-taulun rivit, joiden tila ei ole 'approved'
         const candidateItemIds = allItems.map(i => String(i.id)).filter(Boolean);
         const obsSbClient = window.aiSb || window.LaukaaSupabase;
         if (obsSbClient && candidateItemIds.length > 0) {
@@ -3242,16 +3242,13 @@ async function loadEncountersForPlace(place) {
                     .select('id, status')
                     .in('id', candidateItemIds);
                 if (supaObs && supaObs.length > 0) {
-                    const rejectedSet = new Set(
+                    const notApprovedSet = new Set(
                         supaObs
-                            .filter(s => {
-                                const st = String(s.status || '').toLowerCase();
-                                return st === 'rejected' || st === 'hidden' || st === 'invalid' || st === 'archived';
-                            })
+                            .filter(s => String(s.status || '').toLowerCase().trim() !== 'approved')
                             .map(s => String(s.id))
                     );
-                    if (rejectedSet.size > 0) {
-                        allItems = allItems.filter(i => !rejectedSet.has(String(i.id)));
+                    if (notApprovedSet.size > 0) {
+                        allItems = allItems.filter(i => !notApprovedSet.has(String(i.id)));
                     }
                 }
             } catch (e) {
