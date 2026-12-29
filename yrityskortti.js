@@ -3626,15 +3626,36 @@ async function renderNearbyPlacesForCompany(companyId) {
         const isDist = window.location.pathname.includes('/yritys/');
         const prefix = isDist ? '../' : './';
 
-        // Hae yrityksen kytketty paikka (place_relations)
-        const { data: relations } = await sb
-            .from('place_relations')
-            .select('place_id')
-            .eq('entity_id', prefixedId)
-            .limit(1);
+        // Hae yrityksen kytketty paikka ensisijaisesti place_company_relations-taulusta (fallback place_relations)
+        let { data: pcrRows } = await sb
+            .from('place_company_relations')
+            .select('place_id, relation_type, verified, confidence')
+            .eq('company_id', prefixedId)
+            .limit(20);
 
-        if (!relations || relations.length === 0) return;
-        const linkedPlaceId = relations[0].place_id;
+        let linkedPlaceId = null;
+        if (pcrRows && pcrRows.length > 0) {
+            const sorted = [...pcrRows].sort((a, b) => {
+                const score = (r) =>
+                    (r.verified ? 1000 : 0) +
+                    (r.relation_type === 'LOCATED_AT' ? 500 : r.relation_type === 'SERVICE_AREA' ? 100 : 0) +
+                    (Number(r.confidence) || 0);
+                return score(b) - score(a);
+            });
+            linkedPlaceId = sorted[0].place_id;
+        } else {
+            const legacyRes = await sb
+                .from('place_relations')
+                .select('place_id')
+                .eq('entity_id', prefixedId)
+                .eq('entity_type', 'COMPANY')
+                .limit(1);
+            if (legacyRes.data && legacyRes.data.length > 0) {
+                linkedPlaceId = legacyRes.data[0].place_id;
+            }
+        }
+
+        if (!linkedPlaceId) return;
 
         // Hae kytketyn paikan koordinaatit
         const { data: linkedPlaces } = await sb
